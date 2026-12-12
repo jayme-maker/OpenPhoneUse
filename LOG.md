@@ -127,7 +127,7 @@
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
-- `v0.4-works` = (아래 커밋) · versionCode 10→11, versionName 0.0.10→0.1.0.
+- `v0.4-works` = debeff4 (이 줄을 쓴 커밋이 그 다음) · versionCode 10→11, versionName 0.0.10→0.1.0.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
