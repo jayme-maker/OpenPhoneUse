@@ -97,3 +97,14 @@ AccessibilityService(Java)라, 코드 재사용이 아니라 규율 재현이 �
    press_key·open_app·open_uri·wait)의 결과와 **ref 거부**만. 일반 `ERROR: …` 프로즈는 감싸지 않는다(14개 테스트 파일이
    못을 박고, "배달됐는가"의 의미도 거부에서 갈린다). 오류 형식은 `{code, message, suggestion, recovery, disposition}`.
 9. ref 번호는 줄의 `[n]`과 같은 1-based — `elements`/`fullLabels`의 키도 그렇다(`TreeCompressor`의 `i = idx + 1`).
+
+## S3 기기 증거 (에뮬레이터, 2026-12-13)
+
+- AVD `s3`(pixel_5, 1080x2400@420, `system-images;android-37.0;google_apis;x86_64`) 헤드리스 기동 · WHPX 가속 usable.
+  `avdmanager -k`가 시스템 이미지를 못 믿고(`Package path is not valid`) 비어 있는 `list target`을 보였으므로
+  `config.ini`를 손으로 씀 — 에뮬레이터가 그것을 읽고 기동했다.
+- 설치 → 접근성 바인딩 → `DEBUG_DUMP`이 줄마다 `@s1:eN`을 싣고, `DEBUG_TAP --es text "@s1:e6"`/`"@s1:e9"`로
+  화면 대기 시간 30초→2분: `screen_off_timeout` 30000→120000, 피커 스크린샷에 2 minutes 선택.
+- 거부도 기기에서: 빈 라벨·없는 스냅샷 = STALE_REF, `@x` = INVALID_ARGS, 셋 다 `not_delivered/safe` 엔벨로프.
+- 모델 구동 실행(`DEBUG_RUN`)은 `started=true`까지만 — 서인(키)이 없어 답이 안 온다. 벤치 재실행은 키가 생길 때.
+- 버전: versionCode 11 / versionName 0.1.0 (v0.4-works).

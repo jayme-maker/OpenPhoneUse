@@ -4,6 +4,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+- The phone runs it on a device: with the accessibility service on, an emulator answers a qualified ref over adb — `DEBUG_DUMP` ends every line with `@s1:e3` and `DEBUG_TAP` takes one — and driving the screen timeout that way moved `screen_off_timeout` from 30000 to 120000, while a gone or doubled ref refuses with its code and disposition before touching the screen. The app is 0.1.0 (11) (v0.4-works).
 - The agent's screen lines end with a qualified ref (@s1:e3), and an action on one finds that element again on the live screen by its window, class and label: it follows the element when the numbers shift, and refuses with STALE_REF or AMBIGUOUS_TARGET — nothing sent, safe to retry — before it touches the screen. Every result the model reads now leads with a JSON envelope saying what ran, whether it was delivered, and whether retrying is safe (v0.3-snapshot-refs).
 - The branch builds and tests green on this machine: the debug APK and the whole unit-test suite (v0.2-builds).
 - DESIGN.md: the map from OpenPhoneUse to agent-desktop's computer-use discipline — what to bring, what the phone already has, the deltas and the gates (v0.1-design).

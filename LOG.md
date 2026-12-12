@@ -9,8 +9,8 @@
 | 단계 | 무엇 | 증거 | 태그 |
 |---|---|---|---|
 | S1 | 도구 설치 + 초록 빌드 + DESIGN/CHANGELOG | (이전 시도) `./gradlew assembleDebug testDebugUnitTest` exit 0, 12m23s/46 tasks, APK 37,056,158B, 테스트 1784/0/4 | v0.1-design, v0.2-builds |
-| S2 | D1 스냅샷-refs + D2 엔벨로프/disposition | 아래 | v0.3-snapshot-refs |
-| S3 | 에뮬레이터 기기 작동 증거 | 아래 | v0.4-works |
+| S2 | D1 스냅샷-refs + D2 엔벨로프/disposition | 빌드3 `exit 0` · `tests=1791 skipped=4 failures=0 errors=0` · APK 37,262,864B · 커밋 5d7bce8 | v0.3-snapshot-refs |
+| S3 | 에뮬레이터 기기 작동 증거 | 설치+접근성 바인딩+레프 작업 2개+전후 체크(30000→120000)+거부 3종+스크린샷 | v0.4-works |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -90,15 +90,46 @@
 - 기동: `emulator -avd s3 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect
   -accel on -memory 2048 -cores 4` · `adb devices` → `emulator-5554 offline` → 부팅 중.
 
-## S3 — 계획
+## S3 — 기기 증거 (에뮬레이터)
 
-에뮬레이터: SDK에 `emulator`·`system-images`·`cmdline-tools`·AVD 모두 없음(`ls $SDK` = build-tools, licenses,
-platform-tools, platforms). 네트워크는 됨(`repository2-3.xml` HTTP 200). Hyper-V 요구사항 출력 = "하이퍼바이저가
-검색되었습니다" → WHPX 가속 가능 신호.
-- 설치: cmdline-tools → `sdkmanager "emulator" "platform-tools" "system-images;android-XX;google_apis;x86_64"` →
-  `avdmanager create avd` → `emulator -avd s3 -no-window -no-audio -gpu swiftshader_indirect`.
-- 작업 1개(모델 없이도 진짜 경로): `DEBUG_DUMP`(트리+refs) → `DEBUG_TAP --ei index N`(화면 액션) →
-  `settings get system screen_off_timeout` 전후 → `DEBUG_SHOT` + `adb pull`.
-- ref의 기기 증거: `DEBUG_TAP --es text "@s1:e3"`가 `Refs.resolve`로 자격 ref를 풀어 누르고,
-  스탈/모호면 `Refs.refusal`의 JSON을 로그에 남긴다(서비스 `handleDebug`의 ACTION_TAP 분기, ~8줄).
-- 모델 구동 실행(`bench/run.py settings-timeout`)은 서인 필요 — 키가 있으면 재증거, 없으면 "측정 안 함"으로 보고.
+| 무엇 | 명령 · exit | 핵심 출력 |
+|---|---|---|
+| 설치 | `adb install -r -g app/build/outputs/apk/debug/app-debug.apk` · 0 | `Success` |
+| 접근성 | `settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService` | `dumpsys accessibility` → `Bound services:{Service[label=OpenPhoneUse,…]}`, `Enabled services:{{com.phoneuse/…}}` |
+| 전 체크 | `settings put system screen_off_timeout 30000` + `get` | `BEFORE=30000` |
+| 트리+refs | `am broadcast -a com.phoneuse.DEBUG_DUMP` | 26줄이 `@s1:eN`으로 끝남: `[6] LinearLayout "Screen timeout After 30 seconds of inactivity" clickable (540,1053) @s1:e6` |
+| 작업① 레프 | `DEBUG_TAP --es text "@s1:e6"` | `DEBUG_REF: @s1:e6 -> tapped=true` → 피커 화면 |
+| 작업② 레프 | `DEBUG_TAP --es text "@s1:e9"` | `tapped=true` → `[10] RadioButton "" checked (136,959) @s1:e10` |
+| 후 체크 | `settings get system screen_off_timeout` | `AFTER=120000` |
+| 거부 | `--es text "@s1:e6"`(빈 라벨) / `"@s9:e1"`(없는 스냅샷) / `"@x"` | `STALE_REF` / `STALE_REF` / `INVALID_ARGS`, 셋 다 `{"ok":false,…,"disposition":{"delivery":"not_delivered","retry":"safe"}}` |
+| 스크린샷 | `DEBUG_SHOT` + `adb pull /sdcard/…/pu_shot.jpg` | 24,580B — 피커에 2 minutes 선택 |
+| 실행 경로 | `DEBUG_RUN --es text64 <b64("Set the screen timeout to 1 minute")>` | `DEBUG_RUN: started=true`, 25s 동안 로그 0줄, 세팅 120000 불변 → 모델 서인 필요. `DEBUG_STOP`으로 정지 |
+
+산출물(작업 디렉터리): `bench/results/s3/{shot.jpg,logcat-taps.txt,logcat-refusals.txt,logcat-run.txt,dump-picker.txt}`.
+커밋본: `docs/media/s3/` (스크린샷 + 로그 3부 + 피커 덤프).
+로그 빌드: `bench/results/s2/s2-build{,2,3,4}.log`.
+
+### 설치 가이드 (APK + 명령)
+
+1. 빌드: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`(37MB급, versionCode 11 / 0.1.0).
+2. 설치: `adb install -r -g app/build/outputs/apk/debug/app-debug.apk`.
+3. 접근성: `adb shell settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService`
+   + `adb shell settings put secure accessibility_enabled 1`(설정 > 접근성 > OpenPhoneUse로 켜도 됨).
+4. 깨우기: `adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; adb shell input keyevent HOME`.
+5. 확인: `adb shell am broadcast -a com.phoneuse.DEBUG_DUMP` → logcat 태그 `PhoneUse`에 `[n] … @s1:eN` 줄.
+6. 레프로 누르기: `adb shell am broadcast -a com.phoneuse.DEBUG_TAP --es text "@s1:e6"`.
+7. 실행: `adb shell am broadcast -a com.phoneuse.DEBUG_RUN --es text64 <base64 프롬프트>` — **모델 서인 필요**
+   (앱 설정에서 ChatGPT 플랜 또는 API 키). 서인이 없으면 `started=true`까지만 뜨고 답은 안 온다.
+8. 정지: `adb shell am broadcast -a com.phoneuse.DEBUG_STOP`.
+9. 실 폰: 같은 명령. 스크린샷은 `DEBUG_SHOT` 후 `adb pull /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg`.
+- 벤치 전체(`bench/run.py settings-timeout`)는 서인 + 확인 카드 승인까지 타므로 키가 생길 때 재증거. **측정 안 함.**
+
+## 버전
+
+- `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
+- `v0.4-works` = (아래 커밋) · versionCode 10→11, versionName 0.0.10→0.1.0.
+
+### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
+`./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
+37,072,546B · 재설치 `Success` · 기기 `versionCode=11` · 설치 후 `DEBUG_DUMP`+`DEBUG_TAP "@s1:e9"` →
+`DEBUG_REF: @s1:e9 -> tapped=true`, `screen_off_timeout=120000` 그대로 — 태그와 설치본이 같은 빌드.

@@ -1,0 +1,2 @@
+--------- beginning of main
+12-13 04:43:09.653  4772  4772 W PhoneUse: DEBUG_REF: @x -> {"ok":false,"command":"tap","error":{"code":"INVALID_ARGS","message":"a ref looks like @s1:e3","suggestion":"pass ref as @s1:e3, the snapshot id then the element number","recovery":"fix_args","disposition":{"delivery":"not_delivered","retry":"safe"}}}

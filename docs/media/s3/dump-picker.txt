@@ -1,0 +1,24 @@
+--------- beginning of main
+12-13 04:43:09.653  4772  4772 W PhoneUse: DEBUG_REF: @x -> {"ok":false,"command":"tap","error":{"code":"INVALID_ARGS","message":"a ref looks like @s1:e3","suggestion":"pass ref as @s1:e3, the snapshot id then the element number","recovery":"fix_args","disposition":{"delivery":"not_delivered","retry":"safe"}}}
+DEBUG_SHOT: wrote /storage/emulated/0/Android/data/com.phoneuse/files/pu_shot.jpg (24580 bytes)
+app: com.android.settings | screen 1080x2400
+[1] ScrollView "Screen timeout Longer screen timeout will use more battery." scrollable more-above (540,1268) @s1:e1
+[2] ImageButton "Navigate up" clickable (115,209) @s1:e2
+[3] LinearLayout "15 seconds" clickable (540,377) @s1:e3
+[4] RadioButton "" unchecked (136,377) @s1:e4
+[5] LinearLayout "30 seconds" clickable (540,571) @s1:e5
+[6] RadioButton "" unchecked (136,571) @s1:e6
+[7] LinearLayout "1 minute" clickable (540,765) @s1:e7
+[8] RadioButton "" unchecked (136,765) @s1:e8
+[9] LinearLayout "2 minutes" clickable (540,959) @s1:e9
+[10] RadioButton "" checked (136,959) @s1:e10
+[11] LinearLayout "5 minutes" clickable (540,1153) @s1:e11
+[12] RadioButton "" unchecked (136,1153) @s1:e12
+[13] LinearLayout "10 minutes" clickable (540,1347) @s1:e13
+[14] RadioButton "" unchecked (136,1347) @s1:e14
+[15] LinearLayout "30 minutes" clickable (540,1541) @s1:e15
+[16] RadioButton "" unchecked (136,1541) @s1:e16
+[17] TextView "4:43" (204,70) @s1:e17
+[18] FrameLayout "T-Mobile, signal full." (827,70) @s1:e18
+[19] ImageView "Wifi signal full." (887,70) @s1:e19
+[20] View "Battery charging, 100 percent." (956,70) @s1:e20
