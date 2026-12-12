@@ -108,6 +108,8 @@
 산출물(작업 디렉터리): `bench/results/s3/{shot.jpg,logcat-taps.txt,logcat-refusals.txt,logcat-run.txt,dump-picker.txt}`.
 커밋본: `docs/media/s3/` (스크린샷 + 로그 3부 + 피커 덤프).
 로그 빌드: `bench/results/s2/s2-build{,2,3,4}.log`.
+증거 후 에뮬레이터는 백그라운드 한도(50분)로 정지했다(`adb devices` 비어 있음). AVD 상태는 디스크에 남음
+(`s3.avd/bootcompleted.ini` 등) — 재기동은 위 기동 명령에서 `-wipe-data`만 빼면 부팅을 이어서 쓴다.
 
 ### 설치 가이드 (APK + 명령)
 
