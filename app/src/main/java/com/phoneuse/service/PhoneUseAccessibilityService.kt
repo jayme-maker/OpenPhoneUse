@@ -16,6 +16,9 @@ import com.phoneuse.BuildConfig
 import com.phoneuse.agent.RefOutcome
 import com.phoneuse.agent.Refs
 import com.phoneuse.agent.SnapshotRef
+import com.phoneuse.agent.ToolExecutor
+import com.phoneuse.mcp.McpHttp
+import com.phoneuse.mcp.McpSurface
 import com.phoneuse.overlay.AgentPhase
 import com.phoneuse.overlay.OverlayManager
 import com.phoneuse.overlay.OverlayUserGate
@@ -23,7 +26,9 @@ import com.phoneuse.risk.RiskCategory
 import com.phoneuse.routine.RoutineDeviceWatcher
 import com.phoneuse.screen.TreeCompressor
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,12 +37,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.IOException
 
 class PhoneUseAccessibilityService : AccessibilityService() {
 
     val idleWaiter = IdleWaiter { SystemClock.uptimeMillis() }
     private var debugReceiver: BroadcastReceiver? = null
     private val probes by lazy { DebugProbes(this) }
+
+    /** The MCP surface while DEBUG_MCP has it on, its serve job, and the overlay callbacks its gate took over. */
+    private var mcp: McpHttp? = null
+    private var mcpJob: Job? = null
+    private var mcpRestore: (() -> Unit)? = null
 
     /** Routine device triggers live here: this service stays alive, so its receivers keep arriving. */
     private var routineWatcher: RoutineDeviceWatcher? = null
@@ -178,6 +189,15 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                     Log.d(TAG, "DEBUG_ANSWER: $resultData")
                     return
                 }
+                if (action == ACTION_MCP) {
+                    serveMcp(intent.getIntExtra("port", McpHttp.DEFAULT_PORT))
+                    return
+                }
+                if (action == ACTION_MCP_STOP) {
+                    stopMcp()
+                    Log.d(TAG, "DEBUG_MCP_STOP")
+                    return
+                }
                 val index = intent.getIntExtra("index", -1)
                 val mode = intent.getStringExtra("mode")
                 // text64: UTF-8 in base64, so a script's quotes and Korean survive the device shell.
@@ -207,6 +227,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             addAction(ACTION_STOP)
             addAction(ACTION_ANSWER)
             addAction(ACTION_MODEL)
+            addAction(ACTION_MCP)
+            addAction(ACTION_MCP_STOP)
         }
         // Only senders holding DUMP (adb shell) may drive the debug actions.
         registerReceiver(receiver, filter, Manifest.permission.DUMP, null, Context.RECEIVER_EXPORTED)
@@ -290,6 +312,61 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                 }
             }
         }
+    }
+
+    /**
+     * Turns the MCP surface on: an executor over this service's controller and the overlay's gate — an outside
+     * agent's words are not the user's ([trustUserAuthorized] false, like a card-started run), so a send, a
+     * delete or a password field still goes through the card — served over HTTP on [port] until DEBUG_MCP_STOP.
+     * The receiver is debug-only and DUMP-guarded: only adb turns the phone into an MCP server.
+     */
+    private fun serveMcp(port: Int) {
+        val o = overlay
+        if (o == null) {
+            Log.w(TAG, "DEBUG_MCP: serving needs the overlay")
+            return
+        }
+        if (o.state.value.card != null || com.phoneuse.app.AppGraph.runner.running.value) {
+            Log.w(TAG, "DEBUG_MCP: refused while a run or a card uses the overlay")
+            return
+        }
+        stopMcp()
+        val prevResult = o.onCardResult
+        val prevClosed = o.onClosed
+        mcpRestore = { o.onCardResult = prevResult; o.onClosed = prevClosed }
+        val http = McpHttp(
+            McpSurface(ToolExecutor(controller, OverlayUserGate(o), trustUserAuthorized = false, screenshots = false, appContext = this)),
+            port,
+        )
+        try {
+            http.open()
+        } catch (e: IOException) {
+            Log.w(TAG, "DEBUG_MCP: port $port is taken", e)
+            mcpRestore?.invoke()
+            mcpRestore = null
+            return
+        }
+        mcp = http
+        mcpJob = scope.launch {
+            try {
+                http.serve()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "DEBUG_MCP: serve stopped", e)
+            }
+        }
+        Log.d(TAG, "DEBUG_MCP: serving on port ${http.localPort} (tools ${McpSurface.TOOLS.joinToString()})")
+    }
+
+    /** Turns the surface off: the serve loop stops, the port closes, and the overlay's callbacks go back. */
+    private fun stopMcp() {
+        mcpJob?.cancel()
+        mcpJob = null
+        mcp?.close()
+        mcp = null
+        mcpRestore?.invoke()
+        mcpRestore = null
     }
 
     private suspend fun debugOverlay(mode: String?, text: String?, finish: () -> Unit) {
@@ -382,6 +459,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         const val ACTION_STOP = "com.phoneuse.DEBUG_STOP"
         const val ACTION_ANSWER = "com.phoneuse.DEBUG_ANSWER"
         const val ACTION_MODEL = "com.phoneuse.DEBUG_MODEL"
+        const val ACTION_MCP = "com.phoneuse.DEBUG_MCP"
+        const val ACTION_MCP_STOP = "com.phoneuse.DEBUG_MCP_STOP"
         private const val LOG_CHUNK = 3500
 
         /** The id the debug dump gives its snapshot, so a ref read off a dump resolves under DEBUG_TAP. */
