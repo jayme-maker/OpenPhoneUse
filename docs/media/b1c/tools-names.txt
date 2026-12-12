@@ -1,0 +1,1 @@
+n=5 tap type_text wait batch get_screen

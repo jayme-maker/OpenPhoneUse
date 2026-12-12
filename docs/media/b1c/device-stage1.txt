@@ -1,0 +1,15 @@
+--- devices
+List of devices attached
+emulator-5554	device
+
+--- pm path: package:/data/app/~~6wB3PUTsB4CAU6huzmC6WA==/com.phoneuse-13YJVHF1pzk70QaxcIoMXg==/base.apk
+--- installed already
+--- version
+    versionCode=11 minSdk=30 targetSdk=36
+    versionName=0.1.0
+--- accessibility
+--- wake
+--- screen_off_timeout
+2147483647
+--- bound
+     Bound services:{Service[label=OpenPhoneUse, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPES_ALL_MASK, notificationTimeout=50, requestA11yBtn=false]}

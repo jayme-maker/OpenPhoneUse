@@ -1,0 +1,90 @@
+### forward
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward tcp:9000 tcp:9000
+9000
+exit=0
+### forward list
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+### logcat clear
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -c
+
+exit=0
+### mcp on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_MCP --ei port 9000
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP flg=0x400000 (has extras) }
+Broadcast completed: result=0
+exit=0
+### logcat mcp on
+### logcat mcp on
+--------- beginning of main
+12-13 07:55:39.520  3030  3030 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+### tools/list
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b1c/req-curl-tools-list.txt
+{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"tap","description":"Tap an element by its ref (@s1:e3) or index, or a point by x and y. Set user_authorized only if the user explicitly asked for this send/post action.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","descri
+exit=0 bytes=5460
+### tools names
+  File "<string>", line 1
+    import json,sys;d=json.load(open(sys.argv[1],encoding="utf-8"));print("n=%d %s"%(len(d["result"]["tools"])," ".join(t["name"] for t in d["result"]["tools"]))))
+                                                                                                                                                                  ^
+SyntaxError: unmatched ')'
+### get_screen
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b1c/req-curl-get-screen.txt
+{"jsonrpc":"2.0","id":2,"result":{"isError":false,"content":[{"type":"text","text":"{\"ok\":true,\"command\":\"get_screen\",\"data\":{\"snapshot\":\"s1\",\"complete\":true,\"truncated\":false,\"nodes_observed\":27,\"ref_form\":\"@s1:e<N>\"}}\n# Screen\napp: com.google.android.apps.nexuslauncher | sc
+exit=0 bytes=1790
+### get_screen text (head)
+{"ok":true,"command":"get_screen","data":{"snapshot":"s1","complete":true,"truncated":false,"nodes_observed":27,"ref_form":"@s1:e<N>"}}
+# Screen
+app: com.google.android.apps.nexuslauncher | screen 1080x2400
+[1] ScrollView "" scrollable (540,1268) @s1:e1
+[2] ViewPager "At a glance" scrollable (540,289) @s1:e2
+[3] ViewGroup "" clickable (540,289) @s1:e3
+[4] TextView "Sun, Dec 13" clickable (182,289) @s1:e4
+[5] TextView "Gmail" clickable (413,1684) @s1:e5
+### tap stale ref @s9:e1
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b1c/req-curl-tap-stale.txt
+{"jsonrpc":"2.0","id":3,"result":{"isError":true,"content":[{"type":"text","text":"{\"ok\":false,\"command\":\"tap\",\"error\":{\"code\":\"STALE_REF\",\"message\":\"the ref names an element the live screen no longer shows\",\"suggestion\":\"call get_screen and take a new ref\",\"recovery\":\"reobser
+exit=0 bytes=1923
+### tap stale text (head)
+{"ok":false,"command":"tap","error":{"code":"STALE_REF","message":"the ref names an element the live screen no longer shows","suggestion":"call get_screen and take a new ref","recovery":"reobserve","disposition":{"delivery":"not_delivered","retry":"safe"}}}
+# Screen
+app: com.google.android.apps.nexuslauncher | screen 1080x2400
+### logcat roundtrip
+### logcat roundtrip
+--------- beginning of main
+12-13 07:55:39.520  3030  3030 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+### shot
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_SHOT
+Broadcasting: Intent { act=com.phoneuse.DEBUG_SHOT flg=0x400000 }
+Broadcast completed: result=0
+exit=0
+### shot pull
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg bench/results/b1c/shot.jpg
+adb: error: failed to stat remote object 'C:/Program Files/Git/sdcard/Android/data/com.phoneuse/files/pu_shot.jpg': No such file or directory
+exit=1
+### mcp stop
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP_STOP flg=0x400000 }
+Broadcast completed: result=0
+exit=0
+### logcat stop
+--------- beginning of main
+12-13 07:55:39.520  3030  3030 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+12-13 07:55:46.325  3030  3030 D PhoneUse: DEBUG_SHOT: wrote /storage/emulated/0/Android/data/com.phoneuse/files/pu_shot.jpg (31123 bytes)
+12-13 07:55:46.715  3030  3030 D PhoneUse: DEBUG_MCP_STOP
+### curl after stop
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b1c/req-curl-after-stop.txt
+
+exit=52 bytes=0
+### forward list after stop
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+RUN-DONE
+### tools names (retry)
+n=5 tap type_text wait batch get_screen
+### shot pull (retry)
+$ adb pull /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg bench/results/b1c/shot.jpg
+/sdcard/Android/data/com.phoneuse/files/pu_shot.jpg: 1 file pulled, 0 skipped. 2.5 MB/s (31123 bytes in 0.012s)
+exit=0
+-rw-r--r-- 1 J 197121 31123 Dec 13 08:12 bench/results/b1c/shot.jpg

@@ -1,0 +1,5 @@
+### logcat stop
+--------- beginning of main
+12-13 07:55:39.520  3030  3030 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+12-13 07:55:46.325  3030  3030 D PhoneUse: DEBUG_SHOT: wrote /storage/emulated/0/Android/data/com.phoneuse/files/pu_shot.jpg (31123 bytes)
+12-13 07:55:46.715  3030  3030 D PhoneUse: DEBUG_MCP_STOP

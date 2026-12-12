@@ -1,0 +1,30 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s1","complete":true,"truncated":false,"nodes_observed":27,"ref_form":"@s1:e<N>"}}
+# Screen
+app: com.google.android.apps.nexuslauncher | screen 1080x2400
+[1] ScrollView "" scrollable (540,1268) @s1:e1
+[2] ViewPager "At a glance" scrollable (540,289) @s1:e2
+[3] ViewGroup "" clickable (540,289) @s1:e3
+[4] TextView "Sun, Dec 13" clickable (182,289) @s1:e4
+[5] TextView "Gmail" clickable (413,1684) @s1:e5
+[6] TextView "Photos" clickable (668,1684) @s1:e6
+[7] TextView "YouTube" clickable (922,1684) @s1:e7
+[8] View "Home" (540,1236) @s1:e8
+[9] TextView "No recent items" (539,1204) @s1:e9
+[10] TextView "Phone" clickable (157,2002) @s1:e10
+[11] TextView "Messages" clickable (412,2002) @s1:e11
+[12] TextView "Chrome" clickable (667,2002) @s1:e12
+[13] TextView "Settings" clickable (922,2002) @s1:e13
+[14] OseWidgetView "Google" (540,2207) @s1:e14
+[15] FrameLayout "" clickable (141,2207) @s1:e15
+[16] FrameLayout "" clickable (477,2207) @s1:e16
+[17] FrameLayout "" clickable (813,2207) @s1:e17
+[18] FrameLayout "" clickable (939,2207) @s1:e18
+[19] ImageView "Google search" clickable (540,2207) @s1:e19
+[20] ImageButton "Google app" clickable (141,2207) @s1:e20
+[21] ImageButton "Voice search" clickable (813,2207) @s1:e21
+[22] ImageButton "Camera search" clickable (939,2207) @s1:e22
+[23] FrameLayout "location in use." (1053,68) @s1:e23
+[24] TextView "7:55" (204,70) @s1:e24
+[25] FrameLayout "T-Mobile, two bars." (827,70) @s1:e25
+[26] ImageView "Wifi signal full." (887,70) @s1:e26
+[27] View "Battery charging, 100 percent." (956,70) @s1:e27

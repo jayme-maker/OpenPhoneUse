@@ -11,7 +11,7 @@
 | S1 | 도구 설치 + 초록 빌드 + DESIGN/CHANGELOG | (이전 시도) `./gradlew assembleDebug testDebugUnitTest` exit 0, 12m23s/46 tasks, APK 37,056,158B, 테스트 1784/0/4 | v0.1-design, v0.2-builds |
 | S2 | D1 스냅샷-refs + D2 엔벨로프/disposition | 빌드3 `exit 0` · `tests=1791 skipped=4 failures=0 errors=0` · APK 37,262,864B · 커밋 5d7bce8 | v0.3-snapshot-refs |
 | S3 | 에뮬레이터 기기 작동 증거 | 설치+접근성 바인딩+레프 작업 2개+전후 체크(30000→120000)+거부 3종+스크린샷 | v0.4-works |
-| B1 | MCP 표면: 도구 서빙 + 클라이언트 왕복 | 빌드3 `exit 0` · `tests=1794 skipped=4 failures=0 errors=0` · APK 37,326,436B · 커밋 01faa4d | v0.5-mcp |
+| B1 | MCP 표면: 도구 서빙 + 클라이언트 왕복 | 빌드3 `exit 0` · `tests=1794 skipped=4 failures=0 errors=0` · APK 37,326,436B · 커밋 01faa4d · 기기: 아래 표 | v0.5-mcp, v0.5.1-mcp-device |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -168,10 +168,32 @@
    `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)`.
 3. 연결: `adb forward tcp:9000 tcp:9000` 후 MCP 클라이언트(스트리밍 HTTP)를 `http://127.0.0.1:9000/mcp`에 —
    앱의 `McpClient`·인스펙터·데스크톱 에이전트 아무거나. `tools/list`가 앱 도구 다섯을 돌려준다.
+   클라이언트는 curl도 된다: `curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json'
+   --data-binary @body.json`(POST 한 번=요청 하나, 답은 `application/json`; 경로는 `/mcp`든 무엇이든 Post만 받음).
 4. 호출: `tools/call {name:"get_screen"}` → 엔벨로프 첫 줄 + `@s1:eN` 줄; `{name:"tap",arguments:{ref:"@s1:e1"}}`
    → 스탈/모호면 `STALE_REF`/`AMBIGUOUS_TARGET` 엔벨로프(not_delivered/safe)로 거부, 성공하면 오버레이 카드
    (전송류) 후 실행.
 5. 정지: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP` → `DEBUG_MCP_STOP`.
+
+### 기기 증거 (에뮬레이터, 커밋본 `docs/media/b1c/` — 작업본 `bench/results/b1c/`)
+
+| 무엇 | 명령 · exit | 핵심 출력 |
+|---|---|---|
+| 재기동 | 기동 줄에서 `-wipe-data`만 빼고 `emulator -avd s3 …` + `adb wait-for-device` · 0 | `BOOT=1 ANDROID=17 SDK=37` · `Boot completed in 53355 ms` · 설치본·접근성 유지(`pm path` 있음, `versionCode=11`) |
+| 설치+접근성+깨우기 | `adb install -r -g app-debug.apk` · `settings put secure enabled_accessibility_services com.phoneuse/…` · `accessibility_enabled 1` · `WAKEUP`+`wm dismiss-keyguard`+`HOME` · 0 | `Success` · `dumpsys accessibility` → `Bound services:{Service[label=OpenPhoneUse,…]}` |
+| 켜짐 | `am broadcast -a com.phoneuse.DEBUG_MCP --ei port 9000` · 0 | logcat `PhoneUse`: `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)` |
+| 도구 목록 | `adb forward tcp:9000 tcp:9000` + `curl -s -X POST http://127.0.0.1:9000/mcp …@req-tools-list` · 0 · 5,460B | `n=5 tap type_text wait batch get_screen` |
+| 화면+레프 | `tools/call get_screen` · 0 · 1,790B | 엔벨로프 첫 줄 `{"ok":true,…,"snapshot":"s1","nodes_observed":27,"ref_form":"@s1:e<N>"}` + 27줄 `@s1:e1…e27`(`[13] TextView "Settings" … @s1:e13`) |
+| 레프 거부 | `tools/call tap {"ref":"@s9:e1"}` · 0 · 1,923B | `isError:true` · `{"ok":false,…,"code":"STALE_REF",…,"delivery":"not_delivered","retry":"safe"}` + 그 자리 화면 |
+| 정지 | `DEBUG_MCP_STOP` 후 같은 curl · 0 | logcat `DEBUG_MCP_STOP` · curl `exit=52`(빈 답) — 포워딩은 남고 서빙만 끝남 |
+
+- 스크린샷: `DEBUG_SHOT` → `adb pull /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg` 31,123B(`shot.jpg`) —
+  위 `get_screen`의 27줄과 같은 화면(7:55, 홈, Gmail/Photos/YouTube, Settings).
+- 재현: `bash bench/results/b1c/run.sh`(adb+curl만; 커밋본 `docs/media/b1c/run.sh`) · 명령+exit 전체: `commands.txt`.
+- 주의: (1) 에뮬레이터는 백그라운드 한도에서 죽는다(이전도 50분) — `-wipe-data` 없이 재기동하면 부팅을 이어서 쓰고
+  설치본·접근성 설정은 디스크에 남는다(이번에 확인). (2) Git Bash는 `adb pull /sdcard/…`를
+  `C:/Program Files/Git/sdcard/…`로 바꿔쳐서 첫 시도가 exit 1 — `MSYS_NO_PATHCONV=1`로 고침.
+- 증거 후 정지: `adb emu kill`(표면은 `DEBUG_MCP_STOP`으로 이미 꺼짐).
 
 ### 마감 (태그·포크)
 
@@ -187,6 +209,7 @@
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
 - `v0.4-works` = debeff4 (이 줄을 쓴 커밋이 그 다음) · versionCode 10→11, versionName 0.0.10→0.1.0.
 - `v0.5-mcp` = 이 줄을 쓴 커밋(01faa4d 다음 문서 커밋) · 표면은 디버그 레이어라 버전 유지(11/0.1.0) · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.5.1-mcp-device` = 이 줄을 쓴 커밋 · 기기 증거(`docs/media/b1c/`) · 포크 push: 브랜치+태그.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
