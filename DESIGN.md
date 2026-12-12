@@ -1,6 +1,6 @@
 # DESIGN — agent-desktop의 컴퓨터-유즈 규율을 안드로이드에
 
-상태: S1 설계. 브랜치 `jayme-maker/agent-desktop-android`(main 불변). 증거 형식은 아래 [증거 형식].
+상태: B1 표면(서빙). 브랜치 `jayme-maker/agent-desktop-android`(main 불변). 증거 형식은 아래 [증거 형식].
 
 ## 방향 (한 문장)
 
@@ -108,3 +108,17 @@ AccessibilityService(Java)라, 코드 재사용이 아니라 규율 재현이 �
 - 거부도 기기에서: 빈 라벨·없는 스냅샷 = STALE_REF, `@x` = INVALID_ARGS, 셋 다 `not_delivered/safe` 엔벨로프.
 - 모델 구동 실행(`DEBUG_RUN`)은 `started=true`까지만 — 서인(키)이 없어 답이 안 온다. 벤치 재실행은 키가 생길 때.
 - 버전: versionCode 11 / versionName 0.1.0 (v0.4-works).
+
+## B1 — MCP 표면 (D3, 2026-12-13)
+
+- 서빙은 소비 옆에: `mcp/McpSurface`(JSON-RPC 2.0, 프로토콜 2025-06-18 — `McpClient`가 말하는 것과 동일)와
+  `mcp/McpHttp`(127.0.0.1 서버 소켓, 요청당 커넥션, 루프백만). 재사용만: 스펙=`ToolExecutor.specs`의 필터,
+  실행=`executor.execute`(엔벨로프 첫 줄+프로즈), 절단=`McpClient.truncate`, isError=엔벨로프 ok=false.
+- 표면 도구 다섯: get_screen·tap·type_text·batch·wait(스냅샷/클릭/타입/배치/대기). 모델 목록(`ToolSpecsPinTest`)은
+  그대로 — 서빙은 필터일 뿐이라 스펙이 깨질 길 없음. 게이트 우회 없음: 서빙 실행자는 `trustUserAuthorized=false`
+  + 오버레이 카드 게이트(전송·삭제·민감필드는 카드를 탐), `screenshots=false`(콘텐츠=텍스트).
+- 켜짐/꺼짐: `DEBUG_MCP`/`DEBUG_MCP_STOP` 브로드캐스트(DUMP 권한=adb만, `--ei port` 기본 9000). 실행·카드 중
+  거부, 정지 때 오버레이 콜백 복원. 설정 UI 없음 — 기존 DEBUG_* 규율의 디버그 레이어.
+- 단위 테스트 3개(`McpSurfaceTest`, 한 개씩): 표면 켜짐(진짜 클라이언트+소켓이 도구 봄) · 도구 스펙(서빙=앱
+  스펙, tap의 ref 유지) · 레프 거부(스탈 → STALE_REF/not_delivered/safe, 화면 무접촉).
+- 다음(B2 후보): 스킬텍스트, `--since` diff·`--root` 드릴, 내성 카탈로그, 설정 토글, 이미지 콘텐츠.

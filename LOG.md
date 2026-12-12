@@ -1,8 +1,8 @@
-# LOG — S2/S3 증거 (명령 · exit code · 핵심 출력 · 산출물)
+# LOG — S2/S3/B1 증거 (명령 · exit code · 핵심 출력 · 산출물)
 
 작업 트랩: `C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android`
 브랜치 `jayme-maker/agent-desktop-android` (main 불변). 태그마다 CHANGELOG 한 줄.
-빌드/테스트 로그는 파일로 받고 테일만 읽는다 (`s2-build.log`, `s3-*.log`).
+빌드/테스트 로그는 파일로 받고 테일만 읽는다 (`s2-build.log`, `s3-*.log`, `b1-*.log`).
 
 ## 단계 표
 
@@ -11,6 +11,7 @@
 | S1 | 도구 설치 + 초록 빌드 + DESIGN/CHANGELOG | (이전 시도) `./gradlew assembleDebug testDebugUnitTest` exit 0, 12m23s/46 tasks, APK 37,056,158B, 테스트 1784/0/4 | v0.1-design, v0.2-builds |
 | S2 | D1 스냅샷-refs + D2 엔벨로프/disposition | 빌드3 `exit 0` · `tests=1791 skipped=4 failures=0 errors=0` · APK 37,262,864B · 커밋 5d7bce8 | v0.3-snapshot-refs |
 | S3 | 에뮬레이터 기기 작동 증거 | 설치+접근성 바인딩+레프 작업 2개+전후 체크(30000→120000)+거부 3종+스크린샷 | v0.4-works |
+| B1 | MCP 표면: 도구 서빙 + 클라이언트 왕복 | 빌드3 `exit 0` · `tests=1794 skipped=4 failures=0 errors=0` · APK 37,326,436B · 커밋 01faa4d | v0.5-mcp |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -126,10 +127,57 @@
 9. 실 폰: 같은 명령. 스크린샷은 `DEBUG_SHOT` 후 `adb pull /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg`.
 - 벤치 전체(`bench/run.py settings-timeout`)는 서인 + 확인 카드 승인까지 타므로 키가 생길 때 재증거. **측정 안 함.**
 
+## B1 — MCP 표면 (v0.5)
+
+- 서빙은 소비(`mcp/{McpClient,McpRegistry,McpServer}`) 옆에: 신규 `mcp/McpSurface`(JSON-RPC 2.0, 프로토콜
+  `2025-06-18` — 클라이언트가 쓰는 것과 동일)와 `mcp/McpHttp`(127.0.0.1 서버 소켓, 요청당 커넥션,
+  `Connection: close`). 재사용만: 스펙=`ToolExecutor.specs` 필터, 실행=`executor.execute`, 엔벨로프=
+  `ToolResult.envelope`가 콘텐츠 첫 줄(프로즈 아래), 절단=`McpClient.truncate`, isError=엔벨로프 ok=false
+  또는 `ERROR:` 프로즈.
+- 표면 도구 다섯: `McpSurface.TOOLS` = get_screen·tap·type_text·batch·wait(스냅샷/클릭/타입/배치/대기).
+  스펙 복제·변경 없음 — `ToolSpecsPinTest`의 모델 목록이 그대로 서빙된다(갱신 불필요).
+- 게이트 우회 없음: 서빙 실행자는 `trustUserAuthorized=false`(바깥 에이전트의 말은 사용자 말이 아님,
+  카드-시작 실행과 동일) + 오버레이 게이트(`OverlayUserGate`) — 전송·삭제·민감필드는 카드를 탄다.
+  `screenshots=false`(콘텐츠가 텍스트뿐). 켜짐/꺼짐은 `DEBUG_MCP`/`DEBUG_MCP_STOP` 브로드캐스트
+  (DUMP 권한=adb만, 포트 `--ei port` 기본 9000), 실행·카드 중에는 거부, 게이트가 잡은 오버레이 콜백은
+  정지 때 복원. 버전은 유지(11/0.1.0) — 표면은 디버그 레이어.
+- 테스트(`mcp/McpSurfaceTest` 3개, 한 개씩): 표면 켜짐(진짜 `McpClient`+소켓이 도구 다섯을 봄) ·
+  도구 스펙(서빙=앱 스펙 그대로, tap의 `ref` 유지) · 레프 거부(스탈 레프 → isError, 엔벨로프
+  `STALE_REF`/not_delivered/safe, 화면 무접촉).
+- 결정: (1) 표면은 상태 없는 핸들러(세션 id 없음) — 필요하면 클라이언트 세션이 이미 커버. (2) 트랜스포트는
+  루프백 HTTP만(`adb forward`), 설정 토글·SSE 스트림·GET/DELETE 없음(405). (3) 본문 20,000자 절단.
+  (4) 이미지 콘텐츠는 다음(텍스트+refs로 충분, 측정 후).
+
+### 초록 (빌드 1~3, `bench/results/b1/`)
+
+- 빌드1 `b1-build1.log` · exit 1 · `e: McpSurface.kt:67 No value passed for parameter 'current'` —
+  `ToolExecutor.execute`의 `current`에 기본값이 없음 → `execute(call, null)`.
+- 빌드2 `b1-build2.log` · exit 1 · `1794 tests completed, 1 failed` — `theServedSpecsAreTheAppsOwn`의 NPE:
+  `tools/call` 답이 `reply`로 싸지지 않아(`jsonrpc/id/result` 없음) `["tools"]`가 비었음.
+  고침: `call`도 `reply(id, …)`로 되돌리고 테스트는 `["result"]`에서 읽음.
+- 빌드3 `b1-build3.log` · exit 0 · `BUILD SUCCESSFUL in 36s` · `tests=1794 skipped=4 failures=0 errors=0`
+  (TEST-*.xml 187개 합, +1 파일 +3 테스트) · APK `app/build/outputs/apk/debug/app-debug.apk` 37,326,436B ·
+  `McpSurfaceTest` 3/0/0 · 커밋 01faa4d.
+- `ToolSpecsPinTest` 갱신 불필요: 서빙은 `ToolExecutor.specs`의 필터일 뿐이라 모델 스펙(BARE/FULL 해시)이
+  그대로이고 해시 테스트도 그대로 초록.
+
+### 사용 (adb + 임의 MCP 클라이언트)
+
+1. 빌드·설치·접근성: S3 가이드와 동일(`app-debug.apk`, `settings put secure enabled_accessibility_services …`).
+2. 켜짐: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP [--ei port 9000]` → logcat 태그 `PhoneUse`에
+   `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)`.
+3. 연결: `adb forward tcp:9000 tcp:9000` 후 MCP 클라이언트(스트리밍 HTTP)를 `http://127.0.0.1:9000/mcp`에 —
+   앱의 `McpClient`·인스펙터·데스크톱 에이전트 아무거나. `tools/list`가 앱 도구 다섯을 돌려준다.
+4. 호출: `tools/call {name:"get_screen"}` → 엔벨로프 첫 줄 + `@s1:eN` 줄; `{name:"tap",arguments:{ref:"@s1:e1"}}`
+   → 스탈/모호면 `STALE_REF`/`AMBIGUOUS_TARGET` 엔벨로프(not_delivered/safe)로 거부, 성공하면 오버레이 카드
+   (전송류) 후 실행.
+5. 정지: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP` → `DEBUG_MCP_STOP`.
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
 - `v0.4-works` = debeff4 (이 줄을 쓴 커밋이 그 다음) · versionCode 10→11, versionName 0.0.10→0.1.0.
+- `v0.5-mcp` = 이 줄을 쓴 커밋(01faa4d 다음 문서 커밋) · 표면은 디버그 레이어라 버전 유지(11/0.1.0) · 포크 push: 브랜치+태그.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
