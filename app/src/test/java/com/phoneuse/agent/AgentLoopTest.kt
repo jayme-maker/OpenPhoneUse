@@ -118,6 +118,9 @@ class AgentLoopTest {
         assertTrue(retried.text, retried.text.startsWith("# Screen changed while you were deciding"))
     }
 
+    /** The prose of a model input: what [ToolResult.envelope] leaves below its first line. */
+    private fun body(s: String) = if (s.startsWith("{\"ok\":")) s.substringAfter("\n") else s
+
     @Test fun planUpdateRunsAlongWithOneActionAndExtraActionsAreSentBack() = runTest {
         val plan = call("update_plan", """{"steps":[{"text":"Tap A","status":"in_progress"}]}""")
         val first = call("tap", """{"index":1}""")
@@ -128,8 +131,8 @@ class AgentLoopTest {
         assertEquals(1, r.dev.calls.count { it.startsWith("tap") || it.startsWith("click") })
         val outputs = model.inputs[1].filterIsInstance<InputItem.FunctionOutput>().associate { it.callId to it.output }
         assertTrue(outputs.getValue(plan.callId).startsWith("OK: plan updated"))
-        assertTrue(outputs.getValue(first.callId).startsWith("OK"))
-        assertTrue(outputs.getValue(second.callId).startsWith("NOT RUN: one phone action per turn"))
+        assertTrue(body(outputs.getValue(first.callId)).startsWith("OK"))
+        assertTrue(body(outputs.getValue(second.callId)).startsWith("NOT RUN: one phone action per turn"))
     }
 
     @Test fun eachSuccessfulPlanUpdateStaysAtItsOwnPositionInLiveAndSavedSteps() = runTest {
@@ -183,9 +186,9 @@ class AgentLoopTest {
         r.loop.run(emptyList(), "t", observeFirst = true).toList()
         val outputs = model.inputs[1].filterIsInstance<InputItem.FunctionOutput>().associate { it.callId to it.output }
         for (c in listOf(recall1, recall2)) assertTrue(outputs.getValue(c.callId), !outputs.getValue(c.callId).startsWith("NOT RUN"))
-        assertTrue(outputs.getValue(first.callId).startsWith("OK"))
-        assertTrue(outputs.getValue(second.callId).startsWith("NOT RUN: one phone action per turn"))
-        assertTrue(outputs.getValue(ask.callId).startsWith("NOT RUN: one phone action per turn"))
+        assertTrue(body(outputs.getValue(first.callId)).startsWith("OK"))
+        assertTrue(body(outputs.getValue(second.callId)).startsWith("NOT RUN: one phone action per turn"))
+        assertTrue(body(outputs.getValue(ask.callId)).startsWith("NOT RUN: one phone action per turn"))
         assertTrue(r.dev.calls.none { it.startsWith("scroll") })
         // Every call has its output, in the order of the calls.
         val order = model.inputs[1].filterIsInstance<InputItem.FunctionOutput>().map { it.callId }.takeLast(6)
@@ -844,8 +847,10 @@ class AgentLoopTest {
         assertEquals(third.toString(), 2, third.count { it.endsWith(digest) })
         // The newest one is the last tool result, and the result line before a cut screen stays.
         // The fake screen never changes, so each tap also says so.
-        assertTrue(third.last().startsWith("OK (no visible change)\n\nSeen before") && third.last().contains("# Screen\napp: com.app"))
-        assertTrue(third.any { it.startsWith("OK (no visible change)\n\nSeen before") && it.endsWith(digest) })
+        val newest = third.last()
+        assertTrue(newest.startsWith("{\"ok\":"))
+        assertTrue(body(newest).startsWith("OK (no visible change)\n\nSeen before") && newest.contains("# Screen\napp: com.app"))
+        assertTrue(third.any { body(it).startsWith("OK (no visible change)\n\nSeen before") && it.endsWith(digest) })
         // What an earlier request sent is not changed afterwards.
         assertEquals(1, texts(model.inputs[0]).count { "# Screen\napp: com.app" in it })
     }
@@ -968,8 +973,8 @@ class AgentLoopTest {
         r.loop.run(emptyList(), "t", observeFirst = true).toList()
         assertEquals(r.dev.calls.toString(), 1, r.dev.calls.count { it.startsWith("tap") || it.startsWith("click") })
         val outs = helper.inputs[1].filterIsInstance<InputItem.FunctionOutput>().associate { it.callId to it.output }
-        assertTrue(outs.getValue(first.callId).startsWith("OK"))
-        assertTrue(outs.getValue(second.callId).startsWith("NOT RUN"))
+        assertTrue(body(outs.getValue(first.callId)).startsWith("OK"))
+        assertTrue(body(outs.getValue(second.callId)).startsWith("NOT RUN"))
     }
 
     @Test fun theHelperIsToldOnItsLastStepToReport() = runTest {

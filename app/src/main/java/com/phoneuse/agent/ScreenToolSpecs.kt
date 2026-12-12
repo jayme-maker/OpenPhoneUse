@@ -13,6 +13,11 @@ import kotlinx.serialization.json.putJsonObject
  */
 
 private val index = prop("integer", "Element number shown as [n] on the screen.")
+private val refProp = prop(
+    "string",
+    "Qualified ref @s1:e3 ending a screen line: resolves on the live screen by window, class and label, or " +
+        "refuses with its reason. Use it instead of index.",
+)
 private val coordX = prop("integer", "X pixel coordinate.")
 private val coordY = prop("integer", "Y pixel coordinate.")
 
@@ -26,7 +31,7 @@ private val batchActions = buildJsonObject {
         "description",
         "Steps run in order. Allowed tools: tap, long_press, type_text, scroll, swipe, pinch, rotate, two_finger_swipe, press_key, " +
             "open_app, open_uri, wait. Use rotate or two_finger_swipe only as the first step, with coordinates and no args.target. " +
-            "A step that names an element uses args.index (on the screen you saw) or " +
+            "A step that names an element uses args.index (on the screen you saw), args.ref (@s1:e3) or " +
             "args.target, the element's visible label (button text, tab name, field hint). target works on screens " +
             "you have not seen yet: the step waits up to 3 s for the label to appear, so one batch can run through " +
             "several screens. A step that pays, sends, deletes or changes a setting carries risk and effect in its " +
@@ -50,26 +55,27 @@ internal object ScreenToolSpecs {
     val all: List<ToolSpec> = listOf(
         ToolSpec(
             "tap",
-            "Tap an element by index, or a point by x and y. Set user_authorized only if the user explicitly asked for this send/post action.",
+            "Tap an element by its ref (@s1:e3) or index, or a point by x and y. Set user_authorized only if the user explicitly asked for this send/post action.",
             schema(
                 props = mapOf(
-                    "index" to index, "x" to coordX, "y" to coordY,
+                    "index" to index, "x" to coordX, "y" to coordY, "ref" to refProp,
                     "user_authorized" to prop("boolean", "True if the user explicitly asked for this send/post action."),
                 ) + RiskJudge.PROPS,
             ),
         ),
         ToolSpec(
             "long_press",
-            "Long-press an element by index, or a point by x and y.",
-            schema(props = mapOf("index" to index, "x" to coordX, "y" to coordY) + RiskJudge.PROPS),
+            "Long-press an element by its ref (@s1:e3) or index, or a point by x and y.",
+            schema(props = mapOf("index" to index, "x" to coordX, "y" to coordY, "ref" to refProp) + RiskJudge.PROPS),
         ),
         ToolSpec(
             "type_text",
-            "Type text into an editable element. Set submit to press the keyboard action key afterwards.",
+            "Type text into an editable element named by ref (@s1:e3) or index. Set submit to press the keyboard action key afterwards.",
             schema(
-                required = listOf("index", "text"),
+                required = listOf("text"),
                 props = mapOf(
                     "index" to index,
+                    "ref" to refProp,
                     "text" to prop("string", "Text to enter."),
                     "submit" to prop("boolean", "Press Enter/Search after typing."),
                     "user_authorized" to prop("boolean", "True if the user explicitly asked to send this text."),

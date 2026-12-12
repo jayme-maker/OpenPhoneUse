@@ -19,6 +19,18 @@ class CompressedScreen(
     val listContinues: Boolean = false,
     /** This observation was redacted after capture failed. Screen actions need a fresh visible observation. */
     val captureBlocked: Boolean = false,
+    /** Every element this observation saw, the ones cut from the list included. */
+    val nodesObserved: Int = 0,
+    /** Elements past the list cut; the list is whole when zero. */
+    val omitted: Int = 0,
+    /** The read stopped early: later parts of the tree are missing. */
+    val truncated: Boolean = false,
+    /**
+     * [text] as the model reads it: the same lines, each ending with its qualified ref (@s1:e3). Identity —
+     * hashes, digests, settle and the "nothing moved" check — reads [text], so a ref never makes an unchanged
+     * screen look changed. Equal to [text] when the read was given no snapshot id.
+     */
+    val refText: String = text,
 ) {
     /** Where to touch element [index]: the centre of its bounds clipped to the display. */
     fun tapPoint(index: Int): Pair<Int, Int> {
@@ -37,7 +49,7 @@ object TreeCompressor {
         val label = truncate(fullLabel)
     }
 
-    fun compress(s: ScreenSnapshot, maxElements: Int = 300): CompressedScreen {
+    fun compress(s: ScreenSnapshot, maxElements: Int = 300, snapshotId: String? = null): CompressedScreen {
         val entries = ArrayList<Entry>()
         val absorbed: MutableSet<UiNode> = Collections.newSetFromMap(IdentityHashMap())
         for (root in s.roots) collect(root, s, entries, absorbed)
@@ -52,18 +64,27 @@ object TreeCompressor {
         if (s.keyboardVisible) sb.append(" | keyboard open")
         val continues = shown.any { it.node.scrollable && it.node.moreAfter && !it.node.horizontal }
         if (continues) sb.append(" | $LIST_CONTINUES")
+        val rb = StringBuilder(sb)
         shown.forEachIndexed { idx, e ->
             val i = idx + 1
             elements[i] = e.node
             labels[i] = e.label
             fullLabels[i] = e.fullLabel
-            sb.append('\n').append(line(i, e, s))
+            val prose = line(i, e, s)
+            sb.append('\n').append(prose)
+            rb.append('\n').append(prose)
+            if (snapshotId != null) rb.append(" @").append(snapshotId).append(":e").append(i)
         }
         val omitted = entries.size - shown.size
-        if (omitted > 0) sb.append("\n... ($omitted more elements omitted)")
+        if (omitted > 0) {
+            val tail = "\n... ($omitted more elements omitted)"
+            sb.append(tail)
+            rb.append(tail)
+        }
         return CompressedScreen(
             sb.toString(), elements, labels, s.packageName, fullLabels, s.displayWidth, s.displayHeight, s.density,
-            continues,
+            continues, nodesObserved = entries.size, omitted = omitted, truncated = s.truncated,
+            refText = rb.toString(),
         )
     }
 

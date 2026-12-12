@@ -478,7 +478,9 @@ class AgentLoop(
                 }
                 // The user wrote while the run was finishing: it goes on with the new instruction instead.
                 val overridden = result.finishedSummary != null && !steering.closeIfEmpty()
-                val output = if (overridden) NOT_FINISHED else result.output
+                // The model reads the envelope first, then the prose the app logs and shows.
+                val prose = if (overridden) NOT_FINISHED else result.output
+                val output = result.envelope?.let { "$it\n$prose" } ?: prose
                 input += call
                 val from = screenBefore.takeIf { call.name in LOOP_GUARDED }
                 addOutput(InputItem.FunctionOutput(call.callId, annotate(output, step, journalAction, result.screen, from)), result.screen)
@@ -583,7 +585,7 @@ class AgentLoop(
     /** [item] with [screen]'s tree replaced by its one-line digest; the result line before it stays. */
     private fun elideScreen(item: InputItem, screen: CompressedScreen): InputItem {
         val text = screenText(item) ?: return item
-        val tree = screen.text
+        val tree = screen.refText
         if (tree.isEmpty() || !text.endsWith(tree)) return item
         val cut = text.dropLast(tree.length) + ScreenJournal.digest(screen)
         return when (item) {

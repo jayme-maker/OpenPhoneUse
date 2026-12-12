@@ -4,6 +4,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+- The agent's screen lines end with a qualified ref (@s1:e3), and an action on one finds that element again on the live screen by its window, class and label: it follows the element when the numbers shift, and refuses with STALE_REF or AMBIGUOUS_TARGET — nothing sent, safe to retry — before it touches the screen. Every result the model reads now leads with a JSON envelope saying what ran, whether it was delivered, and whether retrying is safe (v0.3-snapshot-refs).
 - The branch builds and tests green on this machine: the debug APK and the whole unit-test suite (v0.2-builds).
 - DESIGN.md: the map from OpenPhoneUse to agent-desktop's computer-use discipline — what to bring, what the phone already has, the deltas and the gates (v0.1-design).
 - Tap an action in a live or saved chat to see what the phone did. When OpenPhoneUse couldn't confirm the outcome it says so, and the assistant's own sentence about the following screen can appear below, marked "The assistant saw:". Link steps can name the intended action in plain language and show the destination's host. Volume steps name the control and show the level the phone reported. Each plan update appears where it happened among the steps. Expand it to see the checklist recorded at that point. (#36)

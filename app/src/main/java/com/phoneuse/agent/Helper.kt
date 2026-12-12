@@ -122,7 +122,7 @@ class Helper(private val model: ModelClient, private val executor: ToolExecutor)
                     out = ScreenJournal.withNote(out, seen)
                 }
             }
-            input += InputItem.FunctionOutput(call.callId, out)
+            input += InputItem.FunctionOutput(call.callId, result.envelope?.let { "$it\n$out" } ?: out)
             sendBackUnrun()
             // A declined confirmation is the user's answer: the helper does not try again.
             if (out.startsWith("CANCELLED") || out.contains(": CANCELLED")) {
@@ -173,12 +173,12 @@ class Helper(private val model: ModelClient, private val executor: ToolExecutor)
             append(if (r.ok) "DELEGATE DONE" else "DELEGATE INCOMPLETE")
             append(" (helper steps: ").append(r.steps).append(", scrolls: ").append(r.scrolls).append(")\n")
             append(r.report)
-            r.screen?.let { append("\n\n# Screen\n").append(it.text) }
+            r.screen?.let { append("\n\n# Screen\n").append(it.refText) }
         }
 
         /** [item] with [screen]'s tree replaced by its one-line digest. */
         private fun digested(item: InputItem, screen: CompressedScreen): InputItem {
-            fun cut(text: String) = if (text.endsWith(screen.text)) text.dropLast(screen.text.length) + ScreenJournal.digest(screen) else text
+            fun cut(text: String) = if (text.endsWith(screen.refText)) text.dropLast(screen.refText.length) + ScreenJournal.digest(screen) else text
             return when (item) {
                 is InputItem.FunctionOutput -> item.copy(output = cut(item.output))
                 is InputItem.UserText -> item.copy(text = cut(item.text))

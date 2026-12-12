@@ -45,6 +45,11 @@ data class ToolResult(
     val forgotten: ForgottenMemory? = null,
     val fact: ActionFact = ActionFact.Unknown,
     val plan: PlanRevision? = null,
+    /**
+     * The JSON envelope the model reads first (ok/command/data|error with a disposition); [output] stays the prose
+     * the app shows and logs. Set for screen actions and for a refusal, which never reached the phone.
+     */
+    val envelope: String? = null,
 )
 
 /** Malformed or missing arguments; reported as "ERROR: invalid arguments: ...". */
@@ -284,12 +289,19 @@ class ToolExecutor(
     /** Apps checked this run (see [checkedScreen]): true for a confirmed block, false for a previous success. */
     private val protectedApps = HashMap<String, Boolean>()
 
-    private class ScreenRead(val tree: ScreenSnapshot, val session: Int?) {
-        val screen = TreeCompressor.compress(tree)
+    private class ScreenRead(val tree: ScreenSnapshot, val session: Int?, val id: String) {
+        val screen = TreeCompressor.compress(tree, snapshotId = id)
         var captureSucceeded = false
     }
 
     private var lastRead: ScreenRead? = null
+
+    /** The id of the last screen read; refs (@s1:e3) name their snapshot with it (see [snapshotRef]). */
+    private var snapshotSeq = 0
+    private var snapshotRef: SnapshotRef? = null
+
+    /** The snapshots this run can still resolve refs against, oldest first; a ref to an evicted id is stale. */
+    private val snapshots = LinkedHashMap<String, SnapshotRef>()
 
     /** The pending [ScreenWatch] of the last screen read, if that read ended early; clears it. */
     fun takeWatch(): ScreenWatch? = watch.also { watch = null }
@@ -359,6 +371,8 @@ class ToolExecutor(
             throw e
         } catch (e: ArgException) {
             error("invalid arguments: ${e.message}")
+        } catch (e: RefRefused) {
+            screenResult("", e.live).copy(envelope = Refs.refusal(e.tool, e.outcome), fact = ActionFact.Failed)
         } catch (e: StepFail) {
             error(e.message ?: "failed").copy(fact = e.fact)
         } catch (e: Exception) {
@@ -397,8 +411,9 @@ class ToolExecutor(
             return when (name) {
                 "list_apps" -> listApps(args.str("query"))
                 "screenshot" -> screenshotTool()
-                "get_screen" -> observe()
+                "get_screen" -> observe().copy(envelope = Refs.ok("get_screen", Refs.screenData(snapshotRef)))
                 "batch" -> batch(args, current ?: return error("no screen"), context)
+                    .copy(envelope = Refs.ok("batch", Refs.actionData("batch", null)))
                 in BATCH_TOOLS -> {
                     // The settle compares against the live screen the step acted on, when it read one.
                     val result = runStep(name, args, current, onPartial = context::recordFact) ?: return cancelled()
@@ -417,7 +432,10 @@ class ToolExecutor(
                         }
                         if (unchanged(settled, baseline)) settled = settled.copy(output = NO_CHANGE_HEAD.replace("%s", result) + settled.output.removePrefix(result))
                     }
-                    settled.copy(fact = dispatchedFact(name, settled))
+                    settled.copy(
+                        fact = dispatchedFact(name, settled),
+                        envelope = Refs.ok(name, Refs.actionData(name, args.str("ref"))),
+                    )
                 }
                 // delegate is AgentLoop's (its helper model); it never reaches the executor while offered.
                 else -> error("unknown tool $name")
@@ -512,7 +530,7 @@ class ToolExecutor(
             "tap", "long_press" -> {
                 val seen = need(screenOrNull)
                 val before = liveScreen(live)
-                val initial = liveTarget(args, seen, before)
+                val initial = liveTarget(args, seen, before, tool)
                 // A point, or an element with no label, is also judged by what is around it.
                 val atPoint = args.int("index") == null
                 val judgeAround = atPoint || initial.index?.let { before.fullLabels[it] }.isNullOrBlank()
@@ -544,13 +562,18 @@ class ToolExecutor(
             }
             "type_text" -> {
                 val seen = need(screenOrNull)
-                val asked = args.requireInt("index")
                 val now = liveScreen(live)
-                val index = liveIndex(asked, seen, now)
+                val ref = args.str("ref")
+                val index = if (ref != null) {
+                    val outcome = Refs.resolve(ref, snapshots, now)
+                    if (outcome is RefOutcome.Found) outcome.index else throw RefRefused("type_text", ref, outcome, now)
+                } else {
+                    liveIndex(args.requireInt("index"), seen, now)
+                }
                 val node = element(index, now)
                 if (node.password || isPasswordField(node)) throw StepFail("password field — use hand_to_user")
                 if (isSensitiveField(node)) throw StepFail("card or ID number field — use hand_to_user")
-                if (!node.editable) throw StepFail("element [$asked] is not editable")
+                if (!node.editable) throw StepFail("element [$index] is not editable")
                 val text = args.requireStr("text")
                 // A field whose label reads as a send ("Send a message") asks with the text on the card, so the user
                 // never approves a send without seeing what goes.
@@ -799,7 +822,16 @@ class ToolExecutor(
      * only if that same element (class, label and bounds) is on [now], else [StaleTarget]. A point is taken as
      * is, and the element under it on [now] is what the risk gate judges.
      */
-    private fun liveTarget(args: JsonObject, seen: CompressedScreen, now: CompressedScreen): Target {
+    private fun liveTarget(args: JsonObject, seen: CompressedScreen, now: CompressedScreen, tool: String): Target {
+        val ref = args.str("ref")
+        if (ref != null) {
+            val outcome = Refs.resolve(ref, snapshots, now)
+            if (outcome is RefOutcome.Found) {
+                val (x, y) = now.tapPoint(outcome.index)
+                return Target(x, y, outcome.index)
+            }
+            throw RefRefused(tool, ref, outcome, now)
+        }
         val index = args.int("index")
         if (index != null) return indexedTarget(index, seen, now)
         val x = args.int("x")
@@ -1163,7 +1195,7 @@ class ToolExecutor(
     private suspend fun screenshotTool(): ToolResult {
         if (!screenshots) return error("screenshots are off in settings (text only); use get_screen")
         val (screen, shot) = checkedScreen(readNow(), Capture.PLAIN)
-        return ToolResult("OK\n\n# Screen\n${screen.text}", screen, shot, null, fact = ActionFact.Read)
+        return ToolResult("OK\n\n# Screen\n${screen.refText}", screen, shot, null, fact = ActionFact.Read)
     }
 
     // ---- results ------------------------------------------------------------------------------
@@ -1194,7 +1226,7 @@ class ToolExecutor(
         clock.settled(sinceMs(waitStart), how)
         val readStart = System.nanoTime()
         val screen = readTree()
-        clock.read(sinceMs(readStart), screen.text.length)
+        clock.read(sinceMs(readStart), screen.refText.length)
         if (remaining > 0) watch = ScreenWatch(screen.text.hashCode(), remaining, ScreenJournal.fingerprint(screen))
         return screen
     }
@@ -1220,7 +1252,7 @@ class ToolExecutor(
         seenInterruptions = device.interruptions()
         val readStart = System.nanoTime()
         val screen = readTree()
-        clock.read(sinceMs(readStart), screen.text.length)
+        clock.read(sinceMs(readStart), screen.refText.length)
         return screen
     }
 
@@ -1230,8 +1262,17 @@ class ToolExecutor(
         val previous = lastRead
         if (previous != null && previous.session == seenInterruptions && !tree.truncated &&
             tree.packageName != null && tree.roots.isNotEmpty() && previous.tree == tree
-        ) return previous.screen
-        return ScreenRead(tree, seenInterruptions).also { lastRead = it }.screen
+        ) {
+            snapshotRef = SnapshotRef(previous.id, previous.screen)
+            return previous.screen
+        }
+        val read = ScreenRead(tree, seenInterruptions, "s" + ++snapshotSeq)
+        val ref = SnapshotRef(read.id, read.screen)
+        lastRead = read
+        snapshotRef = ref
+        snapshots[read.id] = ref
+        while (snapshots.size > 32) snapshots.remove(snapshots.keys.iterator().next())
+        return read.screen
     }
 
     private suspend fun settled(head: String, afterTool: String? = null, baseline: CompressedScreen? = null): ToolResult =
@@ -1241,7 +1282,7 @@ class ToolExecutor(
         val prefix = if (head.isEmpty()) "# Screen\n" else "$head\n\n# Screen\n"
         return try {
             val (visible, image) = checkedScreen(screen, if (screenshots) Capture.MARKED else Capture.PROBE)
-            ToolResult(prefix + visible.text, visible, image, null, fact = ActionFact.Read)
+            ToolResult(prefix + visible.refText, visible, image, null, fact = ActionFact.Read)
         } catch (e: WithheldScreen) {
             withheldResult(prefix, e.screen)
         }

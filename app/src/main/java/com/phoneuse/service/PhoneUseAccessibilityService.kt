@@ -13,6 +13,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.phoneuse.BuildConfig
+import com.phoneuse.agent.RefOutcome
+import com.phoneuse.agent.Refs
+import com.phoneuse.agent.SnapshotRef
 import com.phoneuse.overlay.AgentPhase
 import com.phoneuse.overlay.OverlayManager
 import com.phoneuse.overlay.OverlayUserGate
@@ -253,11 +256,25 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                 return
             }
         }
-        val screen = TreeCompressor.compress(controller.snapshot())
+        val screen = TreeCompressor.compress(controller.snapshot(), snapshotId = DEBUG_SNAPSHOT)
         when (action) {
-            ACTION_DUMP -> screen.text.lines().chunkedByLength(LOG_CHUNK).forEach { Log.d(TAG, it) }
+            ACTION_DUMP -> screen.refText.lines().chunkedByLength(LOG_CHUNK).forEach { Log.d(TAG, it) }
             ACTION_TAP -> {
+                // --es text "@s1:e3" taps by qualified ref (the run's own discipline, over adb);
                 // --es text "x,y" taps a point instead of an element.
+                val ref = text?.takeIf { it.startsWith("@") }
+                if (ref != null) {
+                    val store = mapOf(DEBUG_SNAPSHOT to SnapshotRef(DEBUG_SNAPSHOT, screen))
+                    val outcome = Refs.resolve(ref, store, screen)
+                    val hit = (outcome as? RefOutcome.Found)?.index?.let { screen.elements[it] }
+                    if (hit == null) {
+                        Log.w(TAG, "DEBUG_REF: $ref -> ${Refs.refusal("tap", outcome)}")
+                    } else {
+                        val ok = controller.tap(hit.bounds.centerX, hit.bounds.centerY)
+                        Log.d(TAG, "DEBUG_REF: $ref -> tapped=$ok")
+                    }
+                    return
+                }
                 val xy = text?.split(',')?.mapNotNull { it.trim().toIntOrNull() }
                 if (xy != null && xy.size == 2) {
                     val (x, y) = xy
@@ -366,6 +383,9 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         const val ACTION_ANSWER = "com.phoneuse.DEBUG_ANSWER"
         const val ACTION_MODEL = "com.phoneuse.DEBUG_MODEL"
         private const val LOG_CHUNK = 3500
+
+        /** The id the debug dump gives its snapshot, so a ref read off a dump resolves under DEBUG_TAP. */
+        private const val DEBUG_SNAPSHOT = "s1"
 
         /** A system window under 1/this of the screen is a bar, not a panel the user looks at. */
         private const val SMALL_SYSTEM_WINDOW = 4

@@ -8,6 +8,9 @@ OpenPhoneUse 본체(에이전트 루프·SoM 스크린샷·ToolModule·RiskGuard
 agent-desktop의 컴퓨터-유즈 규율(스냅샷-refs → JSON 엔벨로프 → 엄격 해결 → 헤드리스 액션 → 트레이스 →
 MCP 표면 → 버전 맞은 스킬텍스트)을 얹고, 폰 위에서 그 규율로 작동시킨다.
 
+형식(확정): 둘 다, A 먼저. S2는 A(앱 안 에이전트 강화)로 시작하고, 엔벨로프+refs 규율이 초록이면
+그 다음에 B(폰을 MCP 표면으로 노출)로 확장한다.
+
 ## 아키텍처 맵
 
 ### 이미 있는 것 (OpenPhoneUse; 경로 = `app/src/main/java/com/phoneuse/`)
@@ -55,8 +58,9 @@ AccessibilityService(Java)라, 코드 재사용이 아니라 규율 재현이 �
 
 - `ScreenModule`의 `get_screen`(또는 신규 spec)이 스냅샷을 엔벨로프로 감싼다: snapshot id + `@<snap>:e<N>` ref,
   `data.complete`/`truncated`/`nodes_observed`, 오류 `{code, message, suggestion, recovery, disposition}`.
-- 액션이 자격 ref를 받으면 strict resolution: `relocate`(windowId+path+label) 재사용 →
-  0개=STALE_REF(`not_delivered`,`safe`), 2개 이상=AMBIGUOUS_TARGET, 값·경계는 매칭에 쓰지 않음.
+- 액션이 자격 ref를 받으면 strict resolution: 캡처-프루프 = (windowId, class, label); 스냅샷 안에서
+  유일한지 보고, 라이브에서 재카운트 → 1개=액션, 0개=STALE_REF, 2개+=AMBIGUOUS_TARGET(둘 다
+  `not_delivered`,`safe`, 화면 만지기 전에 거부). 값·경계는 매칭에 쓰지 않음.
 - 단위 테스트: `FakeDeviceController`의 페이크 화면 2장 — 성공/스탈/모호 3경로; `ToolSpecsPinTest` 갱신.
 - 규칙: ToolModule 5단계, `tr(en,ko)` 이중 언어, RiskGuard/ConfirmPolicyGate/taint/SecretBox 우회 금지,
   AgentLoop/ModelBackend 재작성 금지, 엔벨로프·스냅샷 스키마는 additive만, 동작 변경마다 테스트.
@@ -65,6 +69,8 @@ AccessibilityService(Java)라, 코드 재사용이 아니라 규율 재현이 �
 
 - 브랜치에서 작업, 커밋+태그: v0.1-design → v0.2-builds → v0.3-\<슬라이스명\> → v0.4-works.
   force-push/rebase/reset/amend 금지. 초록(빌드+테스트)마다 `git push -u origin <브랜치>`. 태그마다 CHANGELOG 한 줄.
+- push: origin=업스트림 joungminsung/OpenPhoneUse(쓰기 거부 403), fork=jayme-maker/OpenPhoneUse(공개 복사본).
+  브랜치+태그는 fork로 push하고, 권한 생기면 origin에도 같은 브랜치+태그를 push한다.
 - versionCode/versionName: 지금 10/0.0.10. 결정: S1~S2는 유지, v0.4-works에서 versionName 0.1.0·versionCode 11
   로 올림(태그와 설치본의 어긋남 방지; versionCode는 내려가지 않는다).
 - 라이선스: agent-desktop=Apache-2.0, OpenPhoneUse=MIT. 스키마·스킬텍스트·코드 차용은 파일 헤더와 이 문서에 표기.
@@ -74,10 +80,20 @@ AccessibilityService(Java)라, 코드 재사용이 아니라 규율 재현이 �
 `명령` · exit code · 핵심 출력 1~2줄 · 산출물 경로(APK, 스크린샷, DESIGN.md, `git tag` 출력).
 측정하지 않은 것은 "측정 안 함"이라고 쓴다.
 
-## 게이트 질문 (코디네이터)
+## 결정 (코디네이터 답)
 
-1. 형식: A(폰-두뇌) 먼저 → B(폰-타겟)? 둘 다?
-2. S2 슬라이스: D1+D2(스냅샷 refs + 엔벨로프 + 스탈/모호 거부)?
-3. 기기 증거(S3): 실 폰(현재 `adb devices` 비어 있음) / 에뮬레이터 / APK+설치 가이드?
-4. push: origin = github.com/joungminsung/OpenPhoneUse. 브랜치+태그 push 해도 되나?
-5. 제외 확정: Rust 코트 JNI/FFI 포팅?
+1. 형식: 둘 다, A 먼저(S2=앱 안 에이전트 강화), 초록이면 B(폰= MCP 표면).
+2. S2 슬라이스: D1+D2 확정, 태그 v0.3-\<슬라이스명\>(=v0.3-snapshot-refs).
+3. S3 기기 증거: 에뮬레이터 먼저(설치+접근성+작업 1개+전후 adb 체크+스크린샷), 동시에 APK+설치 가이드 산출물;
+   실 폰은 오너가 연결하면 재증거. 에뮬레이터가 안 뜨면 이유(시스템 이미지/가속)와 APK+가이드로 증거.
+4. push: gh 포크 + remote `fork`로 브랜치+태그; origin은 업스트림 유지, 권한 생기면 origin에도.
+5. 제외: Rust 코트 JNI/FFI 포팅. 규율 재현(Kotlin)이 기본길; 캡처-프루프·스냅샷 의미론에서 막히면 그 지점만 물어본다.
+6. 엔벨로프는 **모델 사본에만** 앞줄로: `ToolResult.envelope`(새 필드, 기본 null)에 담고 `AgentLoop`(484)·`Helper`(125)가
+   모델 입력에서 `envelope + "\n" + 프로즈`로 붙인다. 앱이 로그·카드·벤치에 주는 `output`은 프로즈 그대로 —
+   프로즈 못을 박은 테스트 44개가 그대로 서고, "엔벨로프는 additive, 프로즈는 그 아래"가 모델 입력에서 성립한다.
+7. ref는 `CompressedScreen.refText`(모델이 읽는 것)에만 붙이고 `text`는 프로즈로 둔다. 해시·지문·settle·`endsWith`
+   비교가 ref 때문에 "화면이 바뀌었다"고 오검출하면 콜 수가 늘어난다(측정: AgentLoopTest 2→3, 3→5). 정체성 = 프로즈.
+8. 엔벨로프 범위: `get_screen`·`batch`·화면 액션(tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·
+   press_key·open_app·open_uri·wait)의 결과와 **ref 거부**만. 일반 `ERROR: …` 프로즈는 감싸지 않는다(14개 테스트 파일이
+   못을 박고, "배달됐는가"의 의미도 거부에서 갈린다). 오류 형식은 `{code, message, suggestion, recovery, disposition}`.
+9. ref 번호는 줄의 `[n]`과 같은 1-based — `elements`/`fullLabels`의 키도 그렇다(`TreeCompressor`의 `i = idx + 1`).
