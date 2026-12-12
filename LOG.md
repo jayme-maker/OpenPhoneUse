@@ -173,11 +173,20 @@
    (전송류) 후 실행.
 5. 정지: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP` → `DEBUG_MCP_STOP`.
 
+### 마감 (태그·포크)
+
+- 문서 커밋 `30d9f20`(CHANGELOG 한 줄의 태그명 `v0.5-mcp-surface`→`v0.5-mcp`, 단계 표, 버전 줄)에
+  태그 `v0.5-mcp`(라이트웨이트 — v0.3/v0.4와 동일 방식).
+- 포크 push: `git push fork jayme-maker/agent-desktop-android v0.5-mcp` → exit 0 ·
+  `32bc35e..30d9f20` + `* [new tag] v0.5-mcp`(`bench/results/b1/b1-push.log`) ·
+  `git ls-remote fork`로 확인(브랜치=로컬 HEAD, `refs/tags/v0.5-mcp`=30d9f20). origin은 403 → 포크만.
+- 남은 것: 벤치 재실행(모델 서인 키) · origin push(403) · 실 폰(오너 연결).
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
 - `v0.4-works` = debeff4 (이 줄을 쓴 커밋이 그 다음) · versionCode 10→11, versionName 0.0.10→0.1.0.
-- `v0.5-mcp` = 이 줄을 쓴 커밋(01faa4d 다음 문서 커밋) · 표면은 디버그 레이어라 버전 유지(11/0.1.0) · 포크 push: 브랜치+태그.
+- `v0.5-mcp` = 이 줄을 쓴 커밋(01faa4d 다음 문서 커밋) · 표면은 디버그 레이어라 버전 유지(11/0.1.0) · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
