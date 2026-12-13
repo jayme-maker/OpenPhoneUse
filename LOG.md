@@ -219,6 +219,22 @@
   `tests=1795 skipped=4 failures=0 errors=0`(TEST-*.xml 188개 합, +1 파일 +1 테스트) ·
   APK 37,326,436B(스펙 불변) · 커밋 dfcef72 · 로그 `bench/results/b2/d4-build.log`.
 
+### D5 — diff/드릴 (v0.7-diff-drill)
+
+- `get_screen` props 두 개: `since`(이전 스냅샷 @s1/s1/1 → 변화 줄: 추가 +·사라짐 −·이동 ~, 각 줄은
+  레프 싣음)·`root`(드릴 시작 레프 @s1:e3 또는 [n] → 그 서브트리만, 줄·레프 유지).
+- 로직: `Refs.diff`(정체=캡처-프루프 (window,class,label); 빈 라벨은 위치가 정체)·`Refs.subtree`(같은
+  윈도+path 접두)·`ToolExecutor.getScreen`(엔벨로프 additive: since/added/gone/moved·root/subtree;
+  거부 STALE_REF/INVALID_ARGS + 심판하는 화면, not_delivered/safe, 화면 무접촉).
+- 스펙+prompt: get_screen props, `AgentPrompt`의 get_screen 줄 한 구절, 스킬텍스트(get_screen 행·
+  since/root 불릿·data 행).
+- 테스트: `ScreenDiffDrillTest`(6개 — 이동·추가·스탈 거부·레프 드릴·번호 드릴·나쁜 루트 거부,
+  페이크 화면, RefResolutionTest 스타일) · `ToolSpecsPinTest` 해시 갱신(BARE `cebfcadf…`,
+  FULL `98ac1bb4…`).
+- 증거: `./gradlew assembleDebug testDebugUnitTest`(`bench/results/b2/d5-build.log`) · exit 0 ·
+  `BUILD SUCCESSFUL in 1m 17s` · `tests=1801 skipped=4 failures=0 errors=0`(+6) ·
+  APK 37,704,565B · 커밋 195791d · 필터 빌드 `d5-pin{,2,3,4}.log`(컴파일 2·해시 실패 1 → 갱신).
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
@@ -226,6 +242,7 @@
 - `v0.5-mcp` = 이 줄을 쓴 커밋(01faa4d 다음 문서 커밋) · 표면은 디버그 레이어라 버전 유지(11/0.1.0) · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.5.1-mcp-device` = `edad6dd`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.6-skills` = 이 줄을 쓴 커밋(스킬텍스트 커밋 dfcef72 다음) · 스킬텍스트+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.7-diff-drill` = 이 줄을 쓴 커밋(get_screen 커밋 195791d 다음) · since/root+diff/drill+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
