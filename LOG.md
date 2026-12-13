@@ -280,6 +280,7 @@
 - `v0.6-skills` = 이 줄을 쓴 커밋(스킬텍스트 커밋 dfcef72 다음) · 스킬텍스트+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.7-diff-drill` = 이 줄을 쓴 커밋(get_screen 커밋 195791d 다음) · since/root+diff/drill+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.8-resilience` = 이 줄을 쓴 커밋(카탈로그 커밋 f826037 다음) · 내성 카탈로그+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.8.1-device` = `7ac0341`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · since/root+스탈레프의 기기 증거 · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`

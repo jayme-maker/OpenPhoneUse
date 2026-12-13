@@ -162,3 +162,14 @@ $ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
 emulator-5554 tcp:9000 tcp:9000
 exit=0
 RUN-DONE
+### push (fork)
+$ git push fork jayme-maker/agent-desktop-android v0.8.1-device
+To https://github.com/jayme-maker/OpenPhoneUse.git
+   a031f4d..7ac0341  jayme-maker/agent-desktop-android -> jayme-maker/agent-desktop-android
+ * [new tag]         v0.8.1-device -> v0.8.1-device
+exit=0
+### ls-remote fork (확인)
+7ac0341 refs/heads/jayme-maker/agent-desktop-android  (= 로컬 HEAD)
+398ce0f refs/tags/v0.7-diff-drill 
+a031f4d refs/tags/v0.8-resilience 
+7ac0341 refs/tags/v0.8.1-device 
