@@ -1,0 +1,284 @@
+### boot
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell getprop sys.boot_completed
+1
+exit=0
+### install
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe install -r -g app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+exit=0
+### accessibility
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService
+
+exit=0
+### accessibility on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### bound check 1 pidof=[4734] bound=[     Bound services:{}]
+### rebind off 1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 0
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### rebind on 1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### bound check 2 pidof=[4734] bound=[     Bound services:{Service[label=OpenPhoneUse, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPES_ALL_MASK, notificationTimeout=50, requestA11yBtn=false]}]
+### pidof
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell pidof com.phoneuse
+4734
+exit=0
+### bound services
+     Bound services:{Service[label=OpenPhoneUse, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPES_ALL_MASK, notificationTimeout=50, requestA11yBtn=false]}
+### logcat clear
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -c
+
+exit=0
+### wake
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input keyevent WAKEUP
+
+exit=0
+### dismiss keyguard
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell wm dismiss-keyguard
+
+exit=0
+### home
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input keyevent HOME
+
+exit=0
+### probe bound
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_DUMP
+Broadcasting: Intent { act=com.phoneuse.DEBUG_DUMP flg=0x400000 }
+Broadcast completed: result=0
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### probe refs
+12-13 14:18:09.837  4734  4734 D PhoneUse: [25] FrameLayout "T-Mobile, signal full." (827,70) @s1:e25
+12-13 14:18:09.837  4734  4734 D PhoneUse: [26] ImageView "Wifi signal full." (887,70) @s1:e26
+12-13 14:18:09.837  4734  4734 D PhoneUse: [27] View "Battery charging, 100 percent." (956,70) @s1:e27
+### start app
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am start -n com.phoneuse/.ui.MainActivity
+Starting: Intent { cmp=com.phoneuse/.ui.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### dump home
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull home
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/home.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 3.1 MB/s (17223 bytes in 0.005s)
+exit=0
+### size home
+17223 bench/results/b4/home.xml
+### tap conversations|대화 목록 @ 74,220
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input tap 74 220
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### dump drawer
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull drawer
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/drawer.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 2.4 MB/s (11229 bytes in 0.004s)
+exit=0
+### size drawer
+11229 bench/results/b4/drawer.xml
+### tap settings|설정 @ 251,2248
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input tap 251 2248
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### dump scan1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull scan1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/scan1.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 4.9 MB/s (23955 bytes in 0.005s)
+exit=0
+### size scan1
+23955 bench/results/b4/scan1.xml
+### scroll 1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input swipe 540 1900 540 700 300
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### dump scan2
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull scan2
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/scan2.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 4.8 MB/s (27006 bytes in 0.005s)
+exit=0
+### size scan2
+27006 bench/results/b4/scan2.xml
+### scroll 2
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input swipe 540 1900 540 700 300
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### dump scan3
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull scan3
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/scan3.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 4.9 MB/s (26308 bytes in 0.005s)
+exit=0
+### size scan3
+26308 bench/results/b4/scan3.xml
+### scroll 3
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input swipe 540 1900 540 700 300
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### dump scan4
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull scan4
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/scan4.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 4.7 MB/s (23652 bytes in 0.005s)
+exit=0
+### size scan4
+23652 bench/results/b4/scan4.xml
+### tap surface|표면 @ 938,2011
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input tap 938 2011
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### serving try 1 bytes=5803
+### logcat on
+12-13 14:18:44.339  4734  4734 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+### dump on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/on.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 5.7 MB/s (23652 bytes in 0.004s)
+exit=0
+### size on
+23652 bench/results/b4/on.xml
+### switch state on
+row hits=2 band=[1885,2045]
+switch: none
+### forward
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward tcp:9000 tcp:9000
+
+exit=0
+### forward list
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+### logcat clear
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -c
+
+exit=0
+### tools/list
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b4/req-curl-tools-list.txt
+
+exit=143 bytes=0
+### tools names
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\J\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\J\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\J\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\J\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+### get_screen
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b4/req-curl-get-screen.txt
+
+exit=52 bytes=0
+### screen head
+### measure
+### dump offscan
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull offscan
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/offscan.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 4.5 MB/s (23652 bytes in 0.005s)
+exit=0
+### size offscan
+23652 bench/results/b4/offscan.xml
+### tap surface|표면 @ 938,2011
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input tap 938 2011
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### dump off
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell uiautomator dump /sdcard/uid.xml
+UI hierchary dumped to: /sdcard/uid.xml
+exit=0
+### pull off
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/uid.xml bench/results/b4/off.xml
+/sdcard/uid.xml: 1 file pulled, 0 skipped. 4.1 MB/s (23652 bytes in 0.005s)
+exit=0
+### size off
+23652 bench/results/b4/off.xml
+### switch state off
+row hits=2 band=[1885,2045]
+switch: none
+### curl after off
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b4/req-curl-after-off.txt
+
+exit=52 bytes=0
+### forward list after off
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+RUN-DONE

@@ -1,0 +1,4 @@
+### logcat on
+12-13 16:30:44.025  2137  2137 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+12-13 16:30:47.773  2137  3252 D PhoneUse: MCP_MEASURE: get_screen text=421chars lines=8 image=88608chars
+12-13 16:30:50.248  2137  2137 W PhoneUse: DEBUG_MCP: port 9000 is taken

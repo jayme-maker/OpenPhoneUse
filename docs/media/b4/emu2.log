@@ -1,0 +1,223 @@
+INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+INFO         | Graphics backend: gfxstream
+INFO         | Found systemPath C:\Users\J\AppData\Local\Android\Sdk\system-images/android-37.0/google_apis/x86_64/
+INFO         | Changing default hw.initialOrientation to portrait
+
+INFO         | Guest usage of host flag 'VulkanVirtualQueue' will be ignored.
+INFO         | Increasing RAM size to 4096MB
+INFO         | IPv4 server found: 192.168.1.1
+INFO         | Ignore IPv6 address: c035:35f1:7f01:0:c035:35f1:7f01:0
+INFO         | Ignore IPv6 address: c035:35f1:7f01:0:c035:35f1:7f01:0
+INFO         | Ignore IPv6 address: c035:35f1:7f01:0:c035:35f1:7f01:0
+INFO         | Ignore IPv6 address: 304b:35f1:7f01:0:c035:35f1:7f01:0
+INFO         | Ignore IPv6 address: 304b:35f1:7f01:0:c035:35f1:7f01:0
+INFO         | Ignore IPv6 address: 304b:35f1:7f01:0:c035:35f1:7f01:0
+INFO         | Guest GLES Driver: Auto (ext controls)
+INFO         | emuglConfig_init: vulkan_mode_selected:host gles_mode_selected:host
+INFO         | emuglConfig_get_vulkan_hardware_gpu_support_info: Found physical GPU 'NVIDIA GeForce GTX 750 Ti', type: VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, apiVersion: 1.3.280, driverVersion: 560.94
+
+INFO         | Checking system compatibility:
+INFO         |   Checking: hasCompatibleHypervisor
+INFO         |      Ok: Hypervisor compatibility to run avd: `s3` are met
+INFO         |   Checking: hasSufficientSystem
+INFO         |      Warning: Suggested minimum system RAM to run avd 's3' is 16384 MiB (available: 16323 MiB)
+INFO         |   Checking: hasSufficientHwGpu
+INFO         |      Ok: Hardware GPU requirements to run avd: `s3` are passed
+INFO         |   Checking: hasSufficientDiskSpace
+INFO         |      Ok: Disk space requirements to run avd: `s3` are met
+USER_WARNING | Suggested minimum system RAM to run avd 's3' is 16384 MiB (available: 16323 MiB).
+INFO         | Storing crashdata in: C:\Users\J\AppData\Local\Temp\\AndroidEmulator\emu-crash-37.3.10.db, detection is enabled for process: 11652
+INFO         | Initializing gfxstream backend
+INFO         | startOpenglesRendererImpl: gpu info
+INFO         | GPU #1
+  Make: 10de
+  Model: NVIDIA GeForce GTX 750 Ti
+  Device ID: 1380
+
+INFO         | Vulkan 1.4 is not supported for the guest and won't be enabled
+INFO         | Disabling implicit Vulkan layers to avoid compatibility issues. Set VK_LOADER_LAYERS_DISABLE manually to disable this behavior.
+INFO         | SharedLibrary::open for [C:\Users\J\AppData\Local\Android\Sdk\emulator\qemu\windows-x86_64\lib64\vulkan\vulkan-1.dll]
+INFO         | SharedLibrary::open for [C:\Users\J\AppData\Local\Android\Sdk\emulator\lib64\vulkan\vulkan-1.dll]
+INFO         | Added library: C:\Users\J\AppData\Local\Android\Sdk\emulator\lib64\vulkan\vulkan-1.dll
+INFO         | Selecting Vulkan device: NVIDIA GeForce GTX 750 Ti, Version: 1.3.280
+INFO         | Using Vulkan externalMemoryMode: OpaqueWin32 for VkEmulation
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: true
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (NVIDIA Corporation)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 750 Ti/PCIe/SSE2)
+INFO         | Graphics API Version OpenGL ES 3.0 (4.5.0 NVIDIA 560.94)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_OVR_multiview2 GL_EXT_multiview_texture_multisample GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 GL_EXT_texture_buffer 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Sending adb public key [QAAAAAsxrT9d7cqf4tCuVqyaSpil9yU4k/FUb0O8bC2DyXW3jS1BopegCfY+khA/CPPKmR/dj7vnVm8OCv4dNDHzjvsHamwLrTHQ6UYKEAR2HczxhjhGf7bf61QaDT0I5IK1bE9eivaT0mcGqIqPj4ZBzihta2u59GndrOVuUjsa17Xp3B4N24cq6LS4oh+KCmGazienpR6LouilrJUm4tLUtjCjW6BAXyjWjMUdQk4chZidd4zclB0bclfh6BRB2wBlBmGYcVkjQoOT6eg9KQbjzRBdXrYXCm44iZy5gYYvyignTRoEha3GOm2JfvNJ74cdHHjQi9+0bAi13DTljfxSnyGf04XZyQGSGaC3JAMx/ClVpPLmhHJzg6FuGdZuvXd9Di/ypbnkJrZRkvXVsMCCcsM/LyYmH7NlQSgJ1vkXNosuP5UXh84x/p53toC2gImtZLZ12JIUV5YXQ6L1d031Pnp7m4xQ/g9Ac5Z3abovJyPoNIM3N8OoR5E4gzgBRFdsGTTwGoAgXgrJGLAHs5XUxHqfosjdeVQV2iiecqQwMtZRHFmPtsmY9dOEvovdXcYYvkmaOQHQ70A3UhtdmLaWv9AzwVjSc31J+uqVfUKLeMqriQWBCuMAGsKc/CPLFGCQTOV9+VWe97Vo9dqkkv11xhCBBcXEMpC3v9kZ5E+S36IEJ1XcVQEAAQA= @unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196609
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAAsxrT9d7cqf4tCuVqyaSpil9yU4k/FUb0O8bC2DyXW3jS1BopegCfY+khA/CPPKmR/dj7vnVm8OCv4dNDHzjvsHamwLrTHQ6UYKEAR2HczxhjhGf7bf61QaDT0I5IK1bE9eivaT0mcGqIqPj4ZBzihta2u59GndrOVuUjsa17Xp3B4N24cq6LS4oh+KCmGazienpR6LouilrJUm4tLUtjCjW6BAXyjWjMUdQk4chZidd4zclB0bclfh6BRB2wBlBmGYcVkjQoOT6eg9KQbjzRBdXrYXCm44iZy5gYYvyignTRoEha3GOm2JfvNJ74cdHHjQi9+0bAi13DTljfxSnyGf04XZyQGSGaC3JAMx/ClVpPLmhHJzg6FuGdZuvXd9Di/ypbnkJrZRkvXVsMCCcsM/LyYmH7NlQSgJ1vkXNosuP5UXh84x/p53toC2gImtZLZ12JIUV5YXQ6L1d031Pnp7m4xQ/g9Ac5Z3abovJyPoNIM3N8OoR5E4gzgBRFdsGTTwGoAgXgrJGLAHs5XUxHqfosjdeVQV2iiecqQwMtZRHFmPtsmY9dOEvovdXcYYvkmaOQHQ70A3UhtdmLaWv9AzwVjSc31J+uqVfUKLeMqriQWBCuMAGsKc/CPLFGCQTOV9+VWe97Vo9dqkkv11xhCBBcXEMpC3v9kZ5E+S36IEJ1XcVQEAAQA= @unknown
+INFO         |   androidboot.qemu.avd_name=s3
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4210688
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b486c947d336ef3fcf9dd40bb66aa55c11e4f3a512918e5df104b5d805430ffd
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6848
+INFO         |   androidboot.veritymode=enforcing
+WHPX on Windows 10.0.26300 detected.
+Windows Hypervisor Platform accelerator is operational
+netsim I 12-13 06:05:04.791 netsimd.rs:525 - netsim startup
+netsim I 12-13 06:05:04.792 netsimd.rs:535 - Artifacts: "C:\\Users\\J\\AppData\\Local\\Temp\\netsimd"
+netsim I 12-13 06:05:04.792 netsimd.rs:537 - Args {
+    fd_startup_str: None,
+    connector_instance: None,
+    instance: None,
+    logtostderr: false,
+    dev: false,
+    no_cli_ui: true,
+    no_web_ui: false,
+    http_proxy: None,
+    no_shutdown: false,
+    idle_shutdown_timeout: None,
+    startup_timeout: None,
+    pcap: false,
+    disable_address_reuse: false,
+    verbose: false,
+    version: false,
+    grpc_port: None,
+    http_port: None,
+    hci_port: None,
+    tcp_port: None,
+    ws_port: None,
+    host_dns: Some(
+        "192.168.1.1,fd2f:b7dc:562a::1",
+    ),
+    forward_host_mdns: false,
+    test_beacons: false,
+    no_test_beacons: false,
+    slirp_native: false,
+    no_slirp_native: false,
+    wifi: WifiConfig {
+        wifi_ssid: None,
+        wifi_password: None,
+        wifi_channel: None,
+        wifi_beacon_interval: None,
+        wifi_mode: None,
+    },
+}
+netsim I 12-13 06:05:04.792 netsimd.rs:555 - Netsim Version: 1.0.29+P143620227, OS: windows, Arch: x86_64
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: C:\Users\J\AppData\Local\Android\Sdk\emulator\lib\emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: C:\Users\J\AppData\Local\Temp\avd\running\11652\jwks\67ac7013-96f0-4425-8bfc-b718901a1485\active.jwk
+INFO         | Scanning C:\Users\J\AppData\Local\Temp\avd\running\11652\jwks\67ac7013-96f0-4425-8bfc-b718901a1485 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: C:\Users\J\AppData\Local\Temp\avd\running\pid_11652.ini
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+WARNING      | getEnvironmentConfig: No environment config is provided
+INFO         | getEnvironmentConfig: Using default virtual scene mode for the environment.
+INFO         | getEnvironmentConfig: Using default configuration for mode mesh3d for the environment.
+INFO         | Initializing a scene with mode: mesh3d, argument: Toren1BD.obj
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 42223 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | IPv4 server found: 192.168.1.1
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | IPv4 server found: 192.168.1.1
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | IPv4 server found: 192.168.1.1
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 20e0:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+INFO         | Ignore IPv6 address: 90f5:c9b2:7f01:0:20e0:c9b2:7f01:0
+ERROR        | Failed to find ColorBuffer: 119
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 136
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 140
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 144
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 173
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 177
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 181
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 185
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 189
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 193
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 197
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 201
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 205
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 209
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 213
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 217
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 221
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 225
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 228
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 233
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 237
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 240
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 245
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 249
+ERROR        | Failed to b

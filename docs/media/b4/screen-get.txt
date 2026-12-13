@@ -1,0 +1,8 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s1","complete":true,"truncated":false,"nodes_observed":5,"ref_form":"@s1:e<N>"}}
+# Screen
+app: null | screen 1080x2400
+[1] FrameLayout "location in use." (1053,68) @s1:e1
+[2] TextView "4:30" (204,70) @s1:e2
+[3] FrameLayout "T-Mobile, one bar." (827,70) @s1:e3
+[4] ImageView "Wifi signal full." (887,70) @s1:e4
+[5] View "Battery charging, 100 percent." (956,70) @s1:e5
