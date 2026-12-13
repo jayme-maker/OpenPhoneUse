@@ -12,6 +12,7 @@
 | S2 | D1 스냅샷-refs + D2 엔벨로프/disposition | 빌드3 `exit 0` · `tests=1791 skipped=4 failures=0 errors=0` · APK 37,262,864B · 커밋 5d7bce8 | v0.3-snapshot-refs |
 | S3 | 에뮬레이터 기기 작동 증거 | 설치+접근성 바인딩+레프 작업 2개+전후 체크(30000→120000)+거부 3종+스크린샷 | v0.4-works |
 | B1 | MCP 표면: 도구 서빙 + 클라이언트 왕복 | 빌드3 `exit 0` · `tests=1794 skipped=4 failures=0 errors=0` · APK 37,326,436B · 커밋 01faa4d · 기기: 아래 표 | v0.5-mcp, v0.5.1-mcp-device |
+| B2 | 규율 델타: 스킬텍스트·diff/드릴·내성 | 아래 D4·D5·D6 | v0.6-skills, v0.7-diff-drill, v0.8-resilience |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -204,12 +205,27 @@
   `git ls-remote fork`로 확인(브랜치=로컬 HEAD, `refs/tags/v0.5-mcp`=30d9f20). origin은 403 → 포크만.
 - 남은 것: 벤치 재실행(모델 서인 키) · origin push(403) · 실 폰(오너 연결).
 
+## B2 — 규율 델타 (D4 스킬텍스트 · D5 diff/드릴 · D6 내성)
+
+### D4 — 스킬텍스트 (v0.6-skills)
+
+- `skills/phone-use/SKILL.md`(신규): 바깥 에이전트가 폰 표면을 쓰는 법 — 켜고 연결(DEBUG_MCP·adb forward·
+  curl), 스냅샷→레프(@s1:e3)→액션→재읽기 검증, 엔벨로프 해석(ok/error.code/suggestion/recovery/disposition),
+  스탈레프·모호 거부 해석, 게이트 카드(전송·삭제·민감필드), 다섯 도구와 ref prop, 내성 카탈로그 표.
+- 헤더: 출처(agent-desktop 규율, Apache-2.0 / 기반 OpenPhoneUse, MIT) + 버전 줄 `표면: 앱 11/0.1.0`.
+- 테스트 `PhoneUseSkillTest`(1개): 파일 존재 + 다섯 도구 이름 + 레프 문법(@s1:e3) + 버전 줄 + 헤더·출처·
+  카탈로그 행(핀 스타일).
+- 증거: `./gradlew assembleDebug testDebugUnitTest` · exit 0 · `BUILD SUCCESSFUL in 2m 2s` ·
+  `tests=1795 skipped=4 failures=0 errors=0`(TEST-*.xml 188개 합, +1 파일 +1 테스트) ·
+  APK 37,326,436B(스펙 불변) · 커밋 dfcef72 · 로그 `bench/results/b2/d4-build.log`.
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
 - `v0.4-works` = debeff4 (이 줄을 쓴 커밋이 그 다음) · versionCode 10→11, versionName 0.0.10→0.1.0.
 - `v0.5-mcp` = 이 줄을 쓴 커밋(01faa4d 다음 문서 커밋) · 표면은 디버그 레이어라 버전 유지(11/0.1.0) · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.5.1-mcp-device` = `edad6dd`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.6-skills` = 이 줄을 쓴 커밋(스킬텍스트 커밋 dfcef72 다음) · 스킬텍스트+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`

@@ -1,6 +1,6 @@
 # DESIGN — agent-desktop의 컴퓨터-유즈 규율을 안드로이드에
 
-상태: B1 표면(서빙). 브랜치 `jayme-maker/agent-desktop-android`(main 불변). 증거 형식은 아래 [증거 형식].
+상태: B2 델타(D4 스킬텍스트·D5 diff/드릴·D6 내성). 브랜치 `jayme-maker/agent-desktop-android`(main 불변). 증거 형식은 아래 [증거 형식].
 
 ## 방향 (한 문장)
 
