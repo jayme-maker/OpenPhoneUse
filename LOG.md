@@ -12,7 +12,7 @@
 | S2 | D1 스냅샷-refs + D2 엔벨로프/disposition | 빌드3 `exit 0` · `tests=1791 skipped=4 failures=0 errors=0` · APK 37,262,864B · 커밋 5d7bce8 | v0.3-snapshot-refs |
 | S3 | 에뮬레이터 기기 작동 증거 | 설치+접근성 바인딩+레프 작업 2개+전후 체크(30000→120000)+거부 3종+스크린샷 | v0.4-works |
 | B1 | MCP 표면: 도구 서빙 + 클라이언트 왕복 | 빌드3 `exit 0` · `tests=1794 skipped=4 failures=0 errors=0` · APK 37,326,436B · 커밋 01faa4d · 기기: 아래 표 | v0.5-mcp, v0.5.1-mcp-device |
-| B2 | 규율 델타: 스킬텍스트·diff/드릴·내성 | 아래 D4·D5·D6 | v0.6-skills, v0.7-diff-drill, v0.8-resilience |
+| B2 | 규율 델타: 스킬텍스트·diff/드릴·내성 | D4 `tests=1795` · D5 `tests=1801` · D6 `tests=1802` | v0.6-skills, v0.7-diff-drill, v0.8-resilience |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -235,6 +235,18 @@
   `BUILD SUCCESSFUL in 1m 17s` · `tests=1801 skipped=4 failures=0 errors=0`(+6) ·
   APK 37,704,565B · 커밋 195791d · 필터 빌드 `d5-pin{,2,3,4}.log`(컴파일 2·해시 실패 1 → 갱신).
 
+### D6 — 내성 카탈로그 (v0.8-resilience)
+
+- 표(도구×동작 → delivery×retry): DESIGN.md `## 내성 카탈로그` 섹션 + 스킬텍스트의 같은 표.
+  읽기=none/safe · 배달=delivered_unverified/unsafe(`Refs.actionData`) · 레프 거부·카드 거부=
+  not_delivered/safe(`Refs.error`) · 인터럽트(배열 중간)=delivery_uncertain/unknown · 재읽기
+  검증=delivered_verified/safe.
+- 테스트 `ResilienceCatalogPinTest`(1개): 서빙 도구별 행이 `Refs` 기본과 같고, not_delivered 행의
+  토큰이 `Refs.error` 기본과 같고, 네 delivery 값×retry 세 값이 나오고, 두 파일의 표가 서로 같다.
+- 증거: `./gradlew assembleDebug testDebugUnitTest`(`bench/results/b2/d6-build.log`) · exit 0 ·
+  `BUILD SUCCESSFUL in 33s` · `tests=1802 skipped=4 failures=0 errors=0`(+1) ·
+  APK 37,704,565B · 커밋 f826037 · 태그 v0.8-resilience(아래 로그 커밋).
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
@@ -243,6 +255,7 @@
 - `v0.5.1-mcp-device` = `edad6dd`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.6-skills` = 이 줄을 쓴 커밋(스킬텍스트 커밋 dfcef72 다음) · 스킬텍스트+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.7-diff-drill` = 이 줄을 쓴 커밋(get_screen 커밋 195791d 다음) · since/root+diff/drill+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.8-resilience` = 이 줄을 쓴 커밋(카탈로그 커밋 f826037 다음) · 내성 카탈로그+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
