@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "PhoneUse"
 include(":app")
+include(":desktop")
