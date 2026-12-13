@@ -1,0 +1,36 @@
+# B6b — 데스크톱에서 앱 화면 (2026-12-14)
+
+## 명령 · exit · 핵심출력
+- `./gradlew :desktop:run` → `> Task :desktop:run` · `org.jetbrains.skiko.LibraryLoader` 로드 ·
+  창 pid 5076, title `PhoneUse desktop`, rect 48,48 800x600 ·
+  캡처 픽셀 1618색(화면이 실제로 그려짐) · 로그 `desktop-run.log`(루트, 미트래킹).
+  창을 닫은 뒤 task 종료: `Process 'command ...java.exe' finished with non-zero exit value -1` / `BUILD FAILED in 2m17s` ← 우리가 죽인 것이지 실패가 아님.
+- `./gradlew :desktop:tasks --all` → `run`, `runDistributable`, `runRelease`, `runReleaseDistributable`, `hotRun`, `hotDev`, `jar`.
+- `./gradlew :app:assembleDebug` → EXIT=0 · `BUILD SUCCESSFUL in 5m44s` · 39 tasks(안드로이드 빌드 영향 없음).
+- 다시 여는 법: `./gradlew :desktop:run`(또는 `:desktop:hotRun` = 핫리로드).
+
+## 증거
+- 캡처: `docs/media/b6/desktop-window.png`(168721 bytes, 800x600, 커밋됨) — 이미지는 읽지 않음, 픽셀 색 수만 셈.
+- 로그: `desktop-run.log`, `build5.log`, `build6.log`(루트, 미트래킹).
+
+## 커밋 · 태그 · push
+- `a05ff7f` "The app on the PC: a desktop module, one composable in a window, the run task, and the window's screenshot."
+  5 files: `desktop/build.gradle.kts`, `desktop/src/main/kotlin/DesktopApp.kt`, `docs/media/b6/desktop-window.png`, `gradle/libs.versions.toml`, `settings.gradle.kts`.
+- 태그 `v0.12-desktop` → `a05ff7f` · push: owner 브랜치+태그 ✓, fork 브랜치+태그 ✓, origin 403(LOG.md 기록과 동일).
+- B5 몫(스테이지 13+파일, LOG/CHANGELOG 포함)은 건드리지 않음 — 그대로 스테이지.
+
+## 어긋난 곳과 이유
+- **모듈**: `:app` 안이 아니라 새 `:desktop` 모듈. AGP 9.5.3의 내장 kotlin이 `:app`에 `kotlin` extension을 이미 등록해서
+  `kotlin("jvm")` = `Cannot add extension with name 'kotlin'`, `kotlin { jvm("desktop") }` = 그 API 없음
+  (`KotlinAndroidProjectExtension`에는 `target`/`sourceSets`/`jvmToolchain`만, `sourceSets`는 deprecated).
+  ⇒ JVM 타겟은 `:app` 밖에만 산다. `app/build.gradle.kts`는 원복(변경 0).
+- **경로**: `app/src/desktop/kotlin/` → `desktop/src/main/kotlin/`(`kotlin("jvm")` 기본 소스셋).
+- **태스크**: `:app:desktopRun` → `:desktop:run`.
+- **버전**: compose multiplatform `1.13.0`(catalog `composeMultiplatform`) · `kotlin("jvm")` 무버전
+  (버전까지 주면 `already on the classpath with an unknown version`).
+- **의존성**: `compose.dependencies.*` 접근자가 deprecated → 문자열 좌표 4개
+  (`org.jetbrains.compose.desktop:desktop` / `ui` / `foundation` / `material3`).
+- **미확인**: 버튼 클릭(탭 카운트) · 스크린샷 이미지 자체(규칙) · mac/linux 크로스플랫폼 실행 · `:desktop`의 jvmTarget 명시(기본값으로 통과).
+
+## 코드
+- `desktop/src/main/kotlin/DesktopApp.kt`: `application { Window(title = "PhoneUse desktop") { MaterialTheme { … Text + Button } } }` — 화면 하나, 텍스트+버튼.
