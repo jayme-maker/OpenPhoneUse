@@ -24,9 +24,14 @@ import kotlinx.serialization.json.putJsonObject
  * specs and [handle] runs a call through the same [ToolExecutor] the agent loop uses, so the envelope, the refs
  * discipline and every gate (confirm, send, taint) apply unchanged. [McpHttp] is the wire under it; the service
  * turns the surface on over adb (DEBUG_MCP) with the overlay's gate, so an outside agent's send still shows the
- * user a card.
+ * user a card. Every call answers with the same text it did, and — when the run took a shot — the shot itself as
+ * an image block after it, under a cap of its own ([MAX_IMAGE_CHARS]); each served call is measured ([measure]).
  */
-class McpSurface(private val executor: ToolExecutor) {
+class McpSurface(
+    private val executor: ToolExecutor,
+    /** One measured line per served call (tool, served text size and lines, image state); the service logs it to logcat. */
+    private val measure: (String) -> Unit = {},
+) {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The served tools in the executor's own order, with their own specs untouched (ToolSpecsPinTest pins them). */
@@ -65,13 +70,28 @@ class McpSurface(private val executor: ToolExecutor) {
         }
         val callId = (id as? JsonPrimitive)?.contentOrNull ?: "mcp"
         val result = executor.execute(InputItem.FunctionCall(callId, name, arguments.toString()), null)
+        val served = McpClient.truncate(text(result))
+        val shot = result.screenshot?.let { java.util.Base64.getEncoder().encodeToString(it) }
+        // The image cap is its own rule, apart from the text's cut at [McpClient.MAX_RESULT_CHARS]: an image over
+        // the cap is left out whole, never cut (a cut base64 jpeg is not an image).
+        val image = shot?.takeIf { it.length <= MAX_IMAGE_CHARS }
+        measure(
+            "MCP_MEASURE: $name text=${served.length}chars lines=${served.lines().size}" +
+                when {
+                    shot == null -> " image=none"
+                    image != null -> " image=${shot.length}chars"
+                    else -> " image=${shot.length}chars omitted"
+                },
+        )
         return reply(
             id,
             buildJsonObject {
                 put("isError", failed(result))
                 // The envelope leads, as in the model's own copy: what ran, whether it was delivered, retry or not.
                 putJsonArray("content") {
-                    add(buildJsonObject { put("type", "text"); put("text", McpClient.truncate(text(result))) })
+                    add(buildJsonObject { put("type", "text"); put("text", served) })
+                    // The shot the run took, after the text — the same jpeg the model's own copy attaches.
+                    image?.let { add(buildJsonObject { put("type", "image"); put("data", it); put("mimeType", "image/jpeg") }) }
                 }
             },
         )
@@ -111,5 +131,8 @@ class McpSurface(private val executor: ToolExecutor) {
     companion object {
         /** The app's tools the surface offers — snapshot, click, type, batch, wait — and nothing else yet. */
         val TOOLS = setOf("get_screen", "tap", "type_text", "batch", "wait")
+
+        /** The image block's own cap in base64 characters (about a 750 KB jpeg), apart from the text's 20,000-char cut. */
+        const val MAX_IMAGE_CHARS = 1_000_000
     }
 }

@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -29,8 +30,9 @@ import org.junit.Test
 
 /**
  * The phone as an MCP server: a real [McpClient] over real HTTP sees the app's own tools and reads them back,
- * the served specs are the app's specs untouched, and a stale ref refuses through the surface exactly as it
- * does in the model's run — envelope first, not_delivered/safe, nothing touched.
+ * the served specs are the app's specs untouched, a stale ref refuses through the surface exactly as it
+ * does in the model's run — envelope first, not_delivered/safe, nothing touched — and the shot a read takes
+ * rides out as an image block after the text, under a cap of its own.
  */
 class McpSurfaceTest {
     private fun button(text: String, y: Int) = UiNode(
@@ -62,7 +64,7 @@ class McpSurfaceTest {
     )
 
     private fun JsonObject.text(): String =
-        (this["content"] as JsonArray).joinToString("\n") { it.jsonObject["text"]!!.jsonPrimitive.content }
+        (this["content"] as JsonArray).mapNotNull { it.jsonObject["text"]?.jsonPrimitive?.contentOrNull }.joinToString("\n")
 
     /** 표면 켜짐: an outside MCP client, over a real socket, is answered with the phone's own tools. */
     @Test fun theSurfaceTurnsOnAndServesThePhoneToolsToAClient() = runBlocking {
@@ -104,6 +106,7 @@ class McpSurfaceTest {
         assertTrue(seen.text(), seen.text().contains("@s1:e1"))
         val tapped = surface.handle(call("tap", """{"ref":"@s1:e1"}"""))!!["result"]!!.jsonObject
         assertEquals(true, tapped["isError"]!!.jsonPrimitive.boolean)
+        assertEquals(2, (tapped["content"] as JsonArray).size) // the refusal comes with the screen it judged
         val text = tapped.text()
         assertTrue(text, text.startsWith("{\"ok\":false"))
         val envelope = Json.parseToJsonElement(text.lineSequence().first()).jsonObject
@@ -114,5 +117,44 @@ class McpSurfaceTest {
         assertEquals("not_delivered", disposition["delivery"]!!.jsonPrimitive.content)
         assertEquals("safe", disposition["retry"]!!.jsonPrimitive.content)
         assertFalse(dev.calls.any { it.startsWith("tap(") || it.startsWith("click(") })
+    }
+
+    /** 이미지 블록: the shot the run took rides out after the text as an image block; the text block is the same text. */
+    @Test fun theShotRidesOutAsAnImageBlockAfterTheText() = runTest {
+        val shots = mutableListOf<String>()
+        val served = McpSurface(ToolExecutor(FakeDeviceController(listOf(before)), FakeUserGate()), measure = { shots += it })
+            .handle(call("get_screen", "{}"))!!["result"]!!.jsonObject
+        val content = served["content"] as JsonArray
+        assertEquals(2, content.size)
+        val text = content[0].jsonObject
+        assertEquals("text", text["type"]!!.jsonPrimitive.content)
+        val prose = text["text"]!!.jsonPrimitive.content
+        assertTrue(prose.startsWith("{\"ok\":true"))
+        val image = content[1].jsonObject
+        assertEquals("image", image["type"]!!.jsonPrimitive.content)
+        assertEquals("image/jpeg", image["mimeType"]!!.jsonPrimitive.content)
+        assertEquals("AQID", image["data"]!!.jsonPrimitive.content) // the fake's byteArrayOf(1,2,3) in base64
+        // 텍스트 경로 불변: a text-only run (the 글자만 setting) serves the same text, and nothing after it.
+        val bare = McpSurface(
+            ToolExecutor(FakeDeviceController(listOf(before)), FakeUserGate(), screenshots = false),
+            measure = { shots += it },
+        ).handle(call("get_screen", "{}"))!!["result"]!!.jsonObject
+        assertEquals(1, (bare["content"] as JsonArray).size)
+        assertEquals(prose, bare.text())
+        // 측정 로그: the served call is measured — the text's size and lines, the image's state.
+        assertEquals("MCP_MEASURE: get_screen text=${prose.length}chars lines=${prose.lines().size} image=4chars", shots[0])
+        assertTrue(shots[1], shots[1].endsWith(" image=none"))
+    }
+
+    /** 별개 절단: the cap is the image's own rule — over it the block is left out whole (never cut), the text stays. */
+    @Test fun anImageOverTheCapIsLeftOutWholeNotCut() = runTest {
+        val shots = mutableListOf<String>()
+        val dev = FakeDeviceController(listOf(before)).apply { screenshotResult = ByteArray(750_001) }
+        val served = McpSurface(ToolExecutor(dev, FakeUserGate()), measure = { shots += it })
+            .handle(call("get_screen", "{}"))!!["result"]!!.jsonObject
+        val content = served["content"] as JsonArray
+        assertEquals(1, content.size) // the text only — the image is out whole, not cut
+        assertTrue(content[0].jsonObject["text"]!!.jsonPrimitive.content.startsWith("{\"ok\":true"))
+        assertTrue(shots.single(), shots.single().contains("image=1000004chars omitted"))
     }
 }

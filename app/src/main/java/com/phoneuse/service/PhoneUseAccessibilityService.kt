@@ -34,6 +34,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -329,6 +330,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
      * or the settings switch turns it off. The receiver is debug-only and DUMP-guarded: only adb turns the
      * phone into an MCP server by broadcast; the settings switch moves the same flag (see [SurfaceSwitch]).
      * Serving writes the flag at the end — on when it serves, off when it refuses, so the switch reads truth.
+     * The executor takes its shots under the settings' screen-content flag, like the model's own run, and every
+     * served call is measured to logcat (`MCP_MEASURE`: the served text's size and lines, the image's state).
      */
     private fun serveMcp(port: Int) {
         val o = overlay
@@ -346,31 +349,42 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         val prevResult = o.onCardResult
         val prevClosed = o.onClosed
         mcpRestore = { o.onCardResult = prevResult; o.onClosed = prevClosed }
-        val http = McpHttp(
-            McpSurface(ToolExecutor(controller, OverlayUserGate(o), trustUserAuthorized = false, screenshots = false, appContext = this)),
-            port,
-        )
-        try {
-            http.open()
-        } catch (e: IOException) {
-            Log.w(TAG, "DEBUG_MCP: port $port is taken", e)
-            mcpRestore?.invoke()
-            mcpRestore = null
-            setSurface(false)
-            return
-        }
-        mcp = http
-        mcpJob = scope.launch {
+        scope.launch {
+            // The served screen follows the settings "모델에 보내는 화면 내용" like the model's own run:
+            // text-only keeps the shots out of the served content too.
+            val shots = com.phoneuse.app.AppGraph.settings.screenContent.first() == com.phoneuse.app.ScreenContent.ALL
+            val http = McpHttp(
+                McpSurface(
+                    ToolExecutor(
+                        controller, OverlayUserGate(o), trustUserAuthorized = false,
+                        screenshots = shots, appContext = this@PhoneUseAccessibilityService,
+                    ),
+                    measure = { Log.d(TAG, it) },
+                ),
+                port,
+            )
             try {
-                http.serve()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "DEBUG_MCP: serve stopped", e)
+                http.open()
+            } catch (e: IOException) {
+                Log.w(TAG, "DEBUG_MCP: port $port is taken", e)
+                mcpRestore?.invoke()
+                mcpRestore = null
+                setSurface(false)
+                return@launch
             }
+            mcp = http
+            mcpJob = scope.launch {
+                try {
+                    http.serve()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "DEBUG_MCP: serve stopped", e)
+                }
+            }
+            setSurface(true)
+            Log.d(TAG, "DEBUG_MCP: serving on port ${http.localPort} (tools ${McpSurface.TOOLS.joinToString()})")
         }
-        setSurface(true)
-        Log.d(TAG, "DEBUG_MCP: serving on port ${http.localPort} (tools ${McpSurface.TOOLS.joinToString()})")
     }
 
     /** Turns the surface off: the serve loop stops, the port closes, and the overlay's callbacks go back. */
