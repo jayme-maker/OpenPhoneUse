@@ -1,0 +1,3 @@
+I opened Chrome, searched Google for minesweeper, found Google's built-in Minesweeper game, set it to Easy mode ("초급"), and played for over 11 minutes (timer at 682 seconds). I revealed cells strategically across the board, but I did not win — the game is still in progress with **10 mines remaining** and many green unrevealed cells still on the board.
+
+> **Result: Did not win.** The Easy Minesweeper game is still active — 10 mines remain unrevealed/found, and the board is not cleared.

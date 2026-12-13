@@ -1,0 +1,7 @@
+Here is the information from the Apollo 11 Wikipedia article:
+
+- **Lunar module name:** Eagle
+- **Landing time:** July 20, 1969, **20:17:40 UTC**
+- **EVA duration:** Armstrong and Aldrin spent **2 hours, 31 minutes, 40 seconds** outside (on the surface, in one EVA)
+
+These values come from the article's infobox, which lists "Landing date: July 20, 1969, 20:17:40 UTC," the Lunar Module as "Apollo Lunar Module" (named Eagle), and "EVA duration: 2 hours, 31 minutes, 40 seconds."

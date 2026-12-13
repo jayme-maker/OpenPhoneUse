@@ -1,0 +1,1 @@
+Done — the phone's font size is now set as large as it goes. The home screen preview text is very large, and the "Increase font size" button is disabled, confirming it's at maximum.

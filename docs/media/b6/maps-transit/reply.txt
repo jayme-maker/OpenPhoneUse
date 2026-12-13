@@ -1,0 +1,14 @@
+Based on Google Maps, here is the public transit route from Seoul Station to Gangnam Station:
+
+**Route: Seoul Station → Gangnam Station**
+- **Departure:** 7:38 PM from Seoul Station (Subway)
+- **Arrival:** 8:15 PM at Gangnam Station
+- **Total time:** 37 minutes
+
+**Steps:**
+1. **Walk 6 min** from Seoul Station to the subway entrance
+2. **Take Line 4 (4호선)** from Seoul Station
+3. **Transfer at Sadang Station** from Line 4 to Line 2
+4. **Take Line 2 (2호선)** to Gangnam Station
+
+There is one transfer at Sadang Station. The total journey takes about **37 minutes**, including the walk to the station and the transfer.

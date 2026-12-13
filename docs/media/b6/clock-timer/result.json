@@ -1,0 +1,54 @@
+{
+ "id": "clock-timer",
+ "category": "apps",
+ "difficulty": 2,
+ "verdict": "pass*",
+ "wall_s": 6.9,
+ "steps": 1,
+ "model_turns": 2,
+ "confirms": 0,
+ "reply": "The 3-minute timer request was sent to the Clock app, but I wasn't able to verify that it started since the app isn't visible on screen. It may be running — check your Clock app or notification shade to confirm the countdown. If it isn't running, let me know and I'll try opening the Clock app directly.",
+ "step_log": [
+  {
+   "text": "set_timer",
+   "detail": "OpenPhoneUse asked the clock app to start the timer. OpenPhoneUse couldn't confirm the outcome."
+  }
+ ],
+ "checks": [
+  {
+   "check": "reply ~ /(?i)timer/",
+   "ok": true
+  }
+ ],
+ "review": "Final screenshot or video shows a running timer of about 3 minutes.",
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 992,
+   "ttfb_ms": 257,
+   "out_ms": 950,
+   "tool": "set_timer",
+   "tool_ms": 37,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 1319,
+   "ttfb_ms": 193,
+   "out_ms": 673,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Start a 3 minute timer in the Clock app",
+ "stopped": null
+}

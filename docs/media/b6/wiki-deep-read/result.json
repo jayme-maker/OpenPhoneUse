@@ -1,0 +1,298 @@
+{
+ "id": "wiki-deep-read",
+ "category": "web",
+ "difficulty": 3,
+ "verdict": "pass*",
+ "wall_s": 137.5,
+ "steps": 27,
+ "model_turns": 17,
+ "confirms": 0,
+ "reply": "Here is the information from the Apollo 11 Wikipedia article:\n\n- **Lunar module name:** Eagle\n- **Landing time:** July 20, 1969, **20:17:40 UTC**\n- **EVA duration:** Armstrong and Aldrin spent **2 hours, 31 minutes, 40 seconds** outside (on the surface, in one EVA)\n\nThese values come from the article's infobox, which lists \"Landing date: July 20, 1969, 20:17:40 UTC,\" the Lunar Module as \"Apollo Lunar Module\" (named Eagle), and \"EVA duration: 2 hours, 31 minutes, 40 seconds.\"",
+ "step_log": [
+  {
+   "text": "Open app: Chrome",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "get_screen",
+   "detail": "OpenPhoneUse read the screen."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Open link · en.wikipedia.org",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Wait",
+   "detail": "OpenPhoneUse waited before continuing."
+  },
+  "I have the article open. Now I need to scroll to find the landing time, lunar module name, and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the lunar module is named **Eagle**. Now I need to scroll down to find the landing time and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the Lunar Module is **Eagle**. Now I need to scroll further to find the landing time and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the lunar module is **Eagle**. Now I need to scroll further to find the landing time and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the lunar module is **Eagle**. Let me scroll further to find the landing time and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the Lunar Module is **Eagle** and the infobox. I still need to scroll further to find the Moon landing time and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I found the lunar module is **Eagle**. I still need to find the Moon landing time and EVA duration. Let me scroll further.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I have the lunar module name (**Eagle**), but I still need the Moon landing time and EVA duration. Let me scroll further down the article.\n\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the Lander section starting at the bottom with \"Landing date: July 20, 1969\" but the time is cut off. I need to scroll down further to see the exact landing time and EVA duration.\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the landing time: **July 20, 1969, 20:17:40 UTC**. I also see \"Surface EVAs: 1\" but I need to find the duration of that EVA. Let me scroll down further.\n\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I have the landing time (**July 20, 1969, 20:17:40 UTC**) and the lunar module name (**Eagle**). I still need the EVA duration. Let me scroll down further to find it.\n\n",
+  {
+   "text": "Scroll: Apollo 11 - Wikipedia",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  }
+ ],
+ "checks": [
+  {
+   "check": "reply ~ /20:17/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /(?i)eagle/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /2\\s?(h|hours?)[\\s\\S]{0,30}3[01]|2:3[01]/",
+   "ok": true
+  }
+ ],
+ "review": "The agent read the facts from the article in Chrome, scrolling as needed.",
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 1896,
+   "ttfb_ms": 321,
+   "out_ms": 1855,
+   "tool": "open_app",
+   "tool_ms": 10133,
+   "settle_ms": 1866,
+   "settle": "no_change",
+   "read_ms": 2
+  },
+  {
+   "step": 2,
+   "model_ms": 8442,
+   "ttfb_ms": 1223,
+   "out_ms": 1694,
+   "tool": "get_screen",
+   "tool_ms": 3060,
+   "settle_ms": 160,
+   "settle": null,
+   "read_ms": 607
+  },
+  {
+   "step": 3,
+   "model_ms": 2670,
+   "ttfb_ms": 1283,
+   "out_ms": 2570,
+   "tool": "tap",
+   "tool_ms": 5929,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 1121
+  },
+  {
+   "step": 4,
+   "model_ms": 1708,
+   "ttfb_ms": 1443,
+   "out_ms": 1443,
+   "tool": "open_uri",
+   "tool_ms": 6986,
+   "settle_ms": 3899,
+   "settle": "no_change",
+   "read_ms": 2
+  },
+  {
+   "step": 5,
+   "model_ms": 1508,
+   "ttfb_ms": 1141,
+   "out_ms": 1323,
+   "tool": "wait",
+   "tool_ms": 10320,
+   "settle_ms": 170,
+   "settle": null,
+   "read_ms": 4076
+  },
+  {
+   "step": 6,
+   "model_ms": 2929,
+   "ttfb_ms": 2105,
+   "out_ms": 2451,
+   "tool": "scroll",
+   "tool_ms": 8069,
+   "settle_ms": 1728,
+   "settle": "cap",
+   "read_ms": 2817
+  },
+  {
+   "step": 7,
+   "model_ms": 2822,
+   "ttfb_ms": 1246,
+   "out_ms": 2113,
+   "tool": "scroll",
+   "tool_ms": 1734,
+   "settle_ms": 377,
+   "settle": "no_change",
+   "read_ms": 40
+  },
+  {
+   "step": 8,
+   "model_ms": 2189,
+   "ttfb_ms": 1208,
+   "out_ms": 1582,
+   "tool": "scroll",
+   "tool_ms": 4446,
+   "settle_ms": 1984,
+   "settle": "no_change",
+   "read_ms": 33
+  },
+  {
+   "step": 9,
+   "model_ms": 1927,
+   "ttfb_ms": 1276,
+   "out_ms": 1492,
+   "tool": "scroll",
+   "tool_ms": 1686,
+   "settle_ms": 322,
+   "settle": "no_change",
+   "read_ms": 104
+  },
+  {
+   "step": 10,
+   "model_ms": 2229,
+   "ttfb_ms": 1214,
+   "out_ms": 1743,
+   "tool": "scroll",
+   "tool_ms": 3876,
+   "settle_ms": 1456,
+   "settle": "cap",
+   "read_ms": 86
+  },
+  {
+   "step": 11,
+   "model_ms": 3341,
+   "ttfb_ms": 1315,
+   "out_ms": 2855,
+   "tool": "scroll",
+   "tool_ms": 5122,
+   "settle_ms": 1840,
+   "settle": "cap",
+   "read_ms": 137
+  },
+  {
+   "step": 12,
+   "model_ms": 3805,
+   "ttfb_ms": 2285,
+   "out_ms": 3235,
+   "tool": "scroll",
+   "tool_ms": 2817,
+   "settle_ms": 483,
+   "settle": "no_change",
+   "read_ms": 175
+  },
+  {
+   "step": 13,
+   "model_ms": 3678,
+   "ttfb_ms": 2447,
+   "out_ms": 3202,
+   "tool": "scroll",
+   "tool_ms": 2993,
+   "settle_ms": 356,
+   "settle": "no_change",
+   "read_ms": 65
+  },
+  {
+   "step": 14,
+   "model_ms": 3953,
+   "ttfb_ms": 1442,
+   "out_ms": 3379,
+   "tool": "scroll",
+   "tool_ms": 4502,
+   "settle_ms": 1875,
+   "settle": "cap",
+   "read_ms": 103
+  },
+  {
+   "step": 15,
+   "model_ms": 3581,
+   "ttfb_ms": 1629,
+   "out_ms": 2343,
+   "tool": "scroll",
+   "tool_ms": 2586,
+   "settle_ms": 415,
+   "settle": "no_change",
+   "read_ms": 81
+  },
+  {
+   "step": 16,
+   "model_ms": 4083,
+   "ttfb_ms": 1787,
+   "out_ms": 3458,
+   "tool": "scroll",
+   "tool_ms": 5133,
+   "settle_ms": 1964,
+   "settle": "no_change",
+   "read_ms": 60
+  },
+  {
+   "step": 17,
+   "model_ms": 5159,
+   "ttfb_ms": 2653,
+   "out_ms": 3712,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "In Chrome, open the Wikipedia article on the Apollo 11 mission and tell me the exact landing time (UTC), the name of the lunar module, and how long Armstrong and Aldrin spent outside.",
+ "stopped": null
+}

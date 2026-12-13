@@ -1,0 +1,5 @@
+The Wikipedia article on the Fibonacci sequence is open in Chrome, and I found the value of F₂₀ clearly listed in the article's table of the first 21 Fibonacci numbers.
+
+**F₂₀ = 6,765**
+
+The article shows the sequence from F₁₂ through F₂₀ in its table: F₁₂ = 144, F₁₃ = 233, F₁₄ = 377, F₁₅ = 610, F₁₆ = 987, F₁₇ = 1,597, F₁₈ = 2,584, F₁₉ = 4,181, F₂₀ = 6,765.

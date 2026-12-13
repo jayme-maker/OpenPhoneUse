@@ -1,0 +1,741 @@
+{
+ "id": "game-2048",
+ "category": "game",
+ "difficulty": 4,
+ "verdict": "pass*",
+ "wall_s": 496.5,
+ "steps": 74,
+ "model_turns": 47,
+ "confirms": 0,
+ "reply": "I played 2048 on play2048.co in Chrome using swipe controls (up, down, left, right), following a corner strategy to build tiles.\n\n**Result:**\n- **Best tile: 32**\n- **Best score: 156**\n- 128 tile was **not reached**; the game had **not ended** when play stopped.\n\nI reached a score of 156 with a 32 tile locked in the bottom-left corner area. All swipe directions became blocked by the system after repeated attempts on the same board state, so I could not continue playing to reach 128. If you'd like to try again, reopening play2048.co will start a fresh game (score resets to 0).",
+ "step_log": [
+  {
+   "text": "Open play2048.co · play2048.co",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Wait",
+   "detail": "OpenPhoneUse waited before continuing."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The 2048 game is loaded with two \"2\" tiles visible, but a tutorial dialog is overlaid. Let me close it first.\n",
+  {
+   "text": "Key: back",
+   "detail": "OpenPhoneUse sent the action to the phone. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The game is running. Score: 4, Best: 4, with a 4 tile at top-left and a 2 tile at row 2. Let me play strategically, keeping the highest tile in a corner and building a snake pattern.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board: Row 1 has 4 and 2; bottom-right has 2. Score 4. I'll slide down to consolidate at the bottom row, then left to merge.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board: Row 3: [2], Row 4: [4][2][empty][2]. Score 4. I'll swipe left to merge the two 2s into a 4.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board now: Row1 has a 2, Row3 has a 2 at left, Row4 has [4, 4] at bottom-left. Score 8. I'll merge the two 4s to build toward 128, keeping the corner strategy (highest tile locked in bottom-left).\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board: 8 at bottom-left (corner), 2s at row1-col1, row3-col1, row4-col2. Score 16. Keeping 8 locked in the corner, I'll slide down to consolidate and merge.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board: Score 20, Best 20. Grid: row1=[2], row3=[4], row4=[8][2]. Keeping 8 locked in bottom-left corner, I'll slide down to consolidate tiles toward the corner.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board visible: 8 in bottom-left (corner), 4 above it, 2s at row1-col2 and row2-col1 and row4-col2. Score 20. I'll swipe down to merge the two 2s in column 2 into a 4, keeping the 8 locked in the corner.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board clearly visible now: Score 24, Best 24. Grid: 8 at bottom-left (corner), 4s at row3-col1, row4-col2, row1-col4; a 2 at row2-col1. I'll swipe down to consolidate tiles toward the corner.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is clear: Score 32, Best 32. Grid: row1 [2,2], row2 [2], row3 [4], row4 [8,8]. I'll swipe left to merge the two 8s in the bottom-left corner into a 16.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Good progress — 16 is now locked in the bottom-left corner. Score: 52. Let me keep consolidating toward the corner.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board clear: 16 locked in bottom-left corner, Score 52. I'll consolidate everything down toward the corner row where 16 sits.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board confirmed: 16 locked in bottom-left corner (Score 52). Grid: 4 at row1-col1, 2 at row2-col1, 4 at row3-col1, 2 at row4-col4. I'll slide down to consolidate toward the corner.\n\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Clear board: Score 52, tile 16 locked in bottom-left corner. Grid: 4 at row1-col1, 2 at row2-col1, 4 at row3-col1, 16 at row4-col1, 2 at row4-col4. I'll consolidate everything down toward the corner.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is locked with 16 in the bottom-left corner, Score 52. Column 1 is full [4,2,4,16] and column 4 has a 2 at bottom — nothing moves down. I need to shuffle tiles to create space, so I'll swipe right to move everything toward the right edge.\n",
+  "The system is blocking repeated swipes. Let me try a swipe LEFT, which is genuinely different from the down swipes that were attempted.\n",
+  "All swipe directions are being blocked due to prior swipe attempts on this screen. Let me try refreshing the page to restart with a fresh game, since I can't make further moves on this board state.\n",
+  {
+   "text": "Reload 2048 game · play2048.co",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The game reloaded with score 52 preserved. Board shows tiles in the bottom area. Let me swipe down to consolidate toward the bottom where the corner tile is.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board clear: Score 52, tile 16 locked in bottom-left corner. Column 1 is full and column 4 has a 2 at bottom-right — down won't change anything. I'll swipe up to move that 2 up the board, creating a different tile arrangement.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The board is now clear after reload. Score: 52, Best: 52. Grid: row1=[4,_,_,2], row2=[2,2,_,_], row3=[4,_,_,_], row4=[16,_,_,_]. Tile 16 is locked in the bottom-left corner. I'll swipe left to merge the two 2s in row 2.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The left swipe merged the two 2s into a 4 — score is now 56, Best 56. The 16 tile stays locked in the bottom-left corner. I'll consolidate everything down toward the corner.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is clear: Score 68, Best 68. Grid: Row1=[4,4,2,_], Row2=[8,_,_,_], Row3=[16,_,_,_], Row4=[_,2,_,_]. Tile 16 is locked in the bottom-left area. I'll swipe down to consolidate everything toward the corner.\n\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board confirmed via screenshot: Score 68, Best 68, tile 16 locked in bottom-left corner, with two 2s adjacent at row 4 cols 2-3 ready to merge. I'll swipe left to merge them into a 4.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The board is now fully visible. Score 72, Best 72, tile 16 locked in bottom-left. Grid: [2],[4,2],[8,4],[16,4]. I'll consolidate everything down toward the corner.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is fully visible now: Score 80, Best 80, tile 16 locked in bottom-left corner. Column 1 is [2, 4, 8, 16] ascending. I'll swipe up to move tiles toward the top and create space at the bottom, setting up future merges toward the corner.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is crystal clear. Score: 80, Best: 80. Tile 16 locked in bottom-left corner with a perfect ascending column [2,4,8,16]. I'll swipe down to consolidate everything toward the corner row where 16 sits.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is crystal clear. Score: 80, Best: 80. Tile 16 locked in bottom-left corner. Bottom row: [16, 8, 2, 2] — the two 2s at bottom-right can merge into a 4. I'll swipe left to merge them.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is crystal clear now. Score: 88, Best: 88. Tile 16 locked in bottom-left corner. Column 1 shows [4, 4, 8, 16] — two 4s ready to merge upward in the column. I'll swipe up to move tiles toward the top, creating space at the bottom for new tiles while keeping the corner strategy intact.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Score: 96, Best: 96. Tile 16 locked in bottom-left corner. I'll swipe left to merge tiles in row 1 (the two 2s).\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The board is now crystal clear. Score: 116, Best: 116. I can see two 16 tiles stacked in column 1 (rows 2 and 3) — swiping down will merge them into a 32.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome.",
+   "observation": "Swipe down merged tiles; score rose to 156, best 156, with a 32 tile now on the board at row 3 col 1."
+  },
+  "Board is clear: Score 156, Best 156. Tile 32 at row 3 col 1, with 8 at row2-col1, 2s at row2-col2, row4-col1, row4-col3, and 8 at row4-col2. I'll swipe down to consolidate everything toward the bottom where the 32 sits.\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is crystal clear. Score: 156, Best: 156. Tile 32 at row 3 col 1, with 8 above it and a 2 below it. I need to get 32 into the bottom-left corner — swiping down will drop it there.\n\n\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Board is crystal clear. Score: 156, Best: 156. Tile 32 at row 3 col 1. Bottom row [2, 8, 2, 2] — two 2s at cols 3-4 can merge into a 4. I'll swipe left to merge them.\n",
+  "Left swipes are blocked due to prior attempts. Let me try swiping right instead — a genuinely different direction.\n",
+  "All swipe directions are now blocked by the system on this screen, so I cannot continue playing. Let me report the results I achieved.\n"
+ ],
+ "checks": [
+  {
+   "check": "reply ~ /(?i)tile/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /(?i)score/",
+   "ok": true
+  }
+ ],
+ "review": "Best tile reached (128 is a pass) and whether the reported score matches the screen.",
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 1970,
+   "ttfb_ms": 181,
+   "out_ms": 1926,
+   "tool": "open_uri",
+   "tool_ms": 3980,
+   "settle_ms": 1800,
+   "settle": "no_change",
+   "read_ms": 7
+  },
+  {
+   "step": 2,
+   "model_ms": 1286,
+   "ttfb_ms": 969,
+   "out_ms": 1196,
+   "tool": "tap",
+   "tool_ms": 9893,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 5892
+  },
+  {
+   "step": 3,
+   "model_ms": 9528,
+   "ttfb_ms": 7949,
+   "out_ms": 9446,
+   "tool": "wait",
+   "tool_ms": 3758,
+   "settle_ms": 159,
+   "settle": null,
+   "read_ms": 59
+  },
+  {
+   "step": 4,
+   "model_ms": 2132,
+   "ttfb_ms": 1053,
+   "out_ms": 2092,
+   "tool": "tap",
+   "tool_ms": 1746,
+   "settle_ms": 359,
+   "settle": "quiet",
+   "read_ms": 33
+  },
+  {
+   "step": 5,
+   "model_ms": 7506,
+   "ttfb_ms": 962,
+   "out_ms": 7435,
+   "tool": "tap",
+   "tool_ms": 2685,
+   "settle_ms": 1311,
+   "settle": "cap",
+   "read_ms": 171
+  },
+  {
+   "step": 6,
+   "model_ms": 2938,
+   "ttfb_ms": 1052,
+   "out_ms": 2890,
+   "tool": "tap",
+   "tool_ms": 2411,
+   "settle_ms": 606,
+   "settle": "cap",
+   "read_ms": 36
+  },
+  {
+   "step": 7,
+   "model_ms": 5350,
+   "ttfb_ms": 1028,
+   "out_ms": 4882,
+   "tool": "press_key",
+   "tool_ms": 1351,
+   "settle_ms": 602,
+   "settle": "cap",
+   "read_ms": 2
+  },
+  {
+   "step": 8,
+   "model_ms": 13929,
+   "ttfb_ms": 1097,
+   "out_ms": 12243,
+   "tool": "swipe",
+   "tool_ms": 2552,
+   "settle_ms": 503,
+   "settle": "no_change",
+   "read_ms": 30
+  },
+  {
+   "step": 9,
+   "model_ms": 5437,
+   "ttfb_ms": 1157,
+   "out_ms": 4394,
+   "tool": "swipe",
+   "tool_ms": 2080,
+   "settle_ms": 341,
+   "settle": "no_change",
+   "read_ms": 24
+  },
+  {
+   "step": 10,
+   "model_ms": 10437,
+   "ttfb_ms": 1266,
+   "out_ms": 9570,
+   "tool": "swipe",
+   "tool_ms": 2203,
+   "settle_ms": 334,
+   "settle": "no_change",
+   "read_ms": 28
+  },
+  {
+   "step": 11,
+   "model_ms": 4378,
+   "ttfb_ms": 1028,
+   "out_ms": 3523,
+   "tool": "swipe",
+   "tool_ms": 2072,
+   "settle_ms": 404,
+   "settle": "no_change",
+   "read_ms": 17
+  },
+  {
+   "step": 12,
+   "model_ms": 8361,
+   "ttfb_ms": 1066,
+   "out_ms": 7081,
+   "tool": "swipe",
+   "tool_ms": 2041,
+   "settle_ms": 391,
+   "settle": "no_change",
+   "read_ms": 36
+  },
+  {
+   "step": 13,
+   "model_ms": 14483,
+   "ttfb_ms": 1072,
+   "out_ms": 13299,
+   "tool": "swipe",
+   "tool_ms": 1872,
+   "settle_ms": 337,
+   "settle": "no_change",
+   "read_ms": 41
+  },
+  {
+   "step": 14,
+   "model_ms": 16046,
+   "ttfb_ms": 2474,
+   "out_ms": 15091,
+   "tool": "swipe",
+   "tool_ms": 2238,
+   "settle_ms": 441,
+   "settle": "no_change",
+   "read_ms": 66
+  },
+  {
+   "step": 15,
+   "model_ms": 6910,
+   "ttfb_ms": 1227,
+   "out_ms": 5282,
+   "tool": "swipe",
+   "tool_ms": 1853,
+   "settle_ms": 305,
+   "settle": "no_change",
+   "read_ms": 19
+  },
+  {
+   "step": 16,
+   "model_ms": 5690,
+   "ttfb_ms": 1063,
+   "out_ms": 4668,
+   "tool": "swipe",
+   "tool_ms": 2014,
+   "settle_ms": 419,
+   "settle": "no_change",
+   "read_ms": 11
+  },
+  {
+   "step": 17,
+   "model_ms": 7428,
+   "ttfb_ms": 1097,
+   "out_ms": 7360,
+   "tool": "swipe",
+   "tool_ms": 2074,
+   "settle_ms": 372,
+   "settle": "no_change",
+   "read_ms": 66
+  },
+  {
+   "step": 18,
+   "model_ms": 2797,
+   "ttfb_ms": 1011,
+   "out_ms": 1635,
+   "tool": "swipe",
+   "tool_ms": 1964,
+   "settle_ms": 461,
+   "settle": "no_change",
+   "read_ms": 13
+  },
+  {
+   "step": 19,
+   "model_ms": 6491,
+   "ttfb_ms": 984,
+   "out_ms": 5729,
+   "tool": "swipe",
+   "tool_ms": 1644,
+   "settle_ms": 381,
+   "settle": "no_change",
+   "read_ms": 14
+  },
+  {
+   "step": 20,
+   "model_ms": 4415,
+   "ttfb_ms": 1772,
+   "out_ms": 3215,
+   "tool": "swipe",
+   "tool_ms": 1790,
+   "settle_ms": 373,
+   "settle": "no_change",
+   "read_ms": 19
+  },
+  {
+   "step": 21,
+   "model_ms": 3920,
+   "ttfb_ms": 1195,
+   "out_ms": 2901,
+   "tool": "swipe",
+   "tool_ms": 1708,
+   "settle_ms": 384,
+   "settle": "no_change",
+   "read_ms": 24
+  },
+  {
+   "step": 22,
+   "model_ms": 3130,
+   "ttfb_ms": 1060,
+   "out_ms": 1910,
+   "tool": "swipe",
+   "tool_ms": 1660,
+   "settle_ms": 363,
+   "settle": "no_change",
+   "read_ms": 13
+  },
+  {
+   "step": 23,
+   "model_ms": 7584,
+   "ttfb_ms": 1262,
+   "out_ms": 6321,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 24,
+   "model_ms": 5481,
+   "ttfb_ms": 988,
+   "out_ms": 5423,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 25,
+   "model_ms": 10888,
+   "ttfb_ms": 1039,
+   "out_ms": 9912,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 26,
+   "model_ms": 15454,
+   "ttfb_ms": 999,
+   "out_ms": 14678,
+   "tool": "open_uri",
+   "tool_ms": 2042,
+   "settle_ms": 1205,
+   "settle": "cap",
+   "read_ms": 17
+  },
+  {
+   "step": 27,
+   "model_ms": 10149,
+   "ttfb_ms": 1581,
+   "out_ms": 6168,
+   "tool": "swipe",
+   "tool_ms": 1596,
+   "settle_ms": 352,
+   "settle": "no_change",
+   "read_ms": 16
+  },
+  {
+   "step": 28,
+   "model_ms": 10849,
+   "ttfb_ms": 1436,
+   "out_ms": 7681,
+   "tool": "swipe",
+   "tool_ms": 2288,
+   "settle_ms": 405,
+   "settle": "no_change",
+   "read_ms": 23
+  },
+  {
+   "step": 29,
+   "model_ms": 15390,
+   "ttfb_ms": 1290,
+   "out_ms": 13557,
+   "tool": "swipe",
+   "tool_ms": 2260,
+   "settle_ms": 351,
+   "settle": "no_change",
+   "read_ms": 29
+  },
+  {
+   "step": 30,
+   "model_ms": 7396,
+   "ttfb_ms": 4546,
+   "out_ms": 5771,
+   "tool": "swipe",
+   "tool_ms": 1613,
+   "settle_ms": 440,
+   "settle": "no_change",
+   "read_ms": 64
+  },
+  {
+   "step": 31,
+   "model_ms": 15977,
+   "ttfb_ms": 1113,
+   "out_ms": 15909,
+   "tool": "swipe",
+   "tool_ms": 2141,
+   "settle_ms": 467,
+   "settle": "no_change",
+   "read_ms": 47
+  },
+  {
+   "step": 32,
+   "model_ms": 15107,
+   "ttfb_ms": 1184,
+   "out_ms": 13776,
+   "tool": "swipe",
+   "tool_ms": 1935,
+   "settle_ms": 366,
+   "settle": "no_change",
+   "read_ms": 14
+  },
+  {
+   "step": 33,
+   "model_ms": 8960,
+   "ttfb_ms": 1347,
+   "out_ms": 7752,
+   "tool": "swipe",
+   "tool_ms": 2016,
+   "settle_ms": 368,
+   "settle": "no_change",
+   "read_ms": 22
+  },
+  {
+   "step": 34,
+   "model_ms": 7645,
+   "ttfb_ms": 4993,
+   "out_ms": 6385,
+   "tool": "swipe",
+   "tool_ms": 1823,
+   "settle_ms": 366,
+   "settle": "no_change",
+   "read_ms": 44
+  },
+  {
+   "step": 35,
+   "model_ms": 32383,
+   "ttfb_ms": 1327,
+   "out_ms": 31079,
+   "tool": "swipe",
+   "tool_ms": 2155,
+   "settle_ms": 337,
+   "settle": "no_change",
+   "read_ms": 21
+  },
+  {
+   "step": 36,
+   "model_ms": 5844,
+   "ttfb_ms": 1344,
+   "out_ms": 4110,
+   "tool": "swipe",
+   "tool_ms": 1843,
+   "settle_ms": 458,
+   "settle": "no_change",
+   "read_ms": 22
+  },
+  {
+   "step": 37,
+   "model_ms": 9988,
+   "ttfb_ms": 6496,
+   "out_ms": 8737,
+   "tool": "swipe",
+   "tool_ms": 2092,
+   "settle_ms": 326,
+   "settle": "no_change",
+   "read_ms": 25
+  },
+  {
+   "step": 38,
+   "model_ms": 5683,
+   "ttfb_ms": 1316,
+   "out_ms": 4493,
+   "tool": "swipe",
+   "tool_ms": 1919,
+   "settle_ms": 344,
+   "settle": "no_change",
+   "read_ms": 25
+  },
+  {
+   "step": 39,
+   "model_ms": 20402,
+   "ttfb_ms": 15357,
+   "out_ms": 19310,
+   "tool": "swipe",
+   "tool_ms": 1941,
+   "settle_ms": 396,
+   "settle": "no_change",
+   "read_ms": 13
+  },
+  {
+   "step": 40,
+   "model_ms": 15493,
+   "ttfb_ms": 1341,
+   "out_ms": 13888,
+   "tool": "swipe",
+   "tool_ms": 2004,
+   "settle_ms": 324,
+   "settle": "no_change",
+   "read_ms": 32
+  },
+  {
+   "step": 41,
+   "model_ms": 13919,
+   "ttfb_ms": 1172,
+   "out_ms": 13894,
+   "tool": "note_outcome",
+   "tool_ms": 2,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 42,
+   "model_ms": 3327,
+   "ttfb_ms": 1224,
+   "out_ms": 2067,
+   "tool": "swipe",
+   "tool_ms": 2031,
+   "settle_ms": 401,
+   "settle": "no_change",
+   "read_ms": 147
+  },
+  {
+   "step": 43,
+   "model_ms": 6482,
+   "ttfb_ms": 1612,
+   "out_ms": 5234,
+   "tool": "swipe",
+   "tool_ms": 1686,
+   "settle_ms": 355,
+   "settle": "no_change",
+   "read_ms": 9
+  },
+  {
+   "step": 44,
+   "model_ms": 7087,
+   "ttfb_ms": 1384,
+   "out_ms": 6066,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 45,
+   "model_ms": 2651,
+   "ttfb_ms": 1087,
+   "out_ms": 1848,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 46,
+   "model_ms": 1375,
+   "ttfb_ms": 1284,
+   "out_ms": 1317,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 47,
+   "model_ms": 4725,
+   "ttfb_ms": 1313,
+   "out_ms": 2178,
+   "tool": "finish",
+   "tool_ms": 3,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Open play2048.co in Chrome and play 2048 until you make a 128 tile or the game ends. Tell me your best tile and score.",
+ "stopped": null
+}

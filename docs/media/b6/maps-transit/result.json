@@ -1,0 +1,427 @@
+{
+ "id": "maps-transit",
+ "category": "multi-app",
+ "difficulty": 3,
+ "verdict": "pass*",
+ "wall_s": 217.7,
+ "steps": 34,
+ "model_turns": 26,
+ "confirms": 0,
+ "reply": "Based on Google Maps, here is the public transit route from Seoul Station to Gangnam Station:\n\n**Route: Seoul Station → Gangnam Station**\n- **Departure:** 7:38 PM from Seoul Station (Subway)\n- **Arrival:** 8:15 PM at Gangnam Station\n- **Total time:** 37 minutes\n\n**Steps:**\n1. **Walk 6 min** from Seoul Station to the subway entrance\n2. **Take Line 4 (4호선)** from Seoul Station\n3. **Transfer at Sadang Station** from Line 4 to Line 2\n4. **Take Line 2 (2호선)** to Gangnam Station\n\nThere is one transfer at Sadang Station. The total journey takes about **37 minutes**, including the walk to the station and the transfer.",
+ "step_log": [
+  {
+   "text": "Open directions: Gangnam Station",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "get_screen",
+   "detail": "OpenPhoneUse read the screen."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm back in Google Maps. First I'll set Seoul Station as the start.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Type: Seoul Station",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Type: Gangnam Station",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The search results are showing US restaurants. Let me pick the actual Gangnam Station subway station result instead.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The map shows transit mode at 36 min but the route seems off (map background looks like the US). Let me tap Transit mode to get the detailed lines and transfers.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Scroll: Transit mode: 36 minutes 36 min",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The destination was set to a US location instead of Gangnam Station in Seoul. Let me fix the destination.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Type: 강남역",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The start and destination are now correctly set to Seoul Station and Gangnam (Seoul). Let me tap on the destination to confirm it picks the right Gangnam Station.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Let me scroll to see if there's a better match for Gangnam Station itself.\n",
+  {
+   "text": "Scroll: 강남역",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The destination is set correctly now. Let me see the detailed transit steps.\n",
+  {
+   "text": "Scroll: Transit mode: 36 minutes 36 min",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the transit options. Let me get the detailed subway route with lines and transfers.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the route. Let me scroll down to see the full details including the Line 2 portion and transfer.\n",
+  {
+   "text": "Scroll: Enter via 14 ​​4호선​ 오이도역 방면 Delayed 1 min · 7:43 PM · Platform 오이도 7:44 PM",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  }
+ ],
+ "checks": [
+  {
+   "check": "reply ~ /(?i)min/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /(?i)line|bus|subway|transfer/",
+   "ok": true
+  }
+ ],
+ "review": "The route and time match what Google Maps showed on screen.",
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 2129,
+   "ttfb_ms": 179,
+   "out_ms": 2117,
+   "tool": "open_route",
+   "tool_ms": 5574,
+   "settle_ms": 2776,
+   "settle": "no_change+nowindow",
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 1717,
+   "ttfb_ms": 1027,
+   "out_ms": 1619,
+   "tool": "tap",
+   "tool_ms": 2547,
+   "settle_ms": 441,
+   "settle": "no_change",
+   "read_ms": 19
+  },
+  {
+   "step": 3,
+   "model_ms": 2132,
+   "ttfb_ms": 990,
+   "out_ms": 2112,
+   "tool": "tap",
+   "tool_ms": 8022,
+   "settle_ms": 4308,
+   "settle": "no_change",
+   "read_ms": 421
+  },
+  {
+   "step": 4,
+   "model_ms": 2628,
+   "ttfb_ms": 1048,
+   "out_ms": 2608,
+   "tool": "tap",
+   "tool_ms": 1331,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 151
+  },
+  {
+   "step": 5,
+   "model_ms": 2549,
+   "ttfb_ms": 1177,
+   "out_ms": 2504,
+   "tool": "tap",
+   "tool_ms": 3689,
+   "settle_ms": 918,
+   "settle": "no_change",
+   "read_ms": 21
+  },
+  {
+   "step": 6,
+   "model_ms": 2256,
+   "ttfb_ms": 1542,
+   "out_ms": 2218,
+   "tool": "tap",
+   "tool_ms": 1536,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 168
+  },
+  {
+   "step": 7,
+   "model_ms": 4448,
+   "ttfb_ms": 1504,
+   "out_ms": 4397,
+   "tool": "get_screen",
+   "tool_ms": 836,
+   "settle_ms": 158,
+   "settle": null,
+   "read_ms": 13
+  },
+  {
+   "step": 8,
+   "model_ms": 1654,
+   "ttfb_ms": 1538,
+   "out_ms": 1602,
+   "tool": "tap",
+   "tool_ms": 3498,
+   "settle_ms": 1149,
+   "settle": "no_change+window886ms",
+   "read_ms": 21
+  },
+  {
+   "step": 9,
+   "model_ms": 2109,
+   "ttfb_ms": 1014,
+   "out_ms": 1737,
+   "tool": "tap",
+   "tool_ms": 4590,
+   "settle_ms": 2685,
+   "settle": "no_change",
+   "read_ms": 34
+  },
+  {
+   "step": 10,
+   "model_ms": 1417,
+   "ttfb_ms": 1165,
+   "out_ms": 1364,
+   "tool": "type_text",
+   "tool_ms": 4871,
+   "settle_ms": 3206,
+   "settle": "cap",
+   "read_ms": 156
+  },
+  {
+   "step": 11,
+   "model_ms": 5342,
+   "ttfb_ms": 1584,
+   "out_ms": 5188,
+   "tool": "tap",
+   "tool_ms": 3547,
+   "settle_ms": 747,
+   "settle": "no_change",
+   "read_ms": 369
+  },
+  {
+   "step": 12,
+   "model_ms": 3134,
+   "ttfb_ms": 1422,
+   "out_ms": 1428,
+   "tool": "type_text",
+   "tool_ms": 8394,
+   "settle_ms": 5348,
+   "settle": "cap",
+   "read_ms": 1949
+  },
+  {
+   "step": 13,
+   "model_ms": 3151,
+   "ttfb_ms": 1507,
+   "out_ms": 2751,
+   "tool": "tap",
+   "tool_ms": 4776,
+   "settle_ms": 617,
+   "settle": "no_change",
+   "read_ms": 94
+  },
+  {
+   "step": 14,
+   "model_ms": 2585,
+   "ttfb_ms": 1770,
+   "out_ms": 2458,
+   "tool": "tap",
+   "tool_ms": 4288,
+   "settle_ms": 2164,
+   "settle": "cap",
+   "read_ms": 75
+  },
+  {
+   "step": 15,
+   "model_ms": 3678,
+   "ttfb_ms": 1167,
+   "out_ms": 3022,
+   "tool": "tap",
+   "tool_ms": 7406,
+   "settle_ms": 3966,
+   "settle": "cap",
+   "read_ms": 499
+  },
+  {
+   "step": 16,
+   "model_ms": 10340,
+   "ttfb_ms": 1337,
+   "out_ms": 10306,
+   "tool": "scroll",
+   "tool_ms": 3604,
+   "settle_ms": 1140,
+   "settle": "no_change",
+   "read_ms": 354
+  },
+  {
+   "step": 17,
+   "model_ms": 2416,
+   "ttfb_ms": 1691,
+   "out_ms": 2036,
+   "tool": "tap",
+   "tool_ms": 3877,
+   "settle_ms": 1407,
+   "settle": "cap",
+   "read_ms": 38
+  },
+  {
+   "step": 18,
+   "model_ms": 1624,
+   "ttfb_ms": 1060,
+   "out_ms": 1575,
+   "tool": "type_text",
+   "tool_ms": 8902,
+   "settle_ms": 4649,
+   "settle": "cap",
+   "read_ms": 2242
+  },
+  {
+   "step": 19,
+   "model_ms": 2335,
+   "ttfb_ms": 1181,
+   "out_ms": 1798,
+   "tool": "tap",
+   "tool_ms": 6993,
+   "settle_ms": 1874,
+   "settle": "cap",
+   "read_ms": 2305
+  },
+  {
+   "step": 20,
+   "model_ms": 4912,
+   "ttfb_ms": 1923,
+   "out_ms": 3831,
+   "tool": "scroll",
+   "tool_ms": 4133,
+   "settle_ms": 881,
+   "settle": "no_change",
+   "read_ms": 367
+  },
+  {
+   "step": 21,
+   "model_ms": 3403,
+   "ttfb_ms": 2786,
+   "out_ms": 3355,
+   "tool": "tap",
+   "tool_ms": 6879,
+   "settle_ms": 3925,
+   "settle": "cap",
+   "read_ms": 459
+  },
+  {
+   "step": 22,
+   "model_ms": 3045,
+   "ttfb_ms": 1235,
+   "out_ms": 2626,
+   "tool": "scroll",
+   "tool_ms": 3704,
+   "settle_ms": 1115,
+   "settle": "no_change",
+   "read_ms": 465
+  },
+  {
+   "step": 23,
+   "model_ms": 1945,
+   "ttfb_ms": 1151,
+   "out_ms": 1889,
+   "tool": "tap",
+   "tool_ms": 4376,
+   "settle_ms": 1776,
+   "settle": "no_change",
+   "read_ms": 57
+  },
+  {
+   "step": 24,
+   "model_ms": 15595,
+   "ttfb_ms": 10545,
+   "out_ms": 15182,
+   "tool": "tap",
+   "tool_ms": 6273,
+   "settle_ms": 3562,
+   "settle": "cap",
+   "read_ms": 839
+  },
+  {
+   "step": 25,
+   "model_ms": 4539,
+   "ttfb_ms": 2385,
+   "out_ms": 4005,
+   "tool": "scroll",
+   "tool_ms": 3567,
+   "settle_ms": 771,
+   "settle": "no_change",
+   "read_ms": 589
+  },
+  {
+   "step": 26,
+   "model_ms": 5863,
+   "ttfb_ms": 1229,
+   "out_ms": 4333,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "How long does it take by public transit from Seoul Station to Gangnam Station right now? Check Google Maps and tell me the lines and transfers.",
+ "stopped": null
+}

@@ -1,0 +1,219 @@
+{
+ "id": "bedtime-routine",
+ "category": "everyday",
+ "difficulty": 3,
+ "verdict": "pass",
+ "wall_s": 82.8,
+ "steps": 17,
+ "model_turns": 12,
+ "confirms": 0,
+ "reply": "Done — your phone is ready for bed:\n\n1. **Dark mode** — on (screen is now dark).\n2. **Alarm** — set for **06:30** (\"Wake up\").\n3. **Do Not Disturb** — on (the DND page shows \"Turn off\" button and the moon icon, so interruptions are blocked).\n\nYour alarm can still ring through Do Not Disturb since alarms are allowed by default. Good night!",
+ "step_log": [
+  "I'll handle the three bedtime steps. Starting with the alarm.\n",
+  {
+   "text": "set_alarm",
+   "detail": "The phone showed an alarm at the requested time."
+  },
+  "Alarm is set for **06:30**. Now opening display settings for dark mode.\n",
+  {
+   "text": "Open display settings to turn on dark mode",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The settings page didn't open. Opening Settings directly.\n\n",
+  {
+   "text": "Open app: Settings",
+   "detail": "OpenPhoneUse saw the requested app in front."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Dark theme is currently off. Turning it on now.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Dark theme is on — the toggle shows it will never turn off automatically. Now going back to turn on Do Not Disturb.\n\n",
+  {
+   "text": "Key: back",
+   "detail": "OpenPhoneUse sent the action to the phone. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Dark mode is on (screen now shows a dark background). Opening Modes to enable Do Not Disturb.\n\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The Modes screen opened but the mode options aren't visible yet — scrolling down to find Do Not Disturb.\n\n",
+  {
+   "text": "Scroll: location in use.",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome.",
+   "observation": "Do Not Disturb is now on — the screen shows the DND page with a \"Turn off\" button, meaning it's active."
+  }
+ ],
+ "checks": [
+  {
+   "check": "cmd uimode night ~ /yes/",
+   "ok": true,
+   "got": "Night mode: yes"
+  },
+  {
+   "check": "settings get global zen_mode ~ /^[123]$/",
+   "ok": true,
+   "got": "1"
+  },
+  {
+   "check": "dumpsys alarm | grep -A1 'Next alarm clock information' ~ /06:30:00/",
+   "ok": true,
+   "got": "Next alarm clock information: \r\n    user:0 pendingSend:false time:1797197400000 = 2026-12-14 06:30:00.000 = +11h5m21s532ms"
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 15003,
+   "ttfb_ms": 185,
+   "out_ms": 14491,
+   "tool": "set_alarm",
+   "tool_ms": 1113,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 2331,
+   "ttfb_ms": 252,
+   "out_ms": 1841,
+   "tool": "open_uri",
+   "tool_ms": 3441,
+   "settle_ms": 1307,
+   "settle": "no_change",
+   "read_ms": 21
+  },
+  {
+   "step": 3,
+   "model_ms": 3839,
+   "ttfb_ms": 1192,
+   "out_ms": 1528,
+   "tool": "open_app",
+   "tool_ms": 4101,
+   "settle_ms": 2838,
+   "settle": "no_change+window2201ms",
+   "read_ms": 2
+  },
+  {
+   "step": 4,
+   "model_ms": 1703,
+   "ttfb_ms": 1618,
+   "out_ms": 1651,
+   "tool": "tap",
+   "tool_ms": 3834,
+   "settle_ms": 1960,
+   "settle": "no_change+window1655ms",
+   "read_ms": 22
+  },
+  {
+   "step": 5,
+   "model_ms": 1508,
+   "ttfb_ms": 1498,
+   "out_ms": 1498,
+   "tool": "tap",
+   "tool_ms": 4600,
+   "settle_ms": 2667,
+   "settle": "cap+nowindow",
+   "read_ms": 95
+  },
+  {
+   "step": 6,
+   "model_ms": 5689,
+   "ttfb_ms": 994,
+   "out_ms": 4998,
+   "tool": "press_key",
+   "tool_ms": 2819,
+   "settle_ms": 2047,
+   "settle": "no_change+window1771ms",
+   "read_ms": 2
+  },
+  {
+   "step": 7,
+   "model_ms": 3776,
+   "ttfb_ms": 1075,
+   "out_ms": 1192,
+   "tool": "tap",
+   "tool_ms": 4312,
+   "settle_ms": 1586,
+   "settle": "no_change+blank",
+   "read_ms": 59
+  },
+  {
+   "step": 8,
+   "model_ms": 1902,
+   "ttfb_ms": 933,
+   "out_ms": 1460,
+   "tool": "scroll",
+   "tool_ms": 2235,
+   "settle_ms": 330,
+   "settle": "no_change",
+   "read_ms": 90
+  },
+  {
+   "step": 9,
+   "model_ms": 1938,
+   "ttfb_ms": 941,
+   "out_ms": 1887,
+   "tool": "tap",
+   "tool_ms": 4890,
+   "settle_ms": 3505,
+   "settle": "no_change+nowindow",
+   "read_ms": 43
+  },
+  {
+   "step": 10,
+   "model_ms": 4338,
+   "ttfb_ms": 949,
+   "out_ms": 4267,
+   "tool": "tap",
+   "tool_ms": 2279,
+   "settle_ms": 484,
+   "settle": "no_change",
+   "read_ms": 213
+  },
+  {
+   "step": 11,
+   "model_ms": 3108,
+   "ttfb_ms": 1263,
+   "out_ms": 3051,
+   "tool": "note_outcome",
+   "tool_ms": 10,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 12,
+   "model_ms": 2199,
+   "ttfb_ms": 1102,
+   "out_ms": 1305,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Get my phone ready for bed: turn on dark mode, set an alarm for 6:30 AM, and turn on Do Not Disturb.",
+ "stopped": null
+}

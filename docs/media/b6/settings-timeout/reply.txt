@@ -1,0 +1,1 @@
+Screen timeout is set to **2 minutes** — the "2 minutes" option is now selected (checked).

@@ -1,0 +1,8 @@
+I played 2048 on play2048.co in Chrome using swipe controls (up, down, left, right), following a corner strategy to build tiles.
+
+**Result:**
+- **Best tile: 32**
+- **Best score: 156**
+- 128 tile was **not reached**; the game had **not ended** when play stopped.
+
+I reached a score of 156 with a 32 tile locked in the bottom-left corner area. All swipe directions became blocked by the system after repeated attempts on the same board state, so I could not continue playing to reach 128. If you'd like to try again, reopening play2048.co will start a fresh game (score resets to 0).

@@ -1,0 +1,7 @@
+Done — your phone is ready for bed:
+
+1. **Dark mode** — on (screen is now dark).
+2. **Alarm** — set for **06:30** ("Wake up").
+3. **Do Not Disturb** — on (the DND page shows "Turn off" button and the moon icon, so interruptions are blocked).
+
+Your alarm can still ring through Do Not Disturb since alarms are allowed by default. Good night!

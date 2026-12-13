@@ -1,0 +1,304 @@
+{
+ "id": "bigger-text",
+ "category": "everyday",
+ "difficulty": 2,
+ "verdict": "pass",
+ "wall_s": 191.2,
+ "steps": 28,
+ "model_turns": 18,
+ "confirms": 0,
+ "reply": "Done — the phone's font size is now set as large as it goes. The home screen preview text is very large, and the \"Increase font size\" button is disabled, confirming it's at maximum.",
+ "step_log": [
+  {
+   "text": "Open Display settings to find font size",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Screenshot",
+   "detail": "OpenPhoneUse read the screen."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm on the Display size & text settings screen. I can see Font size and Display size sliders, both not at maximum, and Bold text is off. Let me max out the font size first.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The tap didn't hit the right spot. I'll tap the \"Increase font size\" button to max out the font.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The font size slider isn't at max yet. I'll tap the \"+\" button next to Font size to increase it.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The font size slider isn't at max yet. I'll tap the \"+\" button next to Font size at the correct position.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse tried the same control again. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The font size slider isn't at max yet — the thumb is mid-track. I'll tap + to increase it further.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse tried the same control again. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The \"+\" I tapped before was hitting the wrong area (app icon row). The Font size slider \"+\" button is lower, next to the slider at around y=1625. Let me tap it properly.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the Font size slider clearly now — the thumb is still mid-track. I'll tap \"Increase font size\" to move it right.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I can see the Font size slider clearly now — the thumb is still mid-track. I'll tap \"Increase font size\" again.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  "I can see the Font size slider is mid-track. I'll tap \"Increase font size\" repeatedly to max it out.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The screen layout changed drastically — the text elements got enormous, suggesting the font size increased a lot. Let me scroll down to find the font size controls and check if it's at maximum.\n",
+  {
+   "text": "Scroll: Display size & text",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The font size slider is big but not at max yet. I'll tap \"Increase font size\" to push it to the maximum.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The Font size slider is near max now. I'll tap \"+\" one more time to bring it fully to maximum.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome.",
+   "observation": "The font size slider is at maximum — the Increase font size button is disabled, and the home screen preview text is very large."
+  }
+ ],
+ "checks": [
+  {
+   "check": "settings get system font_scale ~ /^(1\\.[3-9]|2)/",
+   "ok": true,
+   "got": "2.0"
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 2107,
+   "ttfb_ms": 175,
+   "out_ms": 2072,
+   "tool": "open_uri",
+   "tool_ms": 3792,
+   "settle_ms": 2501,
+   "settle": "no_change+nowindow",
+   "read_ms": 3
+  },
+  {
+   "step": 2,
+   "model_ms": 3032,
+   "ttfb_ms": 1369,
+   "out_ms": 2943,
+   "tool": "screenshot",
+   "tool_ms": 1031,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 99
+  },
+  {
+   "step": 3,
+   "model_ms": 2094,
+   "ttfb_ms": 996,
+   "out_ms": 2050,
+   "tool": "tap",
+   "tool_ms": 5062,
+   "settle_ms": 2977,
+   "settle": "no_change+nowindow",
+   "read_ms": 127
+  },
+  {
+   "step": 4,
+   "model_ms": 8991,
+   "ttfb_ms": 1221,
+   "out_ms": 8246,
+   "tool": "tap",
+   "tool_ms": 2098,
+   "settle_ms": 476,
+   "settle": "no_change",
+   "read_ms": 440
+  },
+  {
+   "step": 5,
+   "model_ms": 3978,
+   "ttfb_ms": 1237,
+   "out_ms": 3382,
+   "tool": "tap",
+   "tool_ms": 5838,
+   "settle_ms": 4367,
+   "settle": "cap+nowindow",
+   "read_ms": 23
+  },
+  {
+   "step": 6,
+   "model_ms": 4135,
+   "ttfb_ms": 1292,
+   "out_ms": 3535,
+   "tool": "tap",
+   "tool_ms": 1876,
+   "settle_ms": 332,
+   "settle": "no_change",
+   "read_ms": 77
+  },
+  {
+   "step": 7,
+   "model_ms": 5913,
+   "ttfb_ms": 1004,
+   "out_ms": 5188,
+   "tool": "tap",
+   "tool_ms": 1600,
+   "settle_ms": 390,
+   "settle": "no_change",
+   "read_ms": 19
+  },
+  {
+   "step": 8,
+   "model_ms": 2742,
+   "ttfb_ms": 1090,
+   "out_ms": 2155,
+   "tool": "tap",
+   "tool_ms": 1633,
+   "settle_ms": 338,
+   "settle": "no_change",
+   "read_ms": 10
+  },
+  {
+   "step": 9,
+   "model_ms": 15832,
+   "ttfb_ms": 1013,
+   "out_ms": 14922,
+   "tool": "tap",
+   "tool_ms": 1452,
+   "settle_ms": 384,
+   "settle": "quiet",
+   "read_ms": 89
+  },
+  {
+   "step": 10,
+   "model_ms": 3203,
+   "ttfb_ms": 1003,
+   "out_ms": 2366,
+   "tool": "tap",
+   "tool_ms": 3132,
+   "settle_ms": 673,
+   "settle": "no_change",
+   "read_ms": 28
+  },
+  {
+   "step": 11,
+   "model_ms": 3707,
+   "ttfb_ms": 1098,
+   "out_ms": 3061,
+   "tool": "tap",
+   "tool_ms": 1231,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 167
+  },
+  {
+   "step": 12,
+   "model_ms": 1997,
+   "ttfb_ms": 1125,
+   "out_ms": 1427,
+   "tool": "tap",
+   "tool_ms": 5444,
+   "settle_ms": 3093,
+   "settle": "no_change",
+   "read_ms": 113
+  },
+  {
+   "step": 13,
+   "model_ms": 5986,
+   "ttfb_ms": 1025,
+   "out_ms": 5181,
+   "tool": "scroll",
+   "tool_ms": 2050,
+   "settle_ms": 412,
+   "settle": "quiet",
+   "read_ms": 463
+  },
+  {
+   "step": 14,
+   "model_ms": 56313,
+   "ttfb_ms": 15283,
+   "out_ms": 55228,
+   "tool": "tap",
+   "tool_ms": 8372,
+   "settle_ms": 4769,
+   "settle": "cap+nowindow",
+   "read_ms": 1060
+  },
+  {
+   "step": 15,
+   "model_ms": 3015,
+   "ttfb_ms": 2034,
+   "out_ms": 2310,
+   "tool": "tap",
+   "tool_ms": 3014,
+   "settle_ms": 418,
+   "settle": "no_change",
+   "read_ms": 383
+  },
+  {
+   "step": 16,
+   "model_ms": 3019,
+   "ttfb_ms": 1528,
+   "out_ms": 2957,
+   "tool": "tap",
+   "tool_ms": 6609,
+   "settle_ms": 4561,
+   "settle": "no_change",
+   "read_ms": 208
+  },
+  {
+   "step": 17,
+   "model_ms": 4490,
+   "ttfb_ms": 1444,
+   "out_ms": 4434,
+   "tool": "note_outcome",
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 18,
+   "model_ms": 2030,
+   "ttfb_ms": 1145,
+   "out_ms": 1644,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "The text on my phone is too small for my dad. Make the font as large as it goes.",
+ "stopped": null
+}

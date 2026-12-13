@@ -1,0 +1,197 @@
+{
+ "id": "settings-dnd",
+ "category": "settings",
+ "difficulty": 1,
+ "verdict": "pass",
+ "wall_s": 50.7,
+ "steps": 17,
+ "model_turns": 11,
+ "confirms": 0,
+ "reply": "Do Not Disturb is now **on**. I opened Settings → Modes → Do Not Disturb, tapped \"Turn on now,\" and confirmed it's active: the screen shows the \"Turn off\" button and status-bar indicator, and the system reports `do_not_disturb: true`. Only allowed people, apps, and alarms can interrupt you while it's on.",
+ "step_log": [
+  {
+   "text": "device_status",
+   "detail": "The step returned a result."
+  },
+  {
+   "text": "Open Do Not Disturb settings to turn it on",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Open Do Not Disturb settings screen",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "That opened per-app notification access instead of Do Not Disturb itself. Let me open Settings fresh and navigate to Do Not Disturb directly.\n",
+  {
+   "text": "Open app: Settings",
+   "detail": "OpenPhoneUse saw the requested app in front."
+  },
+  "I found it — \"Modes\" covers Do Not Disturb. Opening it now.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm on the Do Not Disturb screen. Turning it on now.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Let me verify whether Do Not Disturb actually turned on.\n\n",
+  {
+   "text": "device_status",
+   "detail": "The step returned a result."
+  },
+  "The button tap didn't register — Do Not Disturb is still off. Let me tap \"Turn on now\" again.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Confirmed on screen — the button now reads \"Turn off\", the status bar shows \"Do Not Disturb is on\", and the stop icon is displayed. Let me do one final system check to verify.\n\n",
+  {
+   "text": "device_status",
+   "detail": "The step returned a result."
+  },
+  "Do Not Disturb is now on — verified both on screen (\"Turn off\" button, status bar indicator) and by the system state (`do_not_disturb: true`).\n"
+ ],
+ "checks": [
+  {
+   "check": "settings get global zen_mode ~ /^[123]$/",
+   "ok": true,
+   "got": "1"
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 6026,
+   "ttfb_ms": 258,
+   "out_ms": 5986,
+   "tool": "device_status",
+   "tool_ms": 23,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 6727,
+   "ttfb_ms": 183,
+   "out_ms": 6710,
+   "tool": "open_uri",
+   "tool_ms": 66,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 3,
+   "model_ms": 1183,
+   "ttfb_ms": 184,
+   "out_ms": 1126,
+   "tool": "open_uri",
+   "tool_ms": 2409,
+   "settle_ms": 1992,
+   "settle": "no_change+window1581ms",
+   "read_ms": 3
+  },
+  {
+   "step": 4,
+   "model_ms": 3530,
+   "ttfb_ms": 976,
+   "out_ms": 3056,
+   "tool": "open_app",
+   "tool_ms": 2424,
+   "settle_ms": 1987,
+   "settle": "no_change+window1708ms",
+   "read_ms": 23
+  },
+  {
+   "step": 5,
+   "model_ms": 2399,
+   "ttfb_ms": 1121,
+   "out_ms": 1591,
+   "tool": "tap",
+   "tool_ms": 2874,
+   "settle_ms": 1594,
+   "settle": "no_change+window1304ms",
+   "read_ms": 106
+  },
+  {
+   "step": 6,
+   "model_ms": 2389,
+   "ttfb_ms": 1587,
+   "out_ms": 2332,
+   "tool": "tap",
+   "tool_ms": 5017,
+   "settle_ms": 3128,
+   "settle": "no_change+nowindow",
+   "read_ms": 111
+  },
+  {
+   "step": 7,
+   "model_ms": 1959,
+   "ttfb_ms": 1039,
+   "out_ms": 1387,
+   "tool": "tap",
+   "tool_ms": 1527,
+   "settle_ms": 396,
+   "settle": "no_change",
+   "read_ms": 226
+  },
+  {
+   "step": 8,
+   "model_ms": 1601,
+   "ttfb_ms": 1248,
+   "out_ms": 1382,
+   "tool": "device_status",
+   "tool_ms": 15,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 9,
+   "model_ms": 1666,
+   "ttfb_ms": 1157,
+   "out_ms": 1164,
+   "tool": "tap",
+   "tool_ms": 1224,
+   "settle_ms": 297,
+   "settle": "quiet",
+   "read_ms": 26
+  },
+  {
+   "step": 10,
+   "model_ms": 3796,
+   "ttfb_ms": 1086,
+   "out_ms": 3371,
+   "tool": "device_status",
+   "tool_ms": 19,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 11,
+   "model_ms": 1677,
+   "ttfb_ms": 1218,
+   "out_ms": 1220,
+   "tool": "finish",
+   "tool_ms": 8,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Turn on Do Not Disturb",
+ "stopped": null
+}

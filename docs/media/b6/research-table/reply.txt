@@ -1,0 +1,9 @@
+**Ganymede, Callisto and Io were all discovered in 1610 by Galileo Galilei; Ganymede (5,268 km) is the solar system's largest moon, Callisto (4,821 km) its most cratered world, and Io (3,643 km) its most volcanically active moon.**
+
+| Moon | Diameter (km) | Year discovered | Notable fact |
+|------|---------------|-----------------|--------------|
+| Ganymede | ~5,268 | 1610 | Largest moon in the solar system — bigger than Mercury — and the only moon known to generate its own magnetic field. |
+| Callisto | ~4,821 | 1610 | The most heavily cratered body in the solar system, suggesting an ancient surface with little geological renewal. |
+| Io | ~3,643 | 1610 | The most volcanically active world in the solar system, driven by intense tidal heating from Jupiter and the other Galilean moons. |
+
+All three are among Jupiter's four Galilean moons; Ganymede and Callisto may also harbor subsurface oceans beneath their icy shells.

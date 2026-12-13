@@ -1,0 +1,111 @@
+{
+ "id": "settings-timeout",
+ "category": "settings",
+ "difficulty": 1,
+ "verdict": "pass",
+ "wall_s": 42.0,
+ "steps": 4,
+ "model_turns": 6,
+ "confirms": 0,
+ "reply": "Screen timeout is set to **2 minutes** — the \"2 minutes\" option is now selected (checked).",
+ "step_log": [
+  {
+   "text": "Open display settings to find screen timeout",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "The control was checked afterward."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  }
+ ],
+ "checks": [
+  {
+   "check": "settings get system screen_off_timeout ~ /^120000$/",
+   "ok": true,
+   "got": "120000"
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 2811,
+   "ttfb_ms": 540,
+   "out_ms": 2712,
+   "tool": "open_uri",
+   "tool_ms": 4373,
+   "settle_ms": 2576,
+   "settle": "no_change+nowindow",
+   "read_ms": 25
+  },
+  {
+   "step": 2,
+   "model_ms": 2770,
+   "ttfb_ms": 996,
+   "out_ms": 1852,
+   "tool": "tap",
+   "tool_ms": 2897,
+   "settle_ms": 1499,
+   "settle": "no_change+blank",
+   "read_ms": 71
+  },
+  {
+   "step": 3,
+   "model_ms": 14822,
+   "ttfb_ms": 947,
+   "out_ms": 14761,
+   "tool": "tap",
+   "tool_ms": 2107,
+   "settle_ms": 521,
+   "settle": "quiet",
+   "read_ms": 345
+  },
+  {
+   "step": 4,
+   "model_ms": 1875,
+   "ttfb_ms": 1070,
+   "out_ms": 1817,
+   "tool": "tap",
+   "tool_ms": 2075,
+   "settle_ms": 479,
+   "settle": "quiet",
+   "read_ms": 303
+  },
+  {
+   "step": 5,
+   "model_ms": 4130,
+   "ttfb_ms": 965,
+   "out_ms": 4061,
+   "tool": "note_outcome",
+   "tool_ms": 1,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 6,
+   "model_ms": 1368,
+   "ttfb_ms": 1324,
+   "out_ms": 1334,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Set the screen timeout to 2 minutes",
+ "stopped": null
+}

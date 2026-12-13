@@ -1,0 +1,1 @@
+Do Not Disturb is now **on**. I opened Settings → Modes → Do Not Disturb, tapped "Turn on now," and confirmed it's active: the screen shows the "Turn off" button and status-bar indicator, and the system reports `do_not_disturb: true`. Only allowed people, apps, and alarms can interrupt you while it's on.

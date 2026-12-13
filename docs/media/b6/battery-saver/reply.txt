@@ -1,0 +1,9 @@
+**Battery Saver is now on** — the status bar confirms "Battery saver is on."
+
+**Per-app battery usage isn't available yet.** Your battery is at **100%** (just finished charging), and Android needs a few hours of discharge before it can show which apps consumed the most power. Check Battery usage again later today.
+
+**What's on now:**
+- Battery Saver: **On** — limits background activity to make the battery last longer.
+- Adaptive Battery: **On** (already was).
+
+When you check back later, the per-app breakdown will show which apps are draining the most, so you can restrict or uninstall any heavy users.

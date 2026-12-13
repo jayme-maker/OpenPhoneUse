@@ -1,0 +1,1 @@
+The 3-minute timer request was sent to the Clock app, but I wasn't able to verify that it started since the app isn't visible on screen. It may be running — check your Clock app or notification shade to confirm the countdown. If it isn't running, let me know and I'll try opening the Clock app directly.

@@ -1,0 +1,10 @@
+I opened Chrome, searched Google for "tic tac toe," and opened the playtictactoe.org game. I played one full game against the computer as X going first:
+
+1. I took the center cell — the strongest opening.
+2. The computer played O at bottom-right.
+3. I took top-left corner, then middle-left to create a two-way threat.
+4. The computer played O at middle-right and bottom-left, creating its own threats.
+5. I blocked O's bottom-row win at bottom-center, then blocked O's column-3 win at top-right.
+6. The board filled completely with no winner — **final score: Player (X) 0, Tie 1, Computer (O) 0**.
+
+**Result: Tie — I did not lose.** The game ended in a draw because I blocked both of the computer's winning threats and filled the board without letting either side get three in a row.

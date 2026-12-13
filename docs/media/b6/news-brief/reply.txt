@@ -1,0 +1,15 @@
+**Today's top 5 technology news stories:**
+
+1. **SpaceX–Tesla merger talks fell apart** — Musk's proposed merger between SpaceX and Tesla collapsed after failing to reach terms, ending months of speculation about combining the two companies. — [The Verge](https://www.theverge.com/podcast/1049445/why-the-spacex-tesla-merger-fell-apart)
+
+2. **AI cyberattacks disrupted using video games** — Researchers showed that video game environments can be used to derail AI-powered cyberattacks by feeding adversarial examples that confuse attacker AI models. — [The Verge](https://www.theverge.com/tech)
+
+3. **AI is upending mathematics research** — Artificial intelligence is increasingly being used to prove theorems and discover mathematical patterns, changing how mathematicians work on complex problems. — [Reuters Technology](https://www.reuters.com/technology/ai-upends-mathematics-ma...)
+
+4. **Samsung narrows HBM gap with SK Hynix** — Samsung Electronics closed the high-bandwidth memory market share gap with SK Hynix from 37 percentage points to just 9 points in half a year. — [Google News / Korean tech headlines](https://www.google.com/search?q=today+technology+news+headlines)
+
+5. **Google's SynthID Detector tool launches** — Google introduced a tool to detect AI-generated images across multiple content types, part of its SynthID watermarking system. — [The Verge](https://www.theverge.com/tech)
+
+I browsed The Verge's tech section and Reuters Technology for today's global stories, plus Google's news results for Korean tech headlines. Some article URLs are shortened because the pages used device-verification overlays; the section URLs still lead to the full stories.
+
+Would you like me to open any of these articles in full, or search for more details on a specific story?

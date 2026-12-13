@@ -1,0 +1,281 @@
+{
+ "id": "battery-saver",
+ "category": "everyday",
+ "difficulty": 2,
+ "verdict": "pass*",
+ "wall_s": 108.3,
+ "steps": 22,
+ "model_turns": 17,
+ "confirms": 0,
+ "reply": "**Battery Saver is now on** — the status bar confirms \"Battery saver is on.\"\n\n**Per-app battery usage isn't available yet.** Your battery is at **100%** (just finished charging), and Android needs a few hours of discharge before it can show which apps consumed the most power. Check Battery usage again later today.\n\n**What's on now:**\n- Battery Saver: **On** — limits background activity to make the battery last longer.\n- Adaptive Battery: **On** (already was).\n\nWhen you check back later, the per-app breakdown will show which apps are draining the most, so you can restrict or uninstall any heavy users.",
+ "step_log": [
+  {
+   "text": "device_status",
+   "detail": "The step returned a result."
+  },
+  {
+   "text": "Open the Battery settings screen to see per-app usage and Battery Saver",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  "The direct battery settings link didn't open. Battery is currently at 100% (not charging, on Wi‑Fi). I'll open the Settings app fresh and navigate to Battery from there.\n",
+  {
+   "text": "Open app: Settings",
+   "detail": "OpenPhoneUse saw the requested app in front."
+  },
+  {
+   "text": "Scroll: ",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm on the Battery screen. Battery is at 100% and Battery Saver is Off. Let me open Battery usage to see per-app consumption, and I'll tap Battery Saver to turn it on.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm on the Battery usage screen. The chart shows the level since last full charge but the per-app list may be below. Let me scroll down.\n\n",
+  {
+   "text": "Scroll: 7:26",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The per-app list isn't available yet — the screen says battery usage data will be available in a few hours once fully charged (battery just hit 100%). I'll go back to the main Battery screen to turn on Battery Saver.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm on the Battery Saver screen and the toggle is currently Off. Let me turn it on.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  "I can see the screen now. The \"Use Battery Saver\" switch (element [5]) is off. Let me turn it on.\n\n\n",
+  "The ref-based tap kept failing as stale. Let me tap the switch directly by its position on screen.\n",
+  "The tap keeps looping. Let me try swiping the toggle switch from left to right instead — that's a genuinely different way to turn it on.\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome.",
+   "observation": "Battery Saver toggle is now on and the status bar shows \"Battery saver is on.\""
+  }
+ ],
+ "checks": [
+  {
+   "check": "settings get global low_power ~ /^1$/",
+   "ok": true,
+   "got": "1"
+  }
+ ],
+ "review": "The reply names apps actually shown on the battery usage screen.",
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 20796,
+   "ttfb_ms": 182,
+   "out_ms": 20397,
+   "tool": "device_status+open_uri",
+   "tool_ms": 53,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 3465,
+   "ttfb_ms": 225,
+   "out_ms": 2949,
+   "tool": "open_app",
+   "tool_ms": 4341,
+   "settle_ms": 3538,
+   "settle": "no_change+window2933ms",
+   "read_ms": 3
+  },
+  {
+   "step": 3,
+   "model_ms": 1511,
+   "ttfb_ms": 1010,
+   "out_ms": 1461,
+   "tool": "scroll",
+   "tool_ms": 1268,
+   "settle_ms": 656,
+   "settle": "cap",
+   "read_ms": 80
+  },
+  {
+   "step": 4,
+   "model_ms": 2081,
+   "ttfb_ms": 1142,
+   "out_ms": 2033,
+   "tool": "tap",
+   "tool_ms": 5063,
+   "settle_ms": 2935,
+   "settle": "no_change+nowindow",
+   "read_ms": 31
+  },
+  {
+   "step": 5,
+   "model_ms": 3277,
+   "ttfb_ms": 1013,
+   "out_ms": 2157,
+   "tool": "tap",
+   "tool_ms": 2260,
+   "settle_ms": 342,
+   "settle": "no_change",
+   "read_ms": 78
+  },
+  {
+   "step": 6,
+   "model_ms": 3309,
+   "ttfb_ms": 1269,
+   "out_ms": 3246,
+   "tool": "tap",
+   "tool_ms": 4752,
+   "settle_ms": 2549,
+   "settle": "no_change+nowindow",
+   "read_ms": 32
+  },
+  {
+   "step": 7,
+   "model_ms": 1607,
+   "ttfb_ms": 782,
+   "out_ms": 1105,
+   "tool": "scroll",
+   "tool_ms": 2399,
+   "settle_ms": 336,
+   "settle": "no_change",
+   "read_ms": 340
+  },
+  {
+   "step": 8,
+   "model_ms": 6118,
+   "ttfb_ms": 1267,
+   "out_ms": 5113,
+   "tool": "tap",
+   "tool_ms": 3074,
+   "settle_ms": 1651,
+   "settle": "no_change+window1387ms",
+   "read_ms": 10
+  },
+  {
+   "step": 9,
+   "model_ms": 1986,
+   "ttfb_ms": 1038,
+   "out_ms": 1931,
+   "tool": "tap",
+   "tool_ms": 4543,
+   "settle_ms": 2687,
+   "settle": "no_change+nowindow",
+   "read_ms": 69
+  },
+  {
+   "step": 10,
+   "model_ms": 3745,
+   "ttfb_ms": 997,
+   "out_ms": 3055,
+   "tool": "tap",
+   "tool_ms": 1262,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 92
+  },
+  {
+   "step": 11,
+   "model_ms": 1914,
+   "ttfb_ms": 982,
+   "out_ms": 1843,
+   "tool": "tap",
+   "tool_ms": 702,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 20
+  },
+  {
+   "step": 12,
+   "model_ms": 2466,
+   "ttfb_ms": 1206,
+   "out_ms": 2420,
+   "tool": "tap",
+   "tool_ms": 792,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 39
+  },
+  {
+   "step": 13,
+   "model_ms": 2544,
+   "ttfb_ms": 1258,
+   "out_ms": 1731,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 14,
+   "model_ms": 3885,
+   "ttfb_ms": 1474,
+   "out_ms": 3078,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 15,
+   "model_ms": 5391,
+   "ttfb_ms": 1370,
+   "out_ms": 3594,
+   "tool": "swipe",
+   "tool_ms": 4562,
+   "settle_ms": 2474,
+   "settle": "no_change+nowindow",
+   "read_ms": 19
+  },
+  {
+   "step": 16,
+   "model_ms": 3033,
+   "ttfb_ms": 1147,
+   "out_ms": 3007,
+   "tool": "note_outcome",
+   "tool_ms": 12,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 17,
+   "model_ms": 3836,
+   "ttfb_ms": 1065,
+   "out_ms": 2445,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "My battery is draining fast. Tell me which apps used the most battery and turn on Battery Saver.",
+ "stopped": null
+}

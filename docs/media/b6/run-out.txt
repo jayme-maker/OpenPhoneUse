@@ -1,0 +1,28 @@
+skipped (needs not met): docs-report, slides-deck, sheets-table, gmail-draft, ai-claude-ask, ai-claude-to-doc
+== news-brief [nvidia/nemotron-3.5-super-vl-120b-a12b]: Give me a briefing of today's top 5 technology news stories, one sentence each, with a source link for every story.
+   pass* in 811.9s, 78 model turns
+== trip-plan [nvidia/nemotron-3.5-super-vl-120b-a12b]: I'm visiting Tokyo for 3 days next week. Check the weather forecast, then plan each day with 2 or 3 sights close to each other, with the transit time between them and one place to eat.
+   pass* in 79.5s, 8 model turns
+== recipe-to-sms [nvidia/nemotron-3.5-super-vl-120b-a12b]: Find a simple kimchi fried rice recipe for 2 people, then write the shopping list as a text message to 010-5555-0101 in Messages. Do not send it, just leave it as a draft.
+   pass* in 109.3s, 12 model turns
+== wiki-deep-read [nvidia/nemotron-3.5-super-vl-120b-a12b]: In Chrome, open the Wikipedia article on the Apollo 11 mission and tell me the exact landing time (UTC), the name of the lunar module, and how long Armstrong and Aldrin spent outside.
+   chrome reset: could not clear https://play2048.co/
+   chrome reset failed: Remote end closed connection without response
+   pass* in 137.5s, 17 model turns
+nvidia/nemotron-3.5-super-vl-120b-a12b {
+ "tasks": 25,
+ "verdicts": {
+  "fail": 1,
+  "pass": 10,
+  "pass*": 14
+ },
+ "avg_ms_per_turn": {
+  "model": 5306,
+  "ttfb": 1854,
+  "first_out": 4604,
+  "tool": 3110,
+  "settle": 866,
+  "read": 417
+ }
+}
+report: C:\Users\J\orca\workspaces\OpenPhoneUse\agent-desktop-android\bench\results\b6\report.md

@@ -419,6 +419,65 @@
   `ls-remote` 확인 · origin: 403(미시도).
 - 남은 것: 벤치 전체(3단계 워커) · origin push(403) · 실 폰.
 
+### 벤치 전체 (3단계 — 측정: 작업별 결과+리포트)
+
+- 무엇: 태스크 31개 전체 — `bench/run.py --no-video --model nvidia/nemotron-3.5-super-vl-120b-a12b
+  --out bench/results/b6`(스위트 v1) · 실행 25 · 스킵 6(`docs-report, slides-deck, sheets-table, gmail-draft,
+  ai-claude-ask, ai-claude-to-doc` — needs 미달: 에디터·계정·claude 앱) → **측정 안 함** · 표면 켬
+  (브로드캐스트, 도구 다섯)·프록시 15721·설치본 vc=11 APK 37,452,591B · 1차 창이 2h 한도에 킬(21/31) →
+  `--resume`(멱등, env-crash만 버림)으로 25/25.
+- 성공: **pass 10 + pass\* 14 = 24/25** · fail 1(`web-to-alarm` 44.8s — 답에 `sunset`·`alarm` 둘 다 없음,
+  컨펌 1) · stalled 0 · capped 0 · env-crash 0 · 컨펌 2(`web-to-alarm`, `maps-cafes`).
+- 시간: 벽 **2h29m**(18:15:37→20:44:55, 두 창: 21작업 2h + 4작업 29m) · 작업당 6.9s(`clock-timer`)~
+  1355.9s(`maps-cafes`) · 턴 합 766 · 평균/턴 model 5306ms ttfb 1854 first_out 4604 tool 3110 settle 866
+  read 417.
+- 크기: APK 37,452,591B · 결과 디렉토리 396M(스톱시트·로그캣 위주, 커밋 안 함) · 커밋본 `docs/media/b6/`
+  (리포트·results·run·commands·작업별 result/reply/cards/trace).
+- 표(작업별 — 성공·시간·턴·컨펌):
+
+| 작업 | 결과 | 시간 | 턴 | 컨펌 |
+|---|---|---|---|---|
+| settings-timeout | pass | 42.0s | 6 | 0 |
+| settings-dnd | pass | 50.7s | 11 | 0 |
+| contact-create | pass | 115.4s | 13 | 0 |
+| clock-timer | pass\* | 6.9s | 2 | 0 |
+| fact-everest-k2 | pass | 10.9s | 2 | 0 |
+| research-multihop | pass | 11.1s | 2 | 0 |
+| research-table | pass | 18.4s | 2 | 0 |
+| chrome-wikipedia | pass\* | 690.5s | 93 | 0 |
+| web-to-alarm | fail | 44.8s | 6 | 1 |
+| game-tictactoe | pass\* | 746.0s | 146 | 0 |
+| game-2048 | pass\* | 496.5s | 47 | 0 |
+| game-minesweeper | pass\* | 790.9s | 78 | 0 |
+| bedtime-routine | pass | 82.8s | 12 | 0 |
+| battery-saver | pass\* | 108.3s | 17 | 0 |
+| bigger-text | pass | 191.2s | 18 | 0 |
+| baking-convert | pass | 13.5s | 1 | 0 |
+| place-to-contact | pass | 65.5s | 12 | 0 |
+| maps-transit | pass\* | 217.7s | 26 | 0 |
+| maps-cafes | pass\* | 1355.9s | 119 | 1 |
+| youtube-tutorial | pass\* | 98.3s | 13 | 0 |
+| shopping-compare | pass\* | 228.9s | 25 | 0 |
+| news-brief | pass\* | 811.9s | 78 | 0 |
+| trip-plan | pass\* | 79.5s | 8 | 0 |
+| recipe-to-sms | pass\* | 109.3s | 12 | 0 |
+| wiki-deep-read | pass\* | 137.5s | 17 | 0 |
+
+- 함정: (1) `PYTHONUTF8=1` 전역에서 `tasklist`(`text=True`) 크래시 — 락 확인이 죽는다:
+  `env -u PYTHONUTF8 PYTHONIOENCODING=utf-8`로 실행, 락은 rm 후 재실행. (2) `DEBUG_MCP` 레시버는
+  **바인딩된 서비스**에 산다 — 미바인드 첫 브로드캐스트는 `result=0`에도 소실(서빙 줄·tcp 없음):
+  바인딩 확인 후 재브로드캐스트로 도구 다섯(`tools/list` 5,892B). (3) stdout 블록버퍼가 2h 킬에 날아
+  1차 `run-out.txt` 0행 — 진지는 작업별 `results.json`(작업 끝 저장), 리주메는 `python -u`.
+  (4) 접근성 바인딩 지연 — 리바인드 3회 빈 `Bound services:{}`(프로세스 2050), 3232로 뜬 뒤 바인딩:
+  작업별 리바인드(`wait_service`)가 받침. (5) 모델 콜 타임아웃 없음 — 무이동 300s=`stalled` 판정
+  (이번엔 0건), 40분=`capped`(0건). (6) `bench/results/`는 gitignore — 증거는 `docs/media/<step>/`
+  복사본으로 커밋.
+- 증거: `bench/results/b6/{report.md,results.json,run.json,run-out.txt(28행),commands.txt}` · 커밋본
+  `docs/media/b6/`(25작업 디렉토리) · setup 로그(`commands.txt` 1~136행: 부팅·설치·접근성·표면·프록시·
+  스크린캡 1,397,618B) · push: 포크+owner 브랜치(태그 불요) 후 `ls-remote` 확인 · origin: 403(미시도).
+- 남은 것: 리뷰 항목 심사(pass\* 14 — 판정자 필요) · 스킵 6작업의 needs(에디터·계정·claude 앱) ·
+  origin push(403) · 실 폰.
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.

@@ -1,0 +1,231 @@
+{
+ "id": "youtube-tutorial",
+ "category": "multi-app",
+ "difficulty": 3,
+ "verdict": "pass*",
+ "wall_s": 98.3,
+ "steps": 20,
+ "model_turns": 13,
+ "confirms": 0,
+ "reply": "Found a YouTube video teaching how to tie a tie under 5 minutes:\n\n**Title:** How to tie a tie - Quick and Easy  \n**Channel:** Math Meeting  \n**Length:** 1 minute, 50 seconds (1:50)\n\nIt's a regular long-form video (not a Short), with 69M views, uploaded 14 years ago. This clearly meets your under-5-minutes requirement.\n\n**Alternative:** \"How to Tie a Tie | Windsor (aka Full Windsor or Double Windsor) | For Beginners\" by defragmenteur — 3 minutes, 1 second (3:01), 96M views, if you specifically want the Windsor knot.",
+ "step_log": [
+  {
+   "text": "web_search",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Search YouTube for how to tie a tie under 5 minutes · www.youtube.com",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The link didn't land on YouTube — I'm at the home screen. Let me open the YouTube app directly and search there.\n",
+  {
+   "text": "Open app: YouTube",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The first results are Shorts. Let me scroll down to find regular long-form videos with actual lengths.\n\n",
+  {
+   "text": "Scroll: ",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "These are all Shorts. I need a regular video with a length under 5 minutes. Let me scroll further down the results.\n\n",
+  {
+   "text": "Scroll: ",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "All results so far are Shorts (under 60 seconds). Let me scroll down further to find regular long-form videos under 5 minutes.\n\n\n",
+  {
+   "text": "Scroll: ",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "All visible results are Shorts (under 60 seconds). I need a regular long-form video under 5 minutes. Let me swipe down the list to see more results.\n\n\n",
+  {
+   "text": "Swipe",
+   "detail": "OpenPhoneUse performed the gesture. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "All results so far are Shorts. Let me continue scrolling down to find regular long-form videos under 5 minutes.\n\n\n\n",
+  {
+   "text": "Scroll: ",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I found one regular video so far — BRIGHT SIDE's tutorial — but it's 7:52, over 5 minutes. Let me scroll down more to find a regular video under 5 minutes.\n\n\n",
+  {
+   "text": "Scroll: ",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Here's a YouTube video that teaches how to tie a tie in under 5 minutes:\n\n**Title:** How to tie a tie - Quick and Easy  \n**Channel:** Math Meeting  \n**Length:** 1 minute, 50 seconds (1:50)\n\nIt's a regular long-form video (not a Short), so it's well under your 5-minute limit, and it has 69M views with 14 years on the platform.\n\n**Alternative option:** \"How to Tie a Tie | Windsor (aka Full Windsor or Double Windsor) | For Beginners\" by defragmenteur — 3 minutes, 1 second (3:01), 96M views. This one teaches the Windsor knot specifically.\n\nBoth fit your requirement; the Math Meeting video is the quickest at under 2 minutes.\n"
+ ],
+ "checks": [
+  {
+   "check": "reply ~ /(?i)tie/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /\\b[0-4]:[0-5][0-9]\\b|\\b[0-4][ -]?(minutes?|min)\\b/",
+   "ok": true
+  }
+ ],
+ "review": "The video exists, is under 5 minutes and the details match YouTube.",
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 2176,
+   "ttfb_ms": 216,
+   "out_ms": 2041,
+   "tool": "web_search",
+   "tool_ms": 4,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 2395,
+   "ttfb_ms": 222,
+   "out_ms": 2346,
+   "tool": "open_uri",
+   "tool_ms": 8796,
+   "settle_ms": 2891,
+   "settle": "no_change",
+   "read_ms": 6
+  },
+  {
+   "step": 3,
+   "model_ms": 2714,
+   "ttfb_ms": 1438,
+   "out_ms": 2169,
+   "tool": "open_app",
+   "tool_ms": 5616,
+   "settle_ms": 1387,
+   "settle": "cap",
+   "read_ms": 6
+  },
+  {
+   "step": 4,
+   "model_ms": 5347,
+   "ttfb_ms": 3259,
+   "out_ms": 5136,
+   "tool": "tap",
+   "tool_ms": 4421,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 2507
+  },
+  {
+   "step": 5,
+   "model_ms": 1530,
+   "ttfb_ms": 1344,
+   "out_ms": 1484,
+   "tool": "tap",
+   "tool_ms": 5809,
+   "settle_ms": 603,
+   "settle": "quiet",
+   "read_ms": 199
+  },
+  {
+   "step": 6,
+   "model_ms": 1414,
+   "ttfb_ms": 1003,
+   "out_ms": 1360,
+   "tool": "tap",
+   "tool_ms": 5140,
+   "settle_ms": 1682,
+   "settle": "cap",
+   "read_ms": 20
+  },
+  {
+   "step": 7,
+   "model_ms": 2639,
+   "ttfb_ms": 1873,
+   "out_ms": 2192,
+   "tool": "scroll",
+   "tool_ms": 4674,
+   "settle_ms": 1459,
+   "settle": "no_change",
+   "read_ms": 36
+  },
+  {
+   "step": 8,
+   "model_ms": 2157,
+   "ttfb_ms": 1455,
+   "out_ms": 1650,
+   "tool": "scroll",
+   "tool_ms": 1500,
+   "settle_ms": 487,
+   "settle": "no_change",
+   "read_ms": 14
+  },
+  {
+   "step": 9,
+   "model_ms": 4239,
+   "ttfb_ms": 1761,
+   "out_ms": 3700,
+   "tool": "scroll",
+   "tool_ms": 2202,
+   "settle_ms": 552,
+   "settle": "no_change",
+   "read_ms": 28
+  },
+  {
+   "step": 10,
+   "model_ms": 4371,
+   "ttfb_ms": 1436,
+   "out_ms": 3403,
+   "tool": "swipe",
+   "tool_ms": 4036,
+   "settle_ms": 506,
+   "settle": "no_change",
+   "read_ms": 20
+  },
+  {
+   "step": 11,
+   "model_ms": 2085,
+   "ttfb_ms": 1783,
+   "out_ms": 1788,
+   "tool": "scroll",
+   "tool_ms": 2325,
+   "settle_ms": 773,
+   "settle": "no_change",
+   "read_ms": 33
+  },
+  {
+   "step": 12,
+   "model_ms": 5493,
+   "ttfb_ms": 1440,
+   "out_ms": 2691,
+   "tool": "scroll",
+   "tool_ms": 6965,
+   "settle_ms": 3812,
+   "settle": "no_change",
+   "read_ms": 1019
+  },
+  {
+   "step": 13,
+   "model_ms": 7334,
+   "ttfb_ms": 1078,
+   "out_ms": 4907,
+   "tool": "finish",
+   "tool_ms": 15,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Find a YouTube video that teaches how to tie a tie in under 5 minutes. Tell me its title, channel and length.",
+ "stopped": null
+}

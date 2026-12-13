@@ -1,0 +1,177 @@
+### 18:11:44 boot
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell getprop sys.boot_completed
+1
+exit=0
+### 18:11:45 devices
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe devices
+List of devices attached
+emulator-5554	device
+exit=0
+### 18:11:58 install
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe install -r -g app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+exit=0
+### 18:11:59 pm path
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell pm path com.phoneuse
+package:/data/app/~~IvuPjN_34hvuYEcBDdNyIw==/com.phoneuse-br4tsSA1Bkbmz5DZHBp65A==/base.apk
+exit=0
+### 18:12:02 ver
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell dumpsys package com.phoneuse | grep -E 'versionCode=|lastUpdateTime' | head -3
+    versionCode=11 minSdk=30 targetSdk=36
+    lastUpdateTime=2026-12-13 18:11:56
+exit=0
+### 18:12:03 pkgs
+package:com.android.chrome
+package:com.google.android.apps.docs
+### 18:12:03 a11y
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService
+
+exit=0
+### 18:12:04 a11y on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### 18:12:07 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### 18:12:08 bound 1 pidof=[2050] bound=[     Bound services:{}]
+### 18:12:09 rebind off 1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 0
+
+exit=0
+### 18:12:10 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### 18:12:11 rebind on 1
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### 18:12:16 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### 18:12:17 bound 2 pidof=[2050] bound=[     Bound services:{}]
+### 18:12:18 rebind off 2
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 0
+
+exit=0
+### 18:12:19 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### 18:12:20 rebind on 2
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### 18:12:24 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### 18:12:25 bound 3 pidof=[2050] bound=[     Bound services:{}]
+### 18:12:26 rebind off 3
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 0
+
+exit=0
+### 18:12:27 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 1
+
+exit=0
+### 18:12:28 rebind on 3
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### 18:12:32 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### 18:12:32 logcat clear
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -c
+
+exit=0
+### 18:12:33 wake
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input keyevent WAKEUP
+
+exit=0
+### 18:12:34 keyguard
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell wm dismiss-keyguard
+
+exit=0
+### 18:12:35 home
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input keyevent HOME
+
+exit=0
+### 18:12:35 surface on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_MCP --ei port 9000
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP flg=0x400000 (has extras) }
+Broadcast completed: result=0
+exit=0
+### 18:12:38 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### 18:12:38 forward
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward tcp:9000 tcp:9000
+9000
+exit=0
+### 18:12:39 fwd list
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+### 18:12:39 serving try 1 bytes=0
+### 18:12:42 serving try 2 bytes=0
+### 18:12:44 serving try 3 bytes=0
+### 18:12:46 serving try 4 bytes=0
+### 18:12:49 serving try 5 bytes=0
+### 18:12:51 tools:
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+### 18:12:51 srv log
+### 18:12:51 tcp9000
+### 18:12:51 proxy:
+{"id":"chatcmpl-7c5948df-0f71-497c-958a-b0ff42713a93","choices":[{"index":0,"message":{"content":"ok","refusal":null,"role":"assistant","reasoning_content":"The user wants me to reply \"ok\". This is ### 18:12:52 screencap bytes
+1397618
+READY 18:12:53
+### 18:14:53 pidof pre
+3232
+### 18:14:54 logcat clear
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -c
+
+exit=0
+### 18:14:54 surface retry
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_MCP --ei port 9000
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP flg=0x400000 (has extras) }
+Broadcast completed: result=0
+exit=0
+### 18:14:57 settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 3
+
+exit=0
+### 18:14:58 srv log2
+12-13 18:14:54.429  3232  3232 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+### 18:14:58 tcp9000
+### 18:14:58 serving2 try 1 bytes=5892
+### 18:14:58 tools2:
+5 tap type_text wait batch get_screen
+### 18:14:59 fwd list
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+### 18:14:59 bound now
+     Bound services:{Service[label=OpenPhoneUse, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPES_ALL_MASK, notificationTimeout=50, requestA11yBtn=false]}
+### 18:14:59 pidof post
+3232
+### 18:15:37 BENCH START
+$ emulator -avd s3 -no-window -no-audio -no-boot-anim -no-snapshot -gpu host -accel on -memory 2048 -cores 4  (Start-Process PID=15016)
+$ env -u PYTHONUTF8 PYTHONIOENCODING=utf-8 ADB=C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe python bench/run.py --no-video --model nvidia/nemotron-3.5-super-vl-120b-a12b --out bench/results/b6
+### 20:22:08 BENCH-RESUME START
+$ env -u PYTHONUTF8 PYTHONIOENCODING=utf-8 ADB=C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe python -u bench/run.py --no-video --model nvidia/nemotron-3.5-super-vl-120b-a12b --out bench/results/b6 --resume
+### 20:44:55 BENCH-RESUME-DONE rc=0
+  "tool": 3110,
+  "settle": 866,
+  "read": 417
+ }
+}
+report: C:\Users\J\orca\workspaces\OpenPhoneUse\agent-desktop-android\bench\results\b6\report.md

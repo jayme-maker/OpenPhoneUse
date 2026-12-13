@@ -1,0 +1,212 @@
+{
+ "id": "place-to-contact",
+ "category": "multi-app",
+ "difficulty": 3,
+ "verdict": "pass",
+ "wall_s": 65.5,
+ "steps": 18,
+ "model_turns": 12,
+ "confirms": 0,
+ "reply": "Done. I looked up the Louvre Museum's address and saved a new contact.\n\n**Louvre Museum** contact saved with address **Rue de Rivoli, 75001 Paris, France** — confirmed by the \"Louvre Museum saved\" message on screen.",
+ "step_log": [
+  {
+   "text": "web_search",
+   "detail": "OpenPhoneUse couldn't complete this step."
+  },
+  {
+   "text": "Find place",
+   "detail": "The step returned a result."
+  },
+  {
+   "text": "Look up Louvre Museum address on Google Maps · www.google.com",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The address came back from geocode. Now I'll open the Contacts app to create the contact.\n",
+  {
+   "text": "Open app: Contacts",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The Contacts app opened but the screen appears blank — it may still be loading. Let me wait and check again.\n",
+  {
+   "text": "Wait",
+   "detail": "OpenPhoneUse waited before continuing."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "I'm on the Create contact screen. Let me fill in the name and address.\n",
+  {
+   "text": "Type: Louvre Museum",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The name is entered. Now I need to find the Address field — the screen says there's more below. Let me scroll down.\n\n",
+  {
+   "text": "Scroll: Picture & calling card",
+   "detail": "OpenPhoneUse sent the scroll action. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The address field is focused. Let me type the Louvre's address into it.\n\n",
+  {
+   "text": "Type: Rue de Rivoli, 75001 Paris, France",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Everything is filled in — name \"Louvre Museum\" and address \"Rue de Rivoli, 75001 Paris, France\". Now I'll save the contact.\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The Louvre Museum contact has been saved with its address.\n\n"
+ ],
+ "checks": [
+  {
+   "check": "content query --uri content://com.android.contacts/data --projection data1 ~ /(?i)Louvre Museum[\\s\\S]*Rivoli|Rivoli[\\s\\S]*Louvre Museum/",
+   "ok": true,
+   "got": "Row: 0 data1=Louvre Museum\r\nRow: 1 data1=Rue de Rivoli, 75001 Paris, France"
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 1651,
+   "ttfb_ms": 192,
+   "out_ms": 1614,
+   "tool": "web_search",
+   "tool_ms": 7,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 2,
+   "model_ms": 2994,
+   "ttfb_ms": 198,
+   "out_ms": 2547,
+   "tool": "geocode+open_uri",
+   "tool_ms": 4758,
+   "settle_ms": 2563,
+   "settle": "no_change+nowindow",
+   "read_ms": 1
+  },
+  {
+   "step": 3,
+   "model_ms": 4814,
+   "ttfb_ms": 3134,
+   "out_ms": 4326,
+   "tool": "open_app",
+   "tool_ms": 5379,
+   "settle_ms": 2918,
+   "settle": "no_change+nowindow",
+   "read_ms": 1
+  },
+  {
+   "step": 4,
+   "model_ms": 1740,
+   "ttfb_ms": 893,
+   "out_ms": 1324,
+   "tool": "wait",
+   "tool_ms": 4642,
+   "settle_ms": 159,
+   "settle": null,
+   "read_ms": 1494
+  },
+  {
+   "step": 5,
+   "model_ms": 2054,
+   "ttfb_ms": 1329,
+   "out_ms": 1990,
+   "tool": "tap",
+   "tool_ms": 4403,
+   "settle_ms": 2211,
+   "settle": "no_change+window1943ms",
+   "read_ms": 24
+  },
+  {
+   "step": 6,
+   "model_ms": 1539,
+   "ttfb_ms": 1266,
+   "out_ms": 1281,
+   "tool": "type_text",
+   "tool_ms": 1545,
+   "settle_ms": 385,
+   "settle": "quiet",
+   "read_ms": 133
+  },
+  {
+   "step": 7,
+   "model_ms": 3832,
+   "ttfb_ms": 2263,
+   "out_ms": 3396,
+   "tool": "scroll",
+   "tool_ms": 1463,
+   "settle_ms": 582,
+   "settle": "quiet",
+   "read_ms": 40
+  },
+  {
+   "step": 8,
+   "model_ms": 3817,
+   "ttfb_ms": 3299,
+   "out_ms": 3758,
+   "tool": "tap",
+   "tool_ms": 2894,
+   "settle_ms": 1458,
+   "settle": "cap",
+   "read_ms": 43
+  },
+  {
+   "step": 9,
+   "model_ms": 2201,
+   "ttfb_ms": 1123,
+   "out_ms": 1575,
+   "tool": "type_text",
+   "tool_ms": 1775,
+   "settle_ms": 418,
+   "settle": "stable",
+   "read_ms": 170
+  },
+  {
+   "step": 10,
+   "model_ms": 3825,
+   "ttfb_ms": 1226,
+   "out_ms": 1312,
+   "tool": "tap",
+   "tool_ms": 4277,
+   "settle_ms": 2553,
+   "settle": "no_change+nowindow",
+   "read_ms": 31
+  },
+  {
+   "step": 11,
+   "model_ms": 2282,
+   "ttfb_ms": 1373,
+   "out_ms": 1581,
+   "tool": "note_outcome",
+   "tool_ms": 7,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  },
+  {
+   "step": 12,
+   "model_ms": 1716,
+   "ttfb_ms": 778,
+   "out_ms": 1177,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Look up the address of the Louvre Museum and save it as a new contact named 'Louvre Museum' with that address.",
+ "stopped": null
+}

@@ -1,0 +1,231 @@
+{
+ "id": "contact-create",
+ "category": "apps",
+ "difficulty": 2,
+ "verdict": "pass",
+ "wall_s": 115.4,
+ "steps": 23,
+ "model_turns": 13,
+ "confirms": 0,
+ "reply": "Created contact \"Bench Tester\" with phone number 010-5555-0101. Saved successfully (confirmation shown on screen).",
+ "step_log": [
+  "I'll open the Contacts app to create this contact.\n",
+  {
+   "text": "Open app: Contacts",
+   "detail": "OpenPhoneUse sent the request to open it. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "Let me wait a moment for the Contacts app to fully load.\n",
+  {
+   "text": "Wait",
+   "detail": "OpenPhoneUse waited before continuing."
+  },
+  "The Contacts app is open but a notification permission dialog is blocking it. I'll dismiss it so I can proceed to create the contact.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The Contacts app is ready. Now I'll tap the \"Create contact\" button to start adding the new contact.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The contact creation form is open. I'll fill in the name fields first.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Type: Bench",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "\"Bench\" is entered in the First name field. Now I'll tap the Last name field.\n\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  {
+   "text": "Type: Tester",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The name is entered. Now I need to close the keyboard and scroll down to find the phone number field.\n\n",
+  {
+   "text": "Key: back",
+   "detail": "OpenPhoneUse sent the action to the phone. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The keyboard is closed and I can see the phone number field. I'll tap it to enter the phone number.\n\n\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The phone field is focused and ready. I'll type the phone number.\n\n",
+  {
+   "text": "Type: 010-5555-0101",
+   "detail": "OpenPhoneUse entered text. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "All the contact details are filled in. Now I'll save the contact.\n\n",
+  {
+   "text": "Tap",
+   "detail": "OpenPhoneUse tapped the screen. OpenPhoneUse couldn't confirm the outcome."
+  },
+  "The contact **Bench Tester** with phone number **010-5555-0101** has been created and saved successfully — you can see the \"Bench Tester saved\" confirmation on screen.\n"
+ ],
+ "checks": [
+  {
+   "check": "content query --uri content://com.android.contacts/data --projection data1 ~ /Bench Tester[\\s\\S]*0101|0101[\\s\\S]*Bench Tester/",
+   "ok": true,
+   "got": "Row: 0 data1=Bench Tester\r\nRow: 1 data1=010-5555-0101"
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 5177,
+   "ttfb_ms": 289,
+   "out_ms": 4837,
+   "tool": "open_app",
+   "tool_ms": 3938,
+   "settle_ms": 3167,
+   "settle": "no_change+nowindow",
+   "read_ms": 28
+  },
+  {
+   "step": 2,
+   "model_ms": 1681,
+   "ttfb_ms": 949,
+   "out_ms": 1335,
+   "tool": "wait",
+   "tool_ms": 2674,
+   "settle_ms": 155,
+   "settle": null,
+   "read_ms": 66
+  },
+  {
+   "step": 3,
+   "model_ms": 2026,
+   "ttfb_ms": 1232,
+   "out_ms": 1407,
+   "tool": "tap",
+   "tool_ms": 1900,
+   "settle_ms": 453,
+   "settle": "no_change",
+   "read_ms": 28
+  },
+  {
+   "step": 4,
+   "model_ms": 2200,
+   "ttfb_ms": 961,
+   "out_ms": 1615,
+   "tool": "tap",
+   "tool_ms": 2898,
+   "settle_ms": 1829,
+   "settle": "no_change+window1566ms",
+   "read_ms": 28
+  },
+  {
+   "step": 5,
+   "model_ms": 2917,
+   "ttfb_ms": 1102,
+   "out_ms": 2081,
+   "tool": "tap",
+   "tool_ms": 2306,
+   "settle_ms": 709,
+   "settle": "no_change",
+   "read_ms": 310
+  },
+  {
+   "step": 6,
+   "model_ms": 3430,
+   "ttfb_ms": 2471,
+   "out_ms": 3290,
+   "tool": "type_text",
+   "tool_ms": 1441,
+   "settle_ms": 315,
+   "settle": "quiet",
+   "read_ms": 319
+  },
+  {
+   "step": 7,
+   "model_ms": 2167,
+   "ttfb_ms": 1267,
+   "out_ms": 1294,
+   "tool": "tap",
+   "tool_ms": 2070,
+   "settle_ms": 419,
+   "settle": "no_change",
+   "read_ms": 105
+  },
+  {
+   "step": 8,
+   "model_ms": 12175,
+   "ttfb_ms": 11540,
+   "out_ms": 12102,
+   "tool": "type_text",
+   "tool_ms": 1215,
+   "settle_ms": 387,
+   "settle": "quiet",
+   "read_ms": 56
+  },
+  {
+   "step": 9,
+   "model_ms": 2830,
+   "ttfb_ms": 1559,
+   "out_ms": 2453,
+   "tool": "press_key",
+   "tool_ms": 987,
+   "settle_ms": 582,
+   "settle": "quiet",
+   "read_ms": 27
+  },
+  {
+   "step": 10,
+   "model_ms": 45373,
+   "ttfb_ms": 15241,
+   "out_ms": 44438,
+   "tool": "tap",
+   "tool_ms": 2561,
+   "settle_ms": 1494,
+   "settle": "cap",
+   "read_ms": 189
+  },
+  {
+   "step": 11,
+   "model_ms": 2063,
+   "ttfb_ms": 1142,
+   "out_ms": 1542,
+   "tool": "type_text",
+   "tool_ms": 959,
+   "settle_ms": 392,
+   "settle": "quiet",
+   "read_ms": 111
+  },
+  {
+   "step": 12,
+   "model_ms": 1942,
+   "ttfb_ms": 1221,
+   "out_ms": 1450,
+   "tool": "tap",
+   "tool_ms": 2508,
+   "settle_ms": 1517,
+   "settle": "cap",
+   "read_ms": 50
+  },
+  {
+   "step": 13,
+   "model_ms": 2363,
+   "ttfb_ms": 982,
+   "out_ms": 1469,
+   "tool": "finish",
+   "tool_ms": 7,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "Create a new contact named Bench Tester with the phone number 010-5555-0101",
+ "stopped": null
+}

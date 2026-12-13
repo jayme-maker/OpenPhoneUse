@@ -1,0 +1,12 @@
+The shopping list is now drafted in Messages to **010-5555-0101** and has not been sent.
+
+**Kimchi fried rice for 2 — shopping list:**
+- Cooked rice (about 3 bowls / 600g, leftover rice works best)
+- Kimchi (about 1 cup, chopped)
+- Eggs (2)
+- Green onions (2-3 stalks)
+- Sesame oil (2 tbsp)
+- Garlic (2 cloves, minced)
+- Optional: spam, tuna, or bacon
+
+The draft is sitting in the message field ready for you to review and send whenever you're ready.

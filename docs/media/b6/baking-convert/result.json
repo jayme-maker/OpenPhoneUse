@@ -1,0 +1,46 @@
+{
+ "id": "baking-convert",
+ "category": "research",
+ "difficulty": 1,
+ "verdict": "pass",
+ "wall_s": 13.5,
+ "steps": 0,
+ "model_turns": 1,
+ "confirms": 0,
+ "reply": "**350°F ≈ 177°C (use 175–180°C); 2 cups all-purpose flour ≈ 240 g; 8 oz butter ≈ 227 g (2 sticks / 1 cup).**\n\n### Temperature\n350°F converts to 176.7°C. Most ovens can't set that exactly, so use **175°C** (closest match) or **180°C**.\n\n### Flour\n1 US cup all-purpose flour ≈ 120 g (King Arthur standard), so 2 cups ≈ **240 g**. Scooping packs flour down, so it can range 240–260 g; weighing is more accurate than cups.\n\n### Butter\n8 oz × 28.35 g = **227 g**. In US packaging that’s **2 sticks** or **1 cup** of butter (each stick is 4 oz / ~113 g).",
+ "step_log": [],
+ "checks": [
+  {
+   "check": "reply ~ /17[5-7]/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /2[4-6][0-9]\\s?g/",
+   "ok": true
+  },
+  {
+   "check": "reply ~ /22[5-7]\\s?g/",
+   "ok": true
+  }
+ ],
+ "review": null,
+ "timings": [
+  {
+   "step": 1,
+   "model_ms": 12232,
+   "ttfb_ms": 187,
+   "out_ms": 10352,
+   "tool": null,
+   "tool_ms": 0,
+   "settle_ms": 0,
+   "settle": null,
+   "read_ms": 0
+  }
+ ],
+ "rubric": null,
+ "cards": [],
+ "facts": {},
+ "evidence": [],
+ "prompt": "I'm using an American recipe. Convert 350°F, 2 cups of all-purpose flour and 8 oz of butter to metric.",
+ "stopped": null
+}
