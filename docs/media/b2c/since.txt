@@ -1,0 +1,61 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s2","complete":true,"truncated":false,"nodes_observed":17,"ref_form":"@s2:e<N>","since":"s1","added":12,"gone":22,"moved":5}}
+# Screen
+app: com.android.settings | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] LinearLayout "Search Settings" clickable (540,251) @s2:e1
+[2] ScrollView "" scrollable more-below (540,1383) @s2:e2
+[3] LinearLayout "Google Services & preferences" clickable (540,479) @s2:e3
+[4] LinearLayout "Network & internet Mobile, Wi‑Fi, hotspot" clickable (540,713) @s2:e4
+[5] LinearLayout "Connected devices Bluetooth, pairing" clickable (540,910) @s2:e5
+[6] LinearLayout "Apps Assistant, recent apps, default apps" clickable (540,1144) @s2:e6
+[7] LinearLayout "Notifications Notification history, conversations" clickable (540,1341) @s2:e7
+[8] LinearLayout "Sound & vibration Volume and haptics" clickable (540,1538) @s2:e8
+[9] LinearLayout "Modes Do Not Disturb, Bedtime, Driving" clickable (540,1735) @s2:e9
+[10] LinearLayout "Display & touch Dark theme, font size, touch" clickable (540,1932) @s2:e10
+[11] LinearLayout "Wallpaper & style Colors, themed icons, app grid" clickable (540,2129) @s2:e11
+[12] LinearLayout "Storage 39% used - 4.85 GB free" clickable (540,2333) @s2:e12
+[13] FrameLayout "location in use." (1053,68) @s2:e13
+[14] TextView "11:55" (215,70) @s2:e14
+[15] FrameLayout "T-Mobile, one bar." (827,70) @s2:e15
+[16] ImageView "Wifi signal full." (887,70) @s2:e16
+[17] View "Battery charging, 100 percent." (956,70) @s2:e17
+
+# Diff since @s1
++ [1] LinearLayout "Search Settings" clickable (540,251) @s2:e1
++ [2] ScrollView "" scrollable more-below (540,1383) @s2:e2
++ [3] LinearLayout "Google Services & preferences" clickable (540,479) @s2:e3
++ [4] LinearLayout "Network & internet Mobile, Wi‑Fi, hotspot" clickable (540,713) @s2:e4
++ [5] LinearLayout "Connected devices Bluetooth, pairing" clickable (540,910) @s2:e5
++ [6] LinearLayout "Apps Assistant, recent apps, default apps" clickable (540,1144) @s2:e6
++ [7] LinearLayout "Notifications Notification history, conversations" clickable (540,1341) @s2:e7
++ [8] LinearLayout "Sound & vibration Volume and haptics" clickable (540,1538) @s2:e8
++ [9] LinearLayout "Modes Do Not Disturb, Bedtime, Driving" clickable (540,1735) @s2:e9
++ [10] LinearLayout "Display & touch Dark theme, font size, touch" clickable (540,1932) @s2:e10
++ [11] LinearLayout "Wallpaper & style Colors, themed icons, app grid" clickable (540,2129) @s2:e11
++ [12] LinearLayout "Storage 39% used - 4.85 GB free" clickable (540,2333) @s2:e12
+~ [13] FrameLayout "location in use." (1053,68) @s2:e13 was @s1:e23
+~ [14] TextView "11:55" (215,70) @s2:e14 was @s1:e24
+~ [15] FrameLayout "T-Mobile, one bar." (827,70) @s2:e15 was @s1:e25
+~ [16] ImageView "Wifi signal full." (887,70) @s2:e16 was @s1:e26
+~ [17] View "Battery charging, 100 percent." (956,70) @s2:e17 was @s1:e27
+- [1] ScrollView "" scrollable (540,1268) @s1:e1
+- [2] ViewPager "At a glance" scrollable (540,289) @s1:e2
+- [3] ViewGroup "" clickable (540,289) @s1:e3
+- [4] TextView "Sun, Dec 13" clickable (182,289) @s1:e4
+- [5] TextView "Gmail" clickable (413,1684) @s1:e5
+- [6] TextView "Photos" clickable (668,1684) @s1:e6
+- [7] TextView "YouTube" clickable (922,1684) @s1:e7
+- [8] View "Home" (540,1236) @s1:e8
+- [9] TextView "No recent items" (539,1204) @s1:e9
+- [10] TextView "Phone" clickable (157,2002) @s1:e10
+- [11] TextView "Messages" clickable (412,2002) @s1:e11
+- [12] TextView "Chrome" clickable (667,2002) @s1:e12
+- [13] TextView "Settings" clickable (922,2002) @s1:e13
+- [14] OseWidgetView "Google" (540,2207) @s1:e14
+- [15] FrameLayout "" clickable (141,2207) @s1:e15
+- [16] FrameLayout "" clickable (477,2207) @s1:e16
+- [17] FrameLayout "" clickable (813,2207) @s1:e17
+- [18] FrameLayout "" clickable (939,2207) @s1:e18
+- [19] ImageView "Google search" clickable (540,2207) @s1:e19
+- [20] ImageButton "Google app" clickable (141,2207) @s1:e20
+- [21] ImageButton "Voice search" clickable (813,2207) @s1:e21
+- [22] ImageButton "Camera search" clickable (939,2207) @s1:e22

@@ -1,0 +1,4 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s2","complete":true,"truncated":false,"nodes_observed":17,"ref_form":"@s2:e<N>","root":"@s2:e1","subtree":1}}
+# Screen
+app: com.android.settings | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] LinearLayout "Search Settings" clickable (540,251) @s2:e1

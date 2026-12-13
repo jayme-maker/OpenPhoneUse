@@ -4,6 +4,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+- The diff and the drill run on a device too: over adb on an emulator, `get_screen` diffs the Settings screen against the home snapshot taken a moment before — added, gone and moved lines each keep their ref — shows one ref's subtree with its lines as they are, and a ref from a gone snapshot refuses with STALE_REF, not_delivered/safe, before the screen is touched (v0.8.1-device).
 - The resilience catalog: a tool-by-action table of what delivery means — not_delivered / delivery_uncertain / delivered_unverified / delivered_verified over retry safe/unsafe/unknown — in DESIGN.md and the skill text, pinned by a test against the served specs' own dispositions (v0.8-resilience).
 - get_screen takes two more props: `since` appends the lines that changed since an earlier snapshot — added (+), gone (-), moved (~), each with its ref — and `root` shows one element's subtree with the lines as they are; the envelope and the line format stay additive, the served surface serves them, and a gone snapshot or a bad root refuses with the screen it judged (v0.7-diff-drill).
 - The skill text ships in the repo: `skills/phone-use/SKILL.md` tells an outside agent how to drive the phone surface — snapshot, ref (@s1:e3), act, re-read to verify; the envelope's ok/code/suggestion/recovery/disposition; stale and ambiguous refusals; the gate card; the five tools and their ref prop — with the app's version (11/0.1.0) and its provenance on the lines, pinned by a test (v0.6-skills).

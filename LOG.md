@@ -247,6 +247,30 @@
   `BUILD SUCCESSFUL in 33s` · `tests=1802 skipped=4 failures=0 errors=0`(+1) ·
   APK 37,704,565B · 커밋 f826037 · 태그 v0.8-resilience(아래 로그 커밋).
 
+### 기기 증거 (에뮬레이터, 커밋본 `docs/media/b2c/` — 작업본 `bench/results/b2c/`)
+
+| 무엇 | 명령 · exit | 핵심 출력 |
+|---|---|---|
+| 재기동 | 기동 줄에서 `-wipe-data`만 빼고 `emulator -avd s3 …` · 0 | `BOOT=1`(`Boot completed in 48966 ms`) · 설치본·접근성 설정은 디스크에 유지 |
+| 설치+접근성+깨우기 | `install -r -g` · `settings put secure enabled_accessibility_services com.phoneuse/…` · `accessibility_enabled 1` · `pidof`+`Bound services` 확인(죽었으면 `accessibility_enabled` 0→1 토글) · `WAKEUP`+`wm dismiss-keyguard`+`HOME` · 0 | `Success` · `pidof` 4070 · `dumpsys accessibility` → `Bound services:{Service[label=OpenPhoneUse,…]}` · `DEBUG_DUMP` 레프 줄 `…@s1:e27` |
+| 켜짐 | `am broadcast -a com.phoneuse.DEBUG_MCP --ei port 9000` · 0 | logcat `PhoneUse`: `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)` |
+| 도구 목록 | `adb forward tcp:9000` + `curl …tools/list` · 0 · 5,803B | `n=5 tap type_text wait batch get_screen` |
+| 1차 화면 | `tools/call get_screen` · 0 · 1,790B | 엔벨로프 `snapshot:"s1"` + 홈 27줄 `@s1:e1…e27`(logcat `DEBUG_DUMP`의 레프 줄과 같은 화면) |
+| since 왕복 | 설정 앱 연 뒤 `get_screen since=s1` · 0 · 4,388B | `added:12 gone:22 moved:5` · 변화 줄(레프 싣음): `+ [1] LinearLayout "Search Settings" … @s2:e1` · `~ [13] FrameLayout "location in use." … was @s1:e23` · `- [1] ScrollView … @s1:e1` |
+| 루트 드릴 | `get_screen root=@s2:e1` · 0 · 461B | 서브트리만: `root:"@s2:e1","subtree":1` + 3줄(`[1] LinearLayout "Search Settings" … @s2:e1`) — 줄·레프 유지 |
+| 스탈레프 | `get_screen root=@s9:e1` · 0 · 1,811B | `isError:true` · `code:"STALE_REF"` + `delivery:"not_delivered","retry:"safe"` + 심판하는 화면 |
+| 정지 | `DEBUG_MCP_STOP` 후 같은 curl · 0 | logcat `DEBUG_MCP_STOP` · curl `exit=52`(빈 답) — 포워딩은 남고 서빙만 끝 |
+
+- 스크린샷: `DEBUG_SHOT` → `adb pull …/pu_shot.jpg` 52,266B(`shot.jpg`) — 설정 화면(since/root의 그 화면).
+  오래된 잔여본이 pull되지 않게 `rm`으로 먼저 비움.
+- 재현: `bash bench/results/b2c/run.sh`(adb+curl만; 커밋본 `docs/media/b2c/run.sh`) · 명령+exit 전체: `commands.txt`(push+ls-remote 포함).
+- 주의: (1) `install -r` 위는 접근성 서비스를 죽인다 — 같은 값 재기입만으로는 안 붙을 수 있어(이전 시도가 전량
+  `exit=52`) 스크립트가 `pidof`+`Bound services`로 확인하고 죽으면 `accessibility_enabled` 0→1 토글로 다시 붙인다.
+  (2) logcat 줄은 시각으로 시작(`12-13 11:55 …`) — `grep '^\['`은 절대 안 붙고 `grep '@s'`(레프 줄 끝)이 붙는다.
+  (3) 에뮬레이터 백그라운드 한도·`MSYS_NO_PATHCONV`·재기동 방식(−wipe-data)은 B1과 동일.
+- 남은 것: 벤치 재실행(모델 서인 키) · origin push(403) · 실 폰(오너 연결) · 설정 토글(설정>접근성 UI 경로) · 이미지 콘텐츠.
+- 증거 후 정지: `adb emu kill`(표면은 `DEBUG_MCP_STOP`으로 이미 꺼짐).
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.

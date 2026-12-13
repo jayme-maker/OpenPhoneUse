@@ -1,0 +1,164 @@
+### boot
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell getprop sys.boot_completed
+1
+exit=0
+### install
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe install -r -g app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+exit=0
+### accessibility
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService
+
+exit=0
+### accessibility on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell settings put secure accessibility_enabled 1
+
+exit=0
+### settle
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell sleep 2
+
+exit=0
+### pidof
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell pidof com.phoneuse
+4070
+exit=0
+### bound services
+     Bound services:{Service[label=OpenPhoneUse, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPES_ALL_MASK, notificationTimeout=50, requestA11yBtn=false]}
+### dumpsys accessibility
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell dumpsys accessibility
+    Number of proxy connections: 0
+    Registered proxy connections:
+Accessibility Display Listener:
+    SystemUI uid: 10189
+    1 valid display: 0
+exit=0
+### wake
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input keyevent WAKEUP
+
+exit=0
+### dismiss keyguard
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell wm dismiss-keyguard
+
+exit=0
+### home
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell input keyevent HOME
+
+exit=0
+### dump verify
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_DUMP
+Broadcasting: Intent { act=com.phoneuse.DEBUG_DUMP flg=0x400000 }
+Broadcast completed: result=0
+exit=0
+### logcat dump (refs)
+12-13 11:55:19.149  4070  4070 D PhoneUse: [24] TextView "11:55" (215,70) @s1:e24
+12-13 11:55:19.149  4070  4070 D PhoneUse: [25] FrameLayout "T-Mobile, two bars." (827,70) @s1:e25
+12-13 11:55:19.149  4070  4070 D PhoneUse: [26] ImageView "Wifi signal full." (887,70) @s1:e26
+12-13 11:55:19.149  4070  4070 D PhoneUse: [27] View "Battery charging, 100 percent." (956,70) @s1:e27
+### forward
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward tcp:9000 tcp:9000
+
+exit=0
+### forward list
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+### logcat clear
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -c
+
+exit=0
+### mcp on
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_MCP --ei port 9000
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP flg=0x400000 (has extras) }
+Broadcast completed: result=0
+exit=0
+### logcat mcp on
+### logcat mcp on
+--------- beginning of main
+12-13 11:55:22.255  4070  4070 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+### tools/list
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b2c/req-curl-tools-list.txt
+{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"tap","description":"Tap an element by its ref (@s1:e3) or index, or a point by x and y. Set user_authorized only if the user explicitly asked for this send/post action.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","descri
+exit=0 bytes=5803
+### tools names
+n=5 tap type_text wait batch get_screen
+### get_screen 1st
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b2c/req-curl-get-screen.txt
+{"jsonrpc":"2.0","id":2,"result":{"isError":false,"content":[{"type":"text","text":"{\"ok\":true,\"command\":\"get_screen\",\"data\":{\"snapshot\":\"s1\",\"complete\":true,\"truncated\":false,\"nodes_observed\":27,\"ref_form\":\"@s1:e<N>\"}}\n# Screen\napp: com.google.android.apps.nexuslauncher | sc
+exit=0 bytes=1790
+### first snapshot=s1 lines=27
+[1] ScrollView "" scrollable (540,1268) @s1:e1
+[2] ViewPager "At a glance" scrollable (540,289) @s1:e2
+[3] ViewGroup "" clickable (540,289) @s1:e3
+### open settings
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am start -a android.settings.SETTINGS
+Starting: Intent { act=android.settings.SETTINGS }
+Warning: Activity not started, its current task has been brought to the front
+exit=0
+### settings started
+### get_screen since=s1
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b2c/req-curl-since.txt
+{"jsonrpc":"2.0","id":3,"result":{"isError":false,"content":[{"type":"text","text":"{\"ok\":true,\"command\":\"get_screen\",\"data\":{\"snapshot\":\"s2\",\"complete\":true,\"truncated\":false,\"nodes_observed\":17,\"ref_form\":\"@s2:e<N>\",\"since\":\"s1\",\"added\":12,\"gone\":22,\"moved\":5}}\n# S
+exit=0 bytes=4388
+### since envelope
+{"ok":true,"command":"get_screen","data":{"snapshot":"s2","complete":true,"truncated":false,"nodes_observed":17,"ref_form":"@s2:e<N>","since":"s1","added":12,"gone":22,"moved":5}}
+### since diff
+# Diff since @s1
++ [1] LinearLayout "Search Settings" clickable (540,251) @s2:e1
++ [2] ScrollView "" scrollable more-below (540,1383) @s2:e2
++ [3] LinearLayout "Google Services & preferences" clickable (540,479) @s2:e3
+### since markers
+~ [13] FrameLayout "location in use." (1053,68) @s2:e13 was @s1:e23
+- [1] ScrollView "" scrollable (540,1268) @s1:e1
+### get_screen root=@s2:e1
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b2c/req-curl-root.txt
+{"jsonrpc":"2.0","id":4,"result":{"isError":false,"content":[{"type":"text","text":"{\"ok\":true,\"command\":\"get_screen\",\"data\":{\"snapshot\":\"s2\",\"complete\":true,\"truncated\":false,\"nodes_observed\":17,\"ref_form\":\"@s2:e<N>\",\"root\":\"@s2:e1\",\"subtree\":1}}\n# Screen\napp: com.andr
+exit=0 bytes=461
+### root=@s2:e1
+{"ok":true,"command":"get_screen","data":{"snapshot":"s2","complete":true,"truncated":false,"nodes_observed":17,"ref_form":"@s2:e<N>","root":"@s2:e1","subtree":1}}
+# Screen
+app: com.android.settings | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] LinearLayout "Search Settings" clickable (540,251) @s2:e1
+### get_screen root @s9:e1
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b2c/req-curl-stale.txt
+{"jsonrpc":"2.0","id":5,"result":{"isError":true,"content":[{"type":"text","text":"{\"ok\":false,\"command\":\"get_screen\",\"error\":{\"code\":\"STALE_REF\",\"message\":\"the ref names an element the live screen no longer shows\",\"suggestion\":\"call get_screen and take a new ref\",\"recovery\":\"
+exit=0 bytes=1811
+### stale head
+{"ok":false,"command":"get_screen","error":{"code":"STALE_REF","message":"the ref names an element the live screen no longer shows","suggestion":"call get_screen and take a new ref","recovery":"reobserve","disposition":{"delivery":"not_delivered","retry":"safe"}}}
+# Screen
+### logcat roundtrip
+### logcat roundtrip
+--------- beginning of main
+12-13 11:55:22.255  4070  4070 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+### shot rm old
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell rm /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg
+
+exit=0
+### shot
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_SHOT
+Broadcasting: Intent { act=com.phoneuse.DEBUG_SHOT flg=0x400000 }
+Broadcast completed: result=0
+exit=0
+### shot pull
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe pull /sdcard/Android/data/com.phoneuse/files/pu_shot.jpg bench/results/b2c/shot.jpg
+/sdcard/Android/data/com.phoneuse/files/pu_shot.jpg: 1 file pulled, 0 skipped. 8.5 MB/s (52266 bytes in 0.006s)
+exit=0
+### mcp stop
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP_STOP flg=0x400000 }
+Broadcast completed: result=0
+exit=0
+### logcat stop
+--------- beginning of main
+12-13 11:55:22.255  4070  4070 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+12-13 11:55:33.039  4070  4070 D PhoneUse: DEBUG_SHOT: wrote /storage/emulated/0/Android/data/com.phoneuse/files/pu_shot.jpg (52266 bytes)
+12-13 11:55:33.435  4070  4070 D PhoneUse: DEBUG_MCP_STOP
+### curl after stop
+$ curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @bench/results/b2c/req-curl-after-stop.txt
+
+exit=52 bytes=0
+### forward list after stop
+$ C:/Users/J/AppData/Local/Android/Sdk/platform-tools/adb.exe forward --list
+emulator-5554 tcp:9000 tcp:9000
+exit=0
+RUN-DONE
