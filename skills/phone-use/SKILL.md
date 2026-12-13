@@ -17,14 +17,17 @@ description: >
 ## 켜고 연결 (turn on, connect)
 
 1. 설치+접근성: `adb install -r -g app-debug.apk` · `adb shell settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService` (+ `accessibility_enabled 1`).
-2. 표면 켜짐: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP [--ei port 9000]` → logcat 태그 `PhoneUse`에 `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)`.
+2. 표면 켜짐: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP [--ei port 9000]` → logcat 태그 `PhoneUse`에 `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)`. 설정>폰 조작 '폰 표면' 스위치도 같은 플래그를 토글한다 — 두 문이 하나의 상태(켜면 기본 포트, 끄면 정지, 실행·카드 중이면 거부).
 3. 연결: `adb forward tcp:9000 tcp:9000` 후 아무 MCP 클라이언트든 `http://127.0.0.1:9000/mcp`에 — `tools/list`로 도구 다섯을 읽고 `tools/call`로 부른다.
 4. 정지: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP`(포워딩은 남는다).
 
 curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application/json`:
 `curl -s -X POST http://127.0.0.1:9000/mcp -H 'Content-Type: application/json' --data-binary @body.json`
 본문은 20,000자에서 절단된다. 루프백만 받는다(다른 기기에서 오는 POST는 없다).
-표면은 스크린샷을 켜지 않는다(screenshots=false) — 콘텐츠는 텍스트 트리+레프다.
+콘텐츠는 텍스트 블록(트리+레프) 뒤에 이미지 블록이 싣는다 — 실행자가 찍은 스크린샷(jpeg, base64). 이미지
+절단은 별개 규칙: 1,000,000자(≈750KB)를 넘는 이미지는 잘리지 않고 통째로 빠진다. 서빙 화면은 설정 '모델에
+보내는 화면 내용'을 따른다 — 글자만이면 슛도 안 찍힌다(텍스트 트리+레프만). 호출마다 logcat `PhoneUse`에
+`MCP_MEASURE: <도구> text=<n>chars lines=<n> image=<n>chars|none|<n>chars omitted`가 측정 로그로 남는다.
 
 ## 스냅샷 → 레프 → 액션 → 재읽기 (observe, act, verify)
 
@@ -42,7 +45,7 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 
 | 도구 | 인자 | 하는 일 |
 |---|---|---|
-| get_screen | screenshot?, since?, root? | 화면 읽기 — 트리(줄마다 `[n]`+레프); since=이전 스냅샷(@s1/s1/1) diff(추가 +·사라짐 −·이동 ~), root(@s1:e3 또는 [n])=서브트리 드릴 |
+| get_screen | screenshot?, since?, root? | 화면 읽기 — 트리(줄마다 `[n]`+레프)+이미지 블록(스냅이 켜진 때); since=이전 스냅샷(@s1/s1/1) diff(추가 +·사라짐 −·이동 ~), root(@s1:e3 또는 [n])=서브트리 드릴 |
 | tap | ref? / index? / x,y; user_authorized?; risk props | 레프·번호·점으로 탭 |
 | type_text | ref? / index?, text, submit?, user_authorized?; risk props | editable 요소에 입력(submit=엔터/검색) |
 | batch | actions[{tool,args}] | 한 호출로 여러 단계, 여러 화면을 건너 — 단계는 tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·press_key·open_app·open_uri·wait |
@@ -60,7 +63,8 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 
 ## 엔벨로프 (envelope)
 
-`content`의 첫 줄이 JSON 엔벨로프, 그 아래가 프로즈(앱이 로그하는 문장):
+`content`의 첫 블록이 텍스트 — 첫 줄이 JSON 엔벨로프, 그 아래가 프로즈(앱이 로그하는 문장) — 그리고 실행자가
+찍은 슛이 있으면 그 뒤에 이미지 블록(`type:"image"`, jpeg base64, 상한 1,000,000자):
 
 - 성공 `{"ok":true,"command":"<도구>","data":{...}}` — 액션의 `data`는 `disposition`(전달 의미)을 싣는다.
 - 거부 `{"ok":false,"command":...,"error":{code,message,suggestion,recovery,disposition}}` — 답의 `isError:true`.
@@ -114,4 +118,4 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 - 재시도는 `retry=safe`일 때만. `delivered_unverified`·`delivery_uncertain`은 "안 일어났음"을 증명하지 않는다.
 - 스냅샷은 실행당 32개 보관 — 밀린 id의 레프·since는 STALE.
 - 배치도 트랜잭션이 아니다: 앞에서 간 단계는 롤백되지 않는다.
-- 스냅샷·화면 텍스트는 민감 데이터다 — 카드·로그·클라이언트에 그대로 보낸다.
+- 스냅샷·화면 텍스트·이미지는 민감 데이터다 — 카드·로그·클라이언트에 그대로 보낸다.
