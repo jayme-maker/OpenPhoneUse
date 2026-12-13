@@ -133,6 +133,19 @@ class AccessibilityDeviceController(
         return read.snap
     }
 
+    /** A fresh read for the served surface: every window, own included — the served agent sees the whole screen. */
+    suspend fun snapshotServed(): ScreenSnapshot {
+        val s = service()
+        val f = synchronized(readLock) { startRead(s, includeOwn = true).also { inFlight = it } }
+        f.budget.extendTo(SystemClock.uptimeMillis() + READ_BUDGET_MS)
+        val read = f.result.await()
+        synchronized(shown) {
+            shown.addFirst(read)
+            while (shown.size > SHOWN_KEPT) shown.removeLast()
+        }
+        return read.snap
+    }
+
     /**
      * Whether [kept] can stand in for a fresh read: complete, just finished, and nothing counted changed since it
      * started. Right after a settle that gave up (CAP, ANIMATED) or saw no change, events during the read do not
@@ -166,6 +179,7 @@ class AccessibilityDeviceController(
         deadline: Long = SystemClock.uptimeMillis() + READ_BUDGET_MS,
         notBefore: Long = Long.MIN_VALUE,
         whole: Boolean = false,
+        includeOwn: Boolean = false,
     ): Read {
         val f = synchronized(readLock) {
             val cur = inFlight
@@ -173,7 +187,7 @@ class AccessibilityDeviceController(
                 cur
             } else {
                 if (cur != null && cur.result.isActive) cur.budget.stop()
-                startRead(s).also { inFlight = it }
+                startRead(s, includeOwn).also { inFlight = it }
             }
         }
         f.budget.extendTo(deadline)
@@ -185,13 +199,13 @@ class AccessibilityDeviceController(
         return Read(now, now, ScreenSnapshot(null, 0, 0, emptyList(), truncated = true))
     }
 
-    private fun startRead(s: PhoneUseAccessibilityService): InFlight {
+    private fun startRead(s: PhoneUseAccessibilityService, includeOwn: Boolean): InFlight {
         val start = SystemClock.uptimeMillis()
         val budget = ReadBudget(start + READ_BUDGET_MS)
         val result = readScope.async {
             val bounds = displayBounds(s)
             val snap = AccessibilityTreeReader(s).snapshot(
-                bounds.width(), bounds.height(), s.resources.displayMetrics.density, budget,
+                bounds.width(), bounds.height(), s.resources.displayMetrics.density, budget, includeOwn,
             )
             val r = Read(start, SystemClock.uptimeMillis(), snap)
             if (!snap.truncated && start >= minStart) {
@@ -751,3 +765,13 @@ class AccessibilityDeviceController(
         val SHOT_EXECUTOR: java.util.concurrent.Executor = Dispatchers.Default.asExecutor()
     }
 }
+
+/**
+ * The served surface's device: every screen read goes through [own] — a fresh read with the app's own windows
+ * included ([AccessibilityDeviceController.snapshotServed]) — and everything else delegates to [live]. The model's
+ * own reads ride [live] untouched.
+ */
+internal fun servedDevice(live: DeviceController, own: suspend () -> ScreenSnapshot): DeviceController =
+    object : DeviceController by live {
+        override suspend fun snapshot(): ScreenSnapshot = own()
+    }

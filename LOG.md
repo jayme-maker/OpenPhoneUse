@@ -382,6 +382,19 @@
   · exit 0 · `BUILD SUCCESSFUL in 46s` · `tests=6 failures=0 errors=0`(TEST-*.xml) · 커밋(아래 로그 커밋의 앞).
 - 남은 것(2단계): 서빙 트리(앱 트리 71노드) · 기기 증거 · 스킬 행 · 태그·push.
 
+### 서빙 트리 (2단계 코드 — 커밋 `The served screen is the app's own tree…`)
+
+- 원인: `AccessibilityTreeReader.snapshot`이 `OWN_PACKAGE`(com.phoneuse) 창을 통째로 건너뛴다 — 모델 사본은
+  자기 앱 창을 보지 않는다. 서빙 호출의 화면이 바로 그 앱 화면(설정 토글)이라 서빙 트리는 상태바만
+  (5노드, app:null — 1단계 증거 `text=421chars lines=8`), 슛은 온화면이었다.
+- 고침: 리더에 `includeOwn`(기본 false — 모델 사본 불변), 컨트롤러에 `snapshotServed()`(새 읽기, 창 전부
+  포함, shown 등록), 서빙 실행자는 `servedDevice(controller) { controller.snapshotServed() }` 래퍼 —
+  스냅샷만 교체하고 나머지는 위임. 리시브 문(브로드캐스트)도 같은 실행자.
+- 테스트: `McpSurfaceTest.theServedScreenIsTheAppsOwnTree` — 서빙 트리가 서빙 트리 그대로(확인/취소/저장
+  싣고 홈/설정 안 싣음, 라이브의 `snapshot()`은 안 탐).
+- 증거: `./gradlew :app:testDebugUnitTest`(`bench/results/b5/s2-test.log`) · exit 0 ·
+  `BUILD SUCCESSFUL in 54s` · `tests=1811 failures=0 errors=0`(TEST-*.xml 합, +4) · 커밋(로그 커밋의 앞).
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.

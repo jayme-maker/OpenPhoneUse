@@ -17,7 +17,8 @@ import com.phoneuse.screen.UiNode
 class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService) {
 
     /**
-     * Reads every window but the keyboard and our own. Stops early at [deadline] (uptime ms) or after
+     * Reads every window but the keyboard; our own windows go in only with [includeOwn] — the model's view
+     * skips them, the served surface's read keeps them. Stops early at [deadline] (uptime ms) or after
      * [maxNodes] nodes; the snapshot then says [ScreenSnapshot.truncated]. Each node notes whether a window
      * above covers it (see [Occlusion]).
      */
@@ -27,10 +28,11 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
         density: Float = ScreenSnapshot.DEFAULT_DENSITY,
         deadline: Long = Long.MAX_VALUE,
         maxNodes: Int = MAX_NODES,
-    ): ScreenSnapshot = snapshot(displayWidth, displayHeight, density, ReadBudget(deadline, maxNodes))
+        includeOwn: Boolean = false,
+    ): ScreenSnapshot = snapshot(displayWidth, displayHeight, density, ReadBudget(deadline, maxNodes), includeOwn)
 
     /** As above, with a [budget] that another thread may extend or stop while the read runs. */
-    fun snapshot(displayWidth: Int, displayHeight: Int, density: Float, budget: ReadBudget): ScreenSnapshot {
+    fun snapshot(displayWidth: Int, displayHeight: Int, density: Float, budget: ReadBudget, includeOwn: Boolean = false): ScreenSnapshot {
         val windows = service.windows
         // What each window covers, for the windows below it.
         val covers = windows.map { w -> w.layer to (if (coversBelow(w)) regionRects(w) else emptyList()) }
@@ -54,7 +56,7 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
             val isApp = w.type == AccessibilityWindowInfo.TYPE_APPLICATION
             if (pkg == OWN_PACKAGE) {
                 if (isApp) ownApp = true
-                continue
+                if (!includeOwn) continue // the model's view skips our own; the served read keeps it
             }
             if (w.isActive && activePackage == null) {
                 activePackage = pkg

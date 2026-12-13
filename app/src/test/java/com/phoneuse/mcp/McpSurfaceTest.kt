@@ -6,6 +6,7 @@ import com.phoneuse.agent.ToolExecutor
 import com.phoneuse.screen.Bounds
 import com.phoneuse.screen.ScreenSnapshot
 import com.phoneuse.screen.UiNode
+import com.phoneuse.service.servedDevice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -156,5 +157,18 @@ class McpSurfaceTest {
         assertEquals(1, content.size) // the text only — the image is out whole, not cut
         assertTrue(content[0].jsonObject["text"]!!.jsonPrimitive.content.startsWith("{\"ok\":true"))
         assertTrue(shots.single(), shots.single().contains("image=1000004chars omitted"))
+    }
+
+    /** 서빙 트리: the served screen is the app's own tree — the served read keeps the windows the model's read skips. */
+    @Test fun theServedScreenIsTheAppsOwnTree() = runTest {
+        val live = FakeDeviceController(listOf(snap("홈", "설정"))) // the model's view: own windows skipped
+        val served = servedDevice(live) { snap("확인", "취소", "저장") } // the served read: own included
+        val result = McpSurface(ToolExecutor(served, FakeUserGate())).handle(call("get_screen", "{}"))!!["result"]!!.jsonObject
+        val text = result.text()
+        assertTrue(text, text.contains("확인") && text.contains("취소") && text.contains("저장"))
+        assertFalse(text, text.contains("홈"))
+        assertFalse(text, text.contains("설정"))
+        // 모델 사본 불변: the live device's own snapshot() is what the model's read rides; the wrap only serves.
+        assertFalse(live.calls.any { it.startsWith("snapshot()") })
     }
 }

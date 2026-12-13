@@ -351,6 +351,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         val prevResult = o.onCardResult
         val prevClosed = o.onClosed
         mcpRestore = { o.onCardResult = prevResult; o.onClosed = prevClosed }
+        // The served read keeps the app's own windows: the served agent sees the whole screen, not the status bar.
+        val served = servedDevice(controller) { controller.snapshotServed() }
         return scope.launch {
             // The served screen follows the settings "모델에 보내는 화면 내용" like the model's own run:
             // text-only keeps the shots out of the served content too.
@@ -358,7 +360,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             val http = McpHttp(
                 McpSurface(
                     ToolExecutor(
-                        controller, OverlayUserGate(o), trustUserAuthorized = false,
+                        served, OverlayUserGate(o), trustUserAuthorized = false,
                         screenshots = shots, appContext = this@PhoneUseAccessibilityService,
                     ),
                     measure = { Log.d(TAG, it) },
