@@ -194,6 +194,9 @@ class SettingsStore internal constructor(
     val readAloud: Flow<Boolean> = store.data.map { it[READ_ALOUD] ?: false }
     val screenContent: Flow<ScreenContent> = store.data.map { prefs -> enumOf(prefs[SCREEN_CONTENT], ScreenContent.ALL) }
 
+    /** Settings "폰 표면": the phone serves its tools over loopback MCP (see service/SurfaceSwitch); off until turned on. */
+    val mcpSurface: Flow<Boolean> = store.data.map { it[MCP_SURFACE] ?: false }
+
     val notificationsAsked: Flow<Boolean> = store.data.map { it[NOTIF_ASKED] ?: false }
 
     suspend fun markNotificationsAsked() {
@@ -334,6 +337,10 @@ class SettingsStore internal constructor(
 
     suspend fun setRiskJudge(v: Boolean) {
         store.edit { it[RISK_JUDGE] = v }
+    }
+
+    suspend fun setMcpSurface(v: Boolean) {
+        store.edit { it[MCP_SURFACE] = v }
     }
 
     suspend fun setMemoryEnabled(v: Boolean) {
@@ -495,6 +502,7 @@ class SettingsStore internal constructor(
         private val DICTATION_WAIT_SECONDS = intPreferencesKey("dictation_wait_seconds")
         private val READ_ALOUD = booleanPreferencesKey("read_aloud")
         private val SCREEN_CONTENT = stringPreferencesKey("screen_content")
+        private val MCP_SURFACE = booleanPreferencesKey("mcp_surface")
 
         private inline fun <reified E : Enum<E>> enumOf(name: String?, default: E): E =
             name?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: default

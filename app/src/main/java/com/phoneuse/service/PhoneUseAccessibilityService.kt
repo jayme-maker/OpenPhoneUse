@@ -45,10 +45,14 @@ class PhoneUseAccessibilityService : AccessibilityService() {
     private var debugReceiver: BroadcastReceiver? = null
     private val probes by lazy { DebugProbes(this) }
 
-    /** The MCP surface while DEBUG_MCP has it on, its serve job, and the overlay callbacks its gate took over. */
+    /** The MCP surface while it is on (DEBUG_MCP or the settings switch), its serve job, and the overlay callbacks its gate took over. */
     private var mcp: McpHttp? = null
     private var mcpJob: Job? = null
     private var mcpRestore: (() -> Unit)? = null
+
+    /** The flag the settings switch toggles and the broadcasts move: serving follows it (see [SurfaceSwitch]). */
+    private val surfaceSwitch by lazy { SurfaceSwitch({ mcp != null }, ::serveMcp, ::stopMcp) }
+    private var mcpWatch: Job? = null
 
     /** Routine device triggers live here: this service stays alive, so its receivers keep arriving. */
     private var routineWatcher: RoutineDeviceWatcher? = null
@@ -69,6 +73,9 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         debugReceiver?.let { runCatching { unregisterReceiver(it) } }
         debugReceiver = null
         if (BuildConfig.DEBUG) registerDebugReceiver()
+        // The settings flag follows: on serves, off stops, and a repeat of what serving has does nothing.
+        mcpWatch?.cancel()
+        mcpWatch = scope.launch { com.phoneuse.app.AppGraph.settings.mcpSurface.collect { surfaceSwitch.set(it) } }
         routineWatcher?.stop()
         routineWatcher = RoutineDeviceWatcher(this).also { it.start() }
         refreshIgnoredWindows()
@@ -195,6 +202,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                 }
                 if (action == ACTION_MCP_STOP) {
                     stopMcp()
+                    setSurface(false)
                     Log.d(TAG, "DEBUG_MCP_STOP")
                     return
                 }
@@ -317,17 +325,21 @@ class PhoneUseAccessibilityService : AccessibilityService() {
     /**
      * Turns the MCP surface on: an executor over this service's controller and the overlay's gate — an outside
      * agent's words are not the user's ([trustUserAuthorized] false, like a card-started run), so a send, a
-     * delete or a password field still goes through the card — served over HTTP on [port] until DEBUG_MCP_STOP.
-     * The receiver is debug-only and DUMP-guarded: only adb turns the phone into an MCP server.
+     * delete or a password field still goes through the card — served over HTTP on [port] until DEBUG_MCP_STOP
+     * or the settings switch turns it off. The receiver is debug-only and DUMP-guarded: only adb turns the
+     * phone into an MCP server by broadcast; the settings switch moves the same flag (see [SurfaceSwitch]).
+     * Serving writes the flag at the end — on when it serves, off when it refuses, so the switch reads truth.
      */
     private fun serveMcp(port: Int) {
         val o = overlay
         if (o == null) {
             Log.w(TAG, "DEBUG_MCP: serving needs the overlay")
+            setSurface(false)
             return
         }
         if (o.state.value.card != null || com.phoneuse.app.AppGraph.runner.running.value) {
             Log.w(TAG, "DEBUG_MCP: refused while a run or a card uses the overlay")
+            setSurface(false)
             return
         }
         stopMcp()
@@ -344,6 +356,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             Log.w(TAG, "DEBUG_MCP: port $port is taken", e)
             mcpRestore?.invoke()
             mcpRestore = null
+            setSurface(false)
             return
         }
         mcp = http
@@ -356,6 +369,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                 Log.w(TAG, "DEBUG_MCP: serve stopped", e)
             }
         }
+        setSurface(true)
         Log.d(TAG, "DEBUG_MCP: serving on port ${http.localPort} (tools ${McpSurface.TOOLS.joinToString()})")
     }
 
@@ -367,6 +381,11 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         mcp = null
         mcpRestore?.invoke()
         mcpRestore = null
+    }
+
+    /** Moves the flag the settings switch reads and writes: on while [mcp] serves, off when it does not. */
+    private fun setSurface(on: Boolean) {
+        scope.launch { com.phoneuse.app.AppGraph.settings.setMcpSurface(on) }
     }
 
     private suspend fun debugOverlay(mode: String?, text: String?, finish: () -> Unit) {

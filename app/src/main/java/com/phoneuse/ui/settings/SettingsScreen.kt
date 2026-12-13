@@ -202,6 +202,7 @@ fun SettingsScreen(
     val dictationWait by settings.dictationWaitSeconds.collectAsState(SettingsStore.DEFAULT_DICTATION_WAIT_SECONDS)
     val readAloud by settings.readAloud.collectAsState(false)
     val screenContent by settings.screenContent.collectAsState(ScreenContent.ALL)
+    val surfaceOn by settings.mcpSurface.collectAsState(false)
 
     if (permissionsOpen) {
         BackHandler { permissionsOpen = false }
@@ -304,6 +305,11 @@ fun SettingsScreen(
                     tr("The AI judges from the screen whether a step pays, sends or deletes, and asks you then. Off: keyword checks only", "AI가 조작하면서 화면을 보고 결제·전송·삭제인지 직접 판단해 그때 확인을 받아요. 끄면 키워드 검사만 해요"),
                     riskJudge,
                 ) { v -> scope.launch { settings.setRiskJudge(v) } }
+                SwitchRow(
+                    tr("Phone surface", "폰 표면"),
+                    tr("Puts the phone's tools on a loopback connection for outside agents; a send, a delete or a password field still asks on a card", "바깥 에이전트가 폰 도구 다섯을 루프백 접속으로 쓰게 해요 — 보내기·삭제·비밀번호 칸은 카드에서 물어봐요"),
+                    surfaceOn,
+                ) { v -> scope.launch { settings.setMcpSurface(v) } }
                 ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
                 ValueRow(tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED })
             }
