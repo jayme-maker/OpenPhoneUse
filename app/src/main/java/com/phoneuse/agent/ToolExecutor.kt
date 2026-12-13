@@ -26,6 +26,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import kotlin.math.hypot
 
 data class ToolResult(
@@ -302,6 +304,16 @@ class ToolExecutor(
     private var snapshotSeq = 0
     private var snapshotRef: SnapshotRef? = null
 
+    /** The session's snapshot trace: one segment per fresh read — its id, its ms since the first, and its change. */
+    private val trace = mutableListOf<TraceSegment>()
+    private var traceStart: Long? = null
+    private val traceKept = 8
+
+    private class TraceSegment(val id: String, val ms: Long, val added: Int, val gone: Int, val moved: Int)
+
+    /** The diff's empty side: the first read's change is the whole screen appearing. */
+    private val emptyRef = SnapshotRef("", CompressedScreen("", emptyMap(), emptyMap(), null, emptyMap(), 0, 0))
+
     /** The snapshots this run can still resolve refs against, oldest first; a ref to an evicted id is stale. */
     private val snapshots = LinkedHashMap<String, SnapshotRef>()
 
@@ -454,7 +466,7 @@ class ToolExecutor(
             val screen = base.screen ?: return base
             val rootArg = args.str("root")
             val sinceArg = args.str("since")
-            if (rootArg == null && sinceArg == null) return base.copy(envelope = Refs.ok("get_screen", Refs.screenData(snapshotRef)))
+            if (rootArg == null && sinceArg == null) return base.copy(envelope = Refs.ok("get_screen", screenData(screen)))
             val root = if (rootArg != null) {
                 val index = rootIndex(rootArg, screen)
                     ?: return getScreenError(
@@ -483,7 +495,7 @@ class ToolExecutor(
                     (diff.lines.ifEmpty { listOf("(no change since @${old.id})") }).joinToString("\n")
             }
             val data = buildJsonObject {
-                Refs.screenData(snapshotRef).forEach { (k, v) -> put(k, v) }
+                screenData(screen).forEach { (k, v) -> put(k, v) }
                 if (root != null) {
                     put("root", root.first)
                     put("subtree", root.second.elements)
@@ -496,6 +508,30 @@ class ToolExecutor(
                 }
             }
             return base.copy(output = text, envelope = Refs.ok("get_screen", data))
+        }
+
+        /**
+         * The screen read's envelope fields: the snapshot's own keys, plus the foreground app, the window chain
+         * (app/system, with the elements shown from each) and the session's snapshot trace — one segment per
+         * fresh read, its id, its ms since the first, and its change against the segment before it.
+         */
+        private fun screenData(screen: CompressedScreen): JsonObject = buildJsonObject {
+            Refs.screenData(snapshotRef).forEach { (k, v) -> put(k, v) }
+            put("app", screen.packageName ?: "")
+            putJsonArray("chain") {
+                screen.chain.forEach { add(buildJsonObject { put("id", it.id); put("type", it.type); put("nodes", it.nodes) }) }
+            }
+            putJsonArray("trace") {
+                trace.forEach {
+                    add(
+                        buildJsonObject {
+                            put("id", it.id)
+                            put("ms", it.ms)
+                            putJsonObject("change") { put("added", it.added); put("gone", it.gone); put("moved", it.moved) }
+                        },
+                    )
+                }
+            }
         }
 
         /** A drill root as [text]: a node number as shown, or a ref resolved like every other ref. */
@@ -1343,7 +1379,17 @@ class ToolExecutor(
         snapshotRef = ref
         snapshots[read.id] = ref
         while (snapshots.size > 32) snapshots.remove(snapshots.keys.iterator().next())
+        recordTrace(read, ref)
         return read.screen
+    }
+
+    /** The trace's next segment: this read's change against the segment before it (everything, for the first). */
+    private fun recordTrace(read: ScreenRead, ref: SnapshotRef) {
+        val prev = trace.lastOrNull()
+        val change = Refs.diff(prev?.let { snapshots[it.id] } ?: emptyRef, ref)
+        if (traceStart == null) traceStart = System.nanoTime()
+        trace += TraceSegment(read.id, (System.nanoTime() - traceStart!!) / 1_000_000, change.added, change.gone, change.moved)
+        while (trace.size > traceKept) trace.removeAt(0)
     }
 
     private suspend fun settled(head: String, afterTool: String? = null, baseline: CompressedScreen? = null): ToolResult =

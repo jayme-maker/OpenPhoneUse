@@ -395,6 +395,30 @@
 - 증거: `./gradlew :app:testDebugUnitTest`(`bench/results/b5/s2-test.log`) · exit 0 ·
   `BUILD SUCCESSFUL in 54s` · `tests=1811 failures=0 errors=0`(TEST-*.xml 합, +4) · 커밋(로그 커밋의 앞).
 
+### 서피스·트레이스+스킬 행 (2·3단계 코드 — 커밋 `The envelope carries the session…`)
+
+- 무엇: `get_screen` 엔벨로프가 세션을 싣는다 — 포그라운드 앱(`app`), 창 체인(`chain`: 창 루트 하나에 행
+  하나 — `id`, `type`(app/system), `nodes`(그 행에 실린 요소 수)), 세션 스냅샷 트레이스(`trace`: 새 읽기
+  한 세그먼트 — `id`, 첫 읽기 이후 `ms`, 직전 대비 `change{added,gone,moved}`). 위는 스냅샷 자기 키 위에
+  additive — 스키마·호환 그대로. 트레이스 8칸 상한, 첫 칸의 변화는 화면 전체가 뜬 것(`emptyRef`).
+- 체인 출처: `TreeCompressor.compress`가 `roots`×`systemWindowIds`×`elements.windowId`로 `ChainLink`를
+  깎는다 — `CompressedScreen.chain` 기본값 빈 목록이라 모델 사본·기존 호출은 그대로. 서빙 엔벨로프도 같은
+  `screenData`를 탐 — 앱·체인·트레이스를 함께 싣는다.
+- 테스트: `ScreenDiffDrillTest.theEnvelopeCarriesTheAppChainAndTheSessionTrace`(+1, 총 1812) — 체인
+  app/system 행·노드 수, 트레이스 s1/s2·ms·change(첫칸 added=2, 둘째 added=3/gone=1/moved=0).
+  `McpSurfaceTest.theServedScreenIsTheAppsOwnTree` — 서빙도 체인(3노드)·트레이스(added=3) 싣음.
+  `ToolSpecsPinTest` — get_screen 설명 줄이 바뀌어 해시 둘 갱신(BARE `8e7215…`·FULL `e5785a…`).
+- 스킬 행(`skills/phone-use/SKILL.md`): 토글(2 — 스위치 탭 뒤 서빙이 상태: 켜짐 유지, 끄기만 정지) ·
+  서피스(항목 2 — 서빙 트리가 앱 자기 화면; 포그라운드 앱+체인이 엔벨로프에) · 트레이스(도구 행·`data`
+  해석 — 체인=창들, 트레이스=세그먼트 한 칸/직전 대비). 버전 줄 `표면: 앱 11/0.1.0`·`도구 다섯:` 행
+  유지 — `PhoneUseSkillTest` 초록.
+- 증거: 첫 런(`bench/results/b5/s4-test.log`) exit 1 · `failures=2`(핀 해시 둘뿐 — `but was`가 실제
+  해시) · 외 전 초록. 갱신 후(`s5-test.log`) `./gradlew :app:testDebugUnitTest :app:assembleDebug`
+  exit 0 · `BUILD SUCCESSFUL in 1m 12s` · `tests=1812 failures=0 errors=0`(TEST-*.xml 합) ·
+  APK `app-debug.apk` 37,452,591B · 태그 `v0.10-surfaces`(가벼움) · owner push 브랜치+태그 후
+  `ls-remote` 확인 · origin: 403(미시도).
+- 남은 것: 벤치 전체(3단계 워커) · origin push(403) · 실 폰.
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
@@ -408,6 +432,7 @@
 - `v0.9-settings` = 이 줄을 쓴 커밋(토글 커밋 fa4eab2 다음) · 설정 토글+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.9.1-image` = 이 줄을 쓴 커밋(이미지 커밋 6e60a3a 다음) · 표면 이미지 블록+별개 상한+측정+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.9.2-device` = 이 줄을 쓴 커밋(기기 증거 커밋 6a487dc 다음) · 설정 토글의 기기 증거(스위치 탭→서빙→이미지 블록→꺼짐) · 포크/owner push: 브랜치+태그 ✓, origin: 403.
+- `v0.10-surfaces` = 이 줄을 쓴 커밋 · 엔벨로프 체인·트레이스+스킬 행+핀해시 · owner push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`

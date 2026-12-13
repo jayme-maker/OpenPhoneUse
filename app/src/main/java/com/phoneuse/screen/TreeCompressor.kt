@@ -31,6 +31,8 @@ class CompressedScreen(
      * screen look changed. Equal to [text] when the read was given no snapshot id.
      */
     val refText: String = text,
+    /** The window chain as read: one link per window root, app windows first, with the elements shown from each. */
+    val chain: List<ChainLink> = emptyList(),
 ) {
     /** Where to touch element [index]: the centre of its bounds clipped to the display. */
     fun tapPoint(index: Int): Pair<Int, Int> {
@@ -39,6 +41,9 @@ class CompressedScreen(
         return b.centerX to b.centerY
     }
 }
+
+/** One window of the chain as read: its id, [type] (app or system), and the elements shown from it. */
+data class ChainLink(val id: Int, val type: String, val nodes: Int)
 
 object TreeCompressor {
     private const val MAX_LABEL = 80
@@ -81,10 +86,13 @@ object TreeCompressor {
             sb.append(tail)
             rb.append(tail)
         }
+        val chain = s.roots.map { r ->
+            ChainLink(r.windowId, if (r.windowId in s.systemWindowIds) "system" else "app", elements.values.count { it.windowId == r.windowId })
+        }
         return CompressedScreen(
             sb.toString(), elements, labels, s.packageName, fullLabels, s.displayWidth, s.displayHeight, s.density,
             continues, nodesObserved = entries.size, omitted = omitted, truncated = s.truncated,
-            refText = rb.toString(),
+            refText = rb.toString(), chain = chain,
         )
     }
 

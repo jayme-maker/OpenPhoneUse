@@ -117,7 +117,7 @@ class ToolSpecsPinTest {
             "note_outcome",
             "mcp__notion__search",
         )
-        const val BARE_HASH = "cebfcadfde4976af665ba1ee89ddca926896e7db592183160ce54456dda26e8a"
-        const val FULL_HASH = "98ac1bb4c4894d0f652872fd34a9031640a6dffca1f0ccbb76dd85158f04745b"
+        const val BARE_HASH = "8e72158fd3cb109a5779f31a2f9885de0ce2a3119c3f46e3a2d0b27ddcccbe78"
+        const val FULL_HASH = "e5785a80992de780c03c9a8c363c1d9767145a1fa0177c3a137ab9bfd9991e1e"
     }
 }

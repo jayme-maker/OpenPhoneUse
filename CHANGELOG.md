@@ -4,6 +4,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+- The served get_screen traces the session: the envelope carries the foreground app, the window chain (app/system, with the elements shown from each) and the session's snapshot segments — one per fresh read, its id, its ms since the first, and its change against the one before — additive over the snapshot's own keys, and the tool's description says so (v0.10-surfaces).
 - The served screen is the app's own tree: the served get_screen reads every window, own included, so the served tree is the app's screen — the app and its windows, not the status bar's five nodes — while the model's own read skips its app's windows as before (v0.10-surfaces).
 - The toggle's tap keeps its state: the serve in flight owns the surface, so the collector's re-entry does not stop or restart the live server or rebind over it — the flag stays on and the port serves, and off during the flight cancels it, pinned by tests (v0.10-surfaces).
 - The toggle proven on a device too: over adb on an emulator with no broadcast in sight, the **Phone surface** switch in Settings → Phone control serves the five tools on the loopback port — the switch flips in the UI tree, logcat says `serving on port 9000`, `tools/list` answers the five tools and `get_screen` answers with its text block and the shot as an image block — and tapping it back leaves the port gone and the curl with nothing, the forward still there (v0.9.2-device).

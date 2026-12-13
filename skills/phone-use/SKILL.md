@@ -17,7 +17,7 @@ description: >
 ## 켜고 연결 (turn on, connect)
 
 1. 설치+접근성: `adb install -r -g app-debug.apk` · `adb shell settings put secure enabled_accessibility_services com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService` (+ `accessibility_enabled 1`).
-2. 표면 켜짐: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP [--ei port 9000]` → logcat 태그 `PhoneUse`에 `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)`. 설정>폰 조작 '폰 표면' 스위치도 같은 플래그를 토글한다 — 두 문이 하나의 상태(켜면 기본 포트, 끄면 정지, 실행·카드 중이면 거부).
+2. 표면 켜짐: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP [--ei port 9000]` → logcat 태그 `PhoneUse`에 `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)`. 설정>폰 조작 '폰 표면' 스위치도 같은 플래그를 토글한다 — 두 문이 하나의 상태(켜면 기본 포트, 끄면 정지, 실행·카드 중이면 거부). 스위치 탭 뒤에는 서빙이 상태를 갖는다: 켜짐은 유지되고(컬렉터 재진입 무효), 끄기만 정지한다.
 3. 연결: `adb forward tcp:9000 tcp:9000` 후 아무 MCP 클라이언트든 `http://127.0.0.1:9000/mcp`에 — `tools/list`로 도구 다섯을 읽고 `tools/call`로 부른다.
 4. 정지: `adb shell am broadcast -a com.phoneuse.DEBUG_MCP_STOP`(포워딩은 남는다).
 
@@ -33,19 +33,21 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 
 1. **스냅샷**: `get_screen` — 줄마다 `[n]`과 레프 `@s1:e3`가 붙은 화면 트리. `data.complete`/`truncated`/
    `nodes_observed`를 읽어라: `complete:false`는 "없음"이 아니라 "증거가 모자람"이다.
-2. **레프**: `tap`/`type_text`는 `ref`(@s1:e3) 또는 `index`(줄 번호)로 요소를 가리킨다. 레프 = 스냅샷 id +
+2. **서피스**: 서빙 트리는 앱의 자기 화면까지 본다 — 포그라운드 앱(`app`)과 창 체인(`chain`: `app`/`system`
+   행, 각 행의 노드 수)이 엔벨로프에 실린다. 모델 사본이 건너뛰는 자기 앱 창도 서빙은 싣는다.
+3. **레프**: `tap`/`type_text`는 `ref`(@s1:e3) 또는 `index`(줄 번호)로 요소를 가리킨다. 레프 = 스냅샷 id +
    줄 번호; 정체 증거는 (window, class, label) — 값·경계는 정체성이 아니다.
-3. **액션**: 레프로 액션. 결과는 이미 새 화면을 싣는다(`ok` + `data.disposition`).
-4. **재읽기 검증**: 효과는 다음 화면에서 확인해라 — 필드 값 하나(때로 `ok:true`까지)가 저장·전송·배달을
+4. **액션**: 레프로 액션. 결과는 이미 새 화면을 싣는다(`ok` + `data.disposition`).
+5. **재읽기 검증**: 효과는 다음 화면에서 확인해라 — 필드 값 하나(때로 `ok:true`까지)가 저장·전송·배달을
    증명하지 않는다. 로딩 중이면 `wait`을 써라(고정 슬리프 아님).
-5. **오류**: `error.code`와 `error.disposition`으로 갈린다. `retry=safe`일 때만 재시도하고 `recovery`를
+6. **오류**: `error.code`와 `error.disposition`으로 갈린다. `retry=safe`일 때만 재시도하고 `recovery`를
    따라가라. 재시도 권유가 사용자 동의(카드)를 대신하지 않는다.
 
 ## 다섯 도구 (the five tools)
 
 | 도구 | 인자 | 하는 일 |
 |---|---|---|
-| get_screen | screenshot?, since?, root? | 화면 읽기 — 트리(줄마다 `[n]`+레프)+이미지 블록(스냅이 켜진 때); since=이전 스냅샷(@s1/s1/1) diff(추가 +·사라짐 −·이동 ~), root(@s1:e3 또는 [n])=서브트리 드릴 |
+| get_screen | screenshot?, since?, root? | 화면 읽기 — 트리(줄마다 `[n]`+레프)+이미지 블록(스냅이 켜진 때); since=이전 스냅샷(@s1/s1/1) diff(추가 +·사라짐 −·이동 ~), root(@s1:e3 또는 [n])=서브트리 드릴; 엔벨로프에 체인(`app`/`system` 행)+트레이스(세션 스냅샷 세그먼트) |
 | tap | ref? / index? / x,y; user_authorized?; risk props | 레프·번호·점으로 탭 |
 | type_text | ref? / index?, text, submit?, user_authorized?; risk props | editable 요소에 입력(submit=엔터/검색) |
 | batch | actions[{tool,args}] | 한 호출로 여러 단계, 여러 화면을 건너 — 단계는 tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·press_key·open_app·open_uri·wait |
@@ -70,7 +72,10 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 - 거부 `{"ok":false,"command":...,"error":{code,message,suggestion,recovery,disposition}}` — 답의 `isError:true`.
 - 프로즈만 오는 답(`ERROR: ...`, `CANCELLED by user`)은 엔벨로프가 없다 — 프로즈가 답.
 - `get_screen`의 `data`: snapshot, complete, truncated, nodes_observed, ref_form(+since/root 켤 때
-  since·added·gone·moved, root·subtree).
+  since·added·gone·moved, root·subtree+app·chain·trace).
+- `chain` = 창 체인(`id`·`type`(`app`/`system`)·`nodes`) — 포그라운드 앱 아래 창들이 어떤지, 각 행에
+  몇 노드가 실렸는지. `trace` = 세션의 스냅샷 세그먼트(`id`·`ms`·`change{added,gone,moved}`) — 매 새
+  읽기 한 칸, 직전 세그먼트 대비 변화(첫 칸은 화면 전체가 뜬 것).
 
 ## 레프 거부 (stale · ambiguous · invalid)
 

@@ -20,6 +20,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -170,5 +171,15 @@ class McpSurfaceTest {
         assertFalse(text, text.contains("설정"))
         // 모델 사본 불변: the live device's own snapshot() is what the model's read rides; the wrap only serves.
         assertFalse(live.calls.any { it.startsWith("snapshot()") })
+        // 서피스·트레이스: the served envelope carries the app, the chain and the trace too.
+        val envelope = Json.parseToJsonElement(text.lineSequence().first()).jsonObject
+        val d = envelope["data"]!!.jsonObject
+        assertEquals("com.app", d["app"]?.jsonPrimitive?.content)
+        val chain = d["chain"]!!.jsonArray
+        assertEquals("app", chain[0].jsonObject["type"]?.jsonPrimitive?.content)
+        assertEquals("3", chain[0].jsonObject["nodes"]?.jsonPrimitive?.content)
+        val trace = d["trace"]!!.jsonArray
+        assertEquals(1, trace.size)
+        assertEquals("3", trace[0].jsonObject["change"]!!.jsonObject["added"]?.jsonPrimitive?.content)
     }
 }

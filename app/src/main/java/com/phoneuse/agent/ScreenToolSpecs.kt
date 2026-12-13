@@ -214,7 +214,7 @@ internal object ScreenToolSpecs {
         ),
         ToolSpec(
             "get_screen",
-            "Look at the phone's current screen (element tree), optionally with a screenshot. Call it when you need the phone state.",
+            "Look at the phone's current screen (element tree), optionally with a screenshot. Call it when you need the phone state; the envelope adds the foreground app, the window chain and the session's snapshot trace.",
             schema(
                 props = mapOf(
                     "screenshot" to prop("boolean", "Also capture a screenshot."),
