@@ -17,6 +17,12 @@ import kotlinx.serialization.json.putJsonObject
 /** One observation and the refs allocated from it. [id] is what a ref's first half names. */
 internal data class SnapshotRef(val id: String, val screen: CompressedScreen)
 
+/** The diff of [now] against [since]: the changed lines with their refs, and how many of each. */
+internal data class SnapshotDiff(val lines: List<String>, val added: Int, val gone: Int, val moved: Int)
+
+/** A drill: one element's subtree lines as they read, and how many elements they are. */
+internal data class Subtree(val lines: List<String>, val elements: Int)
+
 internal sealed interface RefOutcome {
     data class Found(val index: Int) : RefOutcome
 
@@ -113,5 +119,59 @@ internal object Refs {
             "pass ref as @s1:e3, the snapshot id then the element number", "fix_args",
         )
         is RefOutcome.Found -> error(tool, "INVALID_ARGS", "unreachable", "", "fix_args")
+    }
+
+    /** The [n] of an element line ("[3] Button ..."); null for the header and the omitted tail. */
+    fun lineIndex(line: String): Int? = LINE.find(line)?.groupValues?.get(1)?.toInt()
+
+    private val LINE = Regex("""\[(\d+)\]""")
+
+    /** [screen]'s element lines keyed by their [n]; the header and the omitted tail have none. */
+    private fun lineMap(s: CompressedScreen): Map<Int, String> =
+        s.refText.lines().mapNotNull { l -> lineIndex(l)?.let { it to l } }.toMap()
+
+    /** A blank label proves nothing, so its position is its identity: the same index on both sides is the same element. */
+    private fun posKey(i: Int): Triple<Int, String?, String> = Triple(-1 - i, null, "")
+
+    /**
+     * [now] against [since]: the lines that changed, each as it reads with its ref — added (+), gone (−, the old
+     * line) and moved (~, the new line saying where it was). Identity is the capture proof, so an element whose
+     * index shifted is the same element; a blank label keeps its position.
+     */
+    fun diff(since: SnapshotRef, now: SnapshotRef): SnapshotDiff {
+        val oldKeys = HashMap<Triple<Int, String?, String>, Int>()
+        for ((i, _) in since.screen.elements) oldKeys.putIfAbsent(keyOf(i, since.screen) ?: posKey(i), i)
+        val newKeys = HashMap<Triple<Int, String?, String>, Int>()
+        for ((i, _) in now.screen.elements) newKeys.putIfAbsent(keyOf(i, now.screen) ?: posKey(i), i)
+        val lines = ArrayList<String>()
+        var added = 0
+        var moved = 0
+        var gone = 0
+        for ((i, line) in lineMap(now.screen)) {
+            val old = oldKeys[keyOf(i, now.screen) ?: posKey(i)]
+            when {
+                old == null -> { lines += "+ $line"; added++ }
+                old != i -> { lines += "~ $line was @${since.id}:e$old"; moved++ }
+            }
+        }
+        for ((j, line) in lineMap(since.screen)) {
+            if ((keyOf(j, since.screen) ?: posKey(j)) !in newKeys) { lines += "- $line"; gone++ }
+        }
+        return SnapshotDiff(lines, added, gone, moved)
+    }
+
+    /**
+     * The subtree of element [root]: its own line and the lines of its descendants, as they read (same [n], same
+     * refs), plus the header and the omitted tail. Descendants are the elements of the same window whose path
+     * continues the root's.
+     */
+    fun subtree(screen: CompressedScreen, root: Int): Subtree {
+        val node = screen.elements.getValue(root)
+        val lines = screen.refText.lines().filter { l ->
+            val i = lineIndex(l)
+            i == null || (screen.elements.getValue(i).windowId == node.windowId &&
+                screen.elements.getValue(i).path.take(node.path.size) == node.path)
+        }
+        return Subtree(lines, lines.count { lineIndex(it) != null })
     }
 }

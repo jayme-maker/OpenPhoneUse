@@ -215,7 +215,21 @@ internal object ScreenToolSpecs {
         ToolSpec(
             "get_screen",
             "Look at the phone's current screen (element tree), optionally with a screenshot. Call it when you need the phone state.",
-            schema(props = mapOf("screenshot" to prop("boolean", "Also capture a screenshot."))),
+            schema(
+                props = mapOf(
+                    "screenshot" to prop("boolean", "Also capture a screenshot."),
+                    "since" to prop(
+                        "string",
+                        "Diff against an earlier snapshot (@s1, s1 or 1): the reply adds the lines that changed " +
+                            "since it — added (+), gone (-), moved (~) — each with its ref.",
+                    ),
+                    "root" to prop(
+                        "string",
+                        "Show only one element's subtree: a ref (@s1:e3) or a node number as shown [n]. " +
+                            "The lines keep their refs.",
+                    ),
+                ),
+            ),
         ),
     )
 }

@@ -42,7 +42,7 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 
 | 도구 | 인자 | 하는 일 |
 |---|---|---|
-| get_screen | screenshot? | 화면 읽기 — 트리(줄마다 `[n]`+레프)와 선택적 스크린샷 |
+| get_screen | screenshot?, since?, root? | 화면 읽기 — 트리(줄마다 `[n]`+레프); since=이전 스냅샷(@s1/s1/1) diff(추가 +·사라짐 −·이동 ~), root(@s1:e3 또는 [n])=서브트리 드릴 |
 | tap | ref? / index? / x,y; user_authorized?; risk props | 레프·번호·점으로 탭 |
 | type_text | ref? / index?, text, submit?, user_authorized?; risk props | editable 요소에 입력(submit=엔터/검색) |
 | batch | actions[{tool,args}] | 한 호출로 여러 단계, 여러 화면을 건너 — 단계는 tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·press_key·open_app·open_uri·wait |
@@ -50,6 +50,9 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 
 - tap·type_text의 `ref`: 레프(@s1:e3)·`index`(줄 번호)·`x,y` 중 하나. 레프가 먼저다 — 라이브 화면에서
   다시 찾고, 못 찾으면 그 이유와 함께 거부한다.
+- `get_screen`의 `since`/`root`: `since`(@s1, s1 또는 1)는 그 스냅샷 이후 바뀐 줄을 더해 준다(추가 +,
+  사라짐 −, 이동 ~, 각 줄은 레프 싣음). `root`(@s1:e3 또는 [n])은 그 요소의 서브트리만 보여 준다(줄은
+  그대로, 레프 유지).
 - `user_authorized`: 사용자가 보낸 후·삭제·민감필드 액션을 자기 말로 명시했을 때만 true. 바깥 에이전트의
   말은 사용자 말이 아니다(표면 실행자 trustUserAuthorized=false) — 카드-시작 실행과 동일하게 대한다.
 - `risk`/`effect`/`delete_scope`(tap·type_text·swipe·배치 단계): 이 단계가 실제로 하는 일(돈·보안·삭제·
@@ -62,7 +65,8 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 - 성공 `{"ok":true,"command":"<도구>","data":{...}}` — 액션의 `data`는 `disposition`(전달 의미)을 싣는다.
 - 거부 `{"ok":false,"command":...,"error":{code,message,suggestion,recovery,disposition}}` — 답의 `isError:true`.
 - 프로즈만 오는 답(`ERROR: ...`, `CANCELLED by user`)은 엔벨로프가 없다 — 프로즈가 답.
-- `get_screen`의 `data`: snapshot, complete, truncated, nodes_observed, ref_form.
+- `get_screen`의 `data`: snapshot, complete, truncated, nodes_observed, ref_form(+since/root 켤 때
+  since·added·gone·moved, root·subtree).
 
 ## 레프 거부 (stale · ambiguous · invalid)
 

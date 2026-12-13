@@ -24,6 +24,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.math.hypot
 
 data class ToolResult(
@@ -411,7 +413,7 @@ class ToolExecutor(
             return when (name) {
                 "list_apps" -> listApps(args.str("query"))
                 "screenshot" -> screenshotTool()
-                "get_screen" -> observe().copy(envelope = Refs.ok("get_screen", Refs.screenData(snapshotRef)))
+                "get_screen" -> getScreen(args)
                 "batch" -> batch(args, current ?: return error("no screen"), context)
                     .copy(envelope = Refs.ok("batch", Refs.actionData("batch", null)))
                 in BATCH_TOOLS -> {
@@ -441,6 +443,75 @@ class ToolExecutor(
                 else -> error("unknown tool $name")
             }
         }
+
+        /**
+         * [args]'s since/root on the screen as it reads: the whole screen with its envelope, plus the lines that
+         * changed since [since] (a diff section) or the subtree of [root] (the lines as they are, refs kept).
+         * Both are additive: the envelope's own keys stay, the diff and the drill only add.
+         */
+        private suspend fun getScreen(args: JsonObject): ToolResult {
+            val base = observe()
+            val screen = base.screen ?: return base
+            val rootArg = args.str("root")
+            val sinceArg = args.str("since")
+            if (rootArg == null && sinceArg == null) return base.copy(envelope = Refs.ok("get_screen", Refs.screenData(snapshotRef)))
+            val root = if (rootArg != null) {
+                val index = rootIndex(rootArg, screen)
+                    ?: return getScreenError(
+                        base, "INVALID_ARGS", "root names a node: a ref @s1:e3 or its number",
+                        "pass a ref from the screen below or a node number as shown [n]",
+                    )
+                rootArg to Refs.subtree(screen, index)
+            } else null
+            val since = if (sinceArg != null) {
+                val id = SINCE.matchEntire(sinceArg)?.let { "s" + it.groupValues[1] }
+                    ?: return getScreenError(
+                        base, "INVALID_ARGS", "since names a snapshot: @s1, s1 or 1",
+                        "pass the id of a snapshot this run still holds",
+                    )
+                val old = snapshots[id]
+                    ?: return getScreenError(
+                        base, "STALE_REF", "the snapshot $id is no longer held (32 are kept)",
+                        "call get_screen and diff against the id its envelope reports",
+                    )
+                old to Refs.diff(old, snapshotRef!!)
+            } else null
+            var text = root?.let { (r, kept) -> "# Screen\n" + kept.lines.joinToString("\n") } ?: base.output
+            if (since != null) {
+                val (old, diff) = since
+                text += "\n\n# Diff since @${old.id}\n" +
+                    (diff.lines.ifEmpty { listOf("(no change since @${old.id})") }).joinToString("\n")
+            }
+            val data = buildJsonObject {
+                Refs.screenData(snapshotRef).forEach { (k, v) -> put(k, v) }
+                if (root != null) {
+                    put("root", root.first)
+                    put("subtree", root.second.elements)
+                }
+                if (since != null) {
+                    put("since", since.first.id)
+                    put("added", since.second.added)
+                    put("gone", since.second.gone)
+                    put("moved", since.second.moved)
+                }
+            }
+            return base.copy(output = text, envelope = Refs.ok("get_screen", data))
+        }
+
+        /** A drill root as [text]: a node number as shown, or a ref resolved like every other ref. */
+        private fun rootIndex(text: String, screen: CompressedScreen): Int? {
+            text.toIntOrNull()?.let { n -> return n.takeIf { screen.elements.containsKey(it) } }
+            return when (val outcome = Refs.resolve(text, snapshots, screen)) {
+                is RefOutcome.Found -> outcome.index
+                else -> throw RefRefused("get_screen", text, outcome, screen)
+            }
+        }
+
+        private fun getScreenError(base: ToolResult, code: String, message: String, suggestion: String) =
+            base.copy(
+                envelope = Refs.error("get_screen", code, message, suggestion, if (code == "STALE_REF") "reobserve" else "fix_args"),
+                fact = ActionFact.Failed,
+            )
     }
 
     // ---- single steps -------------------------------------------------------------------------
@@ -1511,6 +1582,9 @@ class ToolExecutor(
             "quick_settings" to GlobalAction.QUICK_SETTINGS,
         )
         private const val STALE = "the screen changed since you read it, so element numbers are stale; choose again on the screen below."
+
+        /** [since] as a snapshot id: @s1, s1 or 1 all name s1. */
+        private val SINCE = Regex("""@?s?(\d+)""")
         private val TWO_FINGER_TOOLS = setOf("rotate", "two_finger_swipe")
         private val COORDINATE_GESTURES = setOf("swipe", "pinch") + TWO_FINGER_TOOLS
         private val SCREEN_TOOLS = setOf("tap", "long_press", "type_text", "scroll", "batch") + COORDINATE_GESTURES
