@@ -259,6 +259,23 @@
   `BUILD SUCCESSFUL in 1m 46s` · `tests=1805 skipped=4 failures=0 errors=0`(TEST-*.xml 191개 합, +1 파일 +3 테스트) ·
   APK 37,704,565B · 커밋 fa4eab2 · 태그 v0.9-settings(아래 로그 커밋).
 
+### D8 — 이미지 콘텐츠 (v0.9.1-image)
+
+- 표면이 슛을 싣는다: 서빙 콘텐츠 = 텍스트 블록(엔벨로프+프로즈, 20,000자 절단 그대로) + 이미지 블록
+  (`type:"image"`·`mimeType:"image/jpeg"`·실행자가 찍은 마크 슛의 base64 — 모델 사본이 달아 주는 것과 같은 주스).
+  절단 규칙은 별개(`McpSurface.MAX_IMAGE_CHARS` 1,000,000자 ≈ 750KB): 넘는 이미지는 잘리지 않고 통째로 제외.
+  서빙 실행자는 설정 '모델에 보내는 화면 내용'을 따라(글자만=스냅도 안 찍힘 — serveMcp의 실행자가 플래그를 씀,
+  브로드캐스트·스위치 양쪽 문이 같은 실행자). 측정 로그: 서빙 호출마다 `MCP_MEASURE: <도구> text=<n>chars
+  lines=<n> image=<n>chars|none|<n>chars omitted` 가 logcat 태그 `PhoneUse`로.
+- 테스트 `McpSurfaceTest`(+2, 스탈레프 1개 보강): 슛이 텍스트 뒤 이미지 블록으로 싣힘(텍스트 블록 불변·
+  base64 `AQID`), 상한 넘는 슛(750,001B→1,000,004자)은 통째로 제외+omitted 기록, 측정 줄(크기·줄 수) 핀,
+  레프 거부도 심판한 화면을 싣음(content 2블록). `text()` 헬퍼는 텍스트 블록만 모은다.
+- 증거: `./gradlew assembleDebug testDebugUnitTest`(`bench/results/b3/d8-build.log`) · exit 0 ·
+  `BUILD SUCCESSFUL in 34s` · `tests=1807 skipped=4 failures=0 errors=0`(TEST-*.xml 191개 합, +2 테스트) ·
+  APK 37,704,565B · 커밋 6e60a3a · 태그 v0.9.1-image(아래 로그 커밋) · 실패 로그 두 개:
+  `d8-pin.log`(컴파일 — `first` 임포트 빠짐) · `d8-test1.log`(1807 중 1 실패 — 글자만 비교가 보호앱 경로로감).
+- 남은 것: 스킬텍스트 행(토글·이미지) · 벤치 스모크 · origin push(403) · 실 폰 · 이미지의 기기 증거.
+
 ### 기기 증거 (에뮬레이터, 커밋본 `docs/media/b2c/` — 작업본 `bench/results/b2c/`)
 
 | 무엇 | 명령 · exit | 핵심 출력 |
@@ -294,6 +311,7 @@
 - `v0.8-resilience` = 이 줄을 쓴 커밋(카탈로그 커밋 f826037 다음) · 내성 카탈로그+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.8.1-device` = `7ac0341`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · since/root+스탈레프의 기기 증거 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.9-settings` = 이 줄을 쓴 커밋(토글 커밋 fa4eab2 다음) · 설정 토글+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.9.1-image` = 이 줄을 쓴 커밋(이미지 커밋 6e60a3a 다음) · 표면 이미지 블록+별개 상한+측정+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
