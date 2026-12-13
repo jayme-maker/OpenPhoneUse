@@ -27,6 +27,10 @@ class CompatibleEndpointsTest {
         assertEquals(Parsed.Ok("http://localhost:11434/v1/"), CompatibleEndpoints.parse("http://localhost:11434/v1"))
         assertEquals(Parsed.Ok("http://127.0.0.1:1234/v1/"), CompatibleEndpoints.parse("http://127.0.0.1:1234/v1"))
         assertEquals(Parsed.Ok("http://10.0.2.2:11434/v1/"), CompatibleEndpoints.parse("http://10.0.2.2:11434/v1"))
+        assertEquals(Parsed.Ok("http://192.168.1.217:15721/"), CompatibleEndpoints.parse("http://192.168.1.217:15721"))
+        assertEquals(Parsed.Ok("http://192.168.1.161:8080/"), CompatibleEndpoints.parse("http://192.168.1.161:8080/"))
+        assertEquals(Parsed.Ok("http://192.168.1.105:8081/"), CompatibleEndpoints.parse("http://192.168.1.105:8081/"))
+        assertEquals(Parsed.Ok("http://192.168.1.162:8081/"), CompatibleEndpoints.parse("http://192.168.1.162:8081/"))
         assertEquals(Parsed.NeedsHttps, CompatibleEndpoints.parse("http://192.168.0.10:11434/v1"))
         assertEquals(Parsed.NeedsHttps, CompatibleEndpoints.parse("http://openrouter.ai/api/v1"))
     }
@@ -46,7 +50,7 @@ class CompatibleEndpointsTest {
         assertEquals(presets.size, presets.map { it.name }.toSet().size)
         assertEquals(presets.size, presets.map { it.baseUrl }.toSet().size)
         for (p in presets) {
-            val local = p.baseUrl.startsWith("http://localhost:")
+            val local = p.baseUrl.startsWith("http://")
             assertEquals(p.name, !local, p.needsKey)
             if (!local) assertTrue(p.name, p.baseUrl.startsWith("https://"))
         }
@@ -73,6 +77,8 @@ class CompatibleEndpointsTest {
             "vLLM" to "http://localhost:8000/v1/",
             "llama.cpp" to "http://localhost:8080/v1/",
             "Jan" to "http://localhost:1337/v1/",
+            "ccswitch (emulator)" to "http://10.0.2.2:15721/",
+            "ccswitch (LAN)" to "http://192.168.1.217:15721/",
         )
         for ((name, url) in expected) assertEquals(name, url, byName[name])
     }

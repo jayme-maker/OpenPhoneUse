@@ -87,11 +87,34 @@ object ModelProviders {
         if (mode == AuthMode.COMPATIBLE) listed.singleOrNull() to null
         else ModelUpgrade.newest(defaultModel(mode), listed) to lightModel(mode)?.let { ModelUpgrade.newest(it, listed) }
 
+    /** The model ids ccswitch serves (its /v1/models lists them under `models`, not OpenAI's `data`), offered by id. */
+    val CCSWITCH_MODELS = listOf(
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "z-ai/glm-5.3-flash",
+        "moonshotai/kimi-k3.1-pro",
+        "minimaxai/minimax-m3.1-flash",
+        "mistralai/mistral-large-4-1t-a52b",
+        "stepfun-ai/step-5-preview",
+        "thinkingmachines/inkling-2-small",
+        "ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15",
+        "ccs-http-192-168-1-105-8081/qwen4-35b-a3b-kogate-q5km",
+        "ccs-p100-3/qwen4-35b-a3b-kogate-q5km",
+        "ccs-openrouter/google/gemma-4-26b-a4b-it:free",
+        "ccs-openrouter/google/gemma-4-31b-it:free",
+        "ccs-openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "ccs-openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "ccs-openrouter/nvidia/nemotron-3.5-lightning:free",
+        "ccs-openrouter/nvidia/nemotron-3.5-super-vl:free",
+        "ccs-openrouter/particle-ai/particle-1:free",
+    )
+
     /** Ids offered before (and beside) the provider's own list. */
     fun presets(mode: AuthMode): List<String> = when (mode) {
         AuthMode.CHATGPT, AuthMode.API_KEY -> MODEL_PRESETS
         AuthMode.CLAUDE -> ClaudeClient.MODELS
-        AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> emptyList()
+        AuthMode.COMPATIBLE -> CCSWITCH_MODELS
+        AuthMode.GROK, AuthMode.GEMINI -> emptyList()
     }
 
     /** Fast mode is OpenAI's priority tier: the ChatGPT plan and an API key can ask for it, other providers have none. */

@@ -4,8 +4,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * The "OpenAI-compatible" provider ([AuthMode.COMPATIBLE]): any server that speaks Chat Completions, reached at a
- * base URL the user enters or picks from [PRESETS]. Plain http is allowed only for this phone itself (and the
- * emulator's host), the hosts res/xml/network_security_config.xml lets through; anything else needs https.
+ * base URL the user enters or picks from [PRESETS]. Plain http is allowed only for this phone itself (the
+ * emulator's host, and the LAN hosts this build opens for its own proxy and P100 servers), the hosts
+ * res/xml/network_security_config.xml lets through; anything else needs https.
  */
 object CompatibleEndpoints {
     /** A known server: [baseUrl] ends with a slash; [needsKey] false for local servers that take none. */
@@ -39,6 +40,10 @@ object CompatibleEndpoints {
         Preset("Upstage", "https://api.upstage.ai/v1/"),
         // HyperCLOVA X takes a CLOVA Studio API key; only its HCX-005 and HCX-DASH-002 models call tools.
         Preset("CLOVA Studio", "https://clovastudio.stream.ntruss.com/v1/openai/"),
+        // The ccswitch proxy on the dev PC (the P100 servers and OpenRouter behind it); no key needed.
+        // For the emulator, use 10.0.2.2 (the host's localhost). For a real phone on LAN, use 192.168.1.217.
+        Preset("ccswitch (emulator)", "http://10.0.2.2:15721/", needsKey = false),
+        Preset("ccswitch (LAN)", "http://192.168.1.217:15721/", needsKey = false),
         Preset("Ollama", "http://localhost:11434/v1/", needsKey = false),
         Preset("LM Studio", "http://localhost:1234/v1/", needsKey = false),
         // Tool calls need `--enable-auto-tool-choice --tool-call-parser <name>` at launch.
@@ -49,7 +54,7 @@ object CompatibleEndpoints {
     )
 
     /** The hosts plain http may reach; keep in step with network_security_config.xml. */
-    val CLEARTEXT_HOSTS = setOf("localhost", "127.0.0.1", "10.0.2.2")
+    val CLEARTEXT_HOSTS = setOf("localhost", "127.0.0.1", "10.0.2.2", "192.168.1.217", "192.168.1.161", "192.168.1.105", "192.168.1.162")
 
     sealed interface Parsed {
         data class Ok(val baseUrl: String) : Parsed

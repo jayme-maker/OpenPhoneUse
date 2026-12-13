@@ -28,7 +28,7 @@ ADB = os.environ.get("ADB", "adb")
 PKG = "com.phoneuse"
 SERVICE = "com.phoneuse/com.phoneuse.service.PhoneUseAccessibilityService"
 TIMING = re.compile(r"step=(\d+) model=(\d+)ms(?: ttfb=(\d+)ms)?(?: out=(\d+)ms)?")
-STALL_S = 300  # no agent log line for this long = stuck
+STALL_S = 600  # no agent line this long = stuck; reasoning steps think for minutes (three 300s stalls fired mid-thought, LOG.md B5)
 HARD_CAP_S = 40 * 60  # last-resort guard only; not a measurement limit
 SHOT_EVERY_S = 10
 TOOLS = re.compile(r"\| (\S+) (\d+)ms settle=(\d+)ms(?:\(([^)]*)\))? read=(\d+)ms")
@@ -558,7 +558,8 @@ def lock_device():
     if os.path.exists(path):
         pid = open(path).read().strip()
         if os.name == "nt":
-            alive = f" {pid} " in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+            # tasklist speaks the system locale (Korean here): errors="replace" so a UTF-8-mode shell survives it; the digits matched are ASCII.
+            alive = f" {pid} " in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True, errors="replace").stdout
         else:
             alive = os.path.exists(f"/proc/{pid}")
         if pid and alive:

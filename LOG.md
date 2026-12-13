@@ -15,6 +15,7 @@
 | B2 | 규율 델타: 스킬텍스트·diff/드릴·내성 | D4 `tests=1795` · D5 `tests=1801` · D6 `tests=1802` | v0.6-skills, v0.7-diff-drill, v0.8-resilience |
 | B3 | 스킬텍스트 행 + 프로바이더 배선 스모크 | 스킬텍스트 핀테스트 초록(`d8-skill.log`) · 프록시 `/v1/models`·텍스트·도구·이미지 · 벤치 `pass in 25.6s, 4 model turns` | — |
 | B4 | 설정 토글 기기 증거 | 설치+접근성 → 스위치 탭(브로드캐스트 없음) → `serving on port 9000` → `tools/list` 5,803B(`n=5`) → `get_screen` 89,208B+`image=88608chars` → 탭 → 빈 답 · 커밋 6a487dc | v0.9.2-device |
+| B5 | 모델 직접 추가: 슬러그 18 + http 개방 → p100-1 | 핀·전체테스트 초록(`test2.log` 52s exit 0) · 시트 슬러그 18행+P100-1 `checked`+칩(`docs/media/b5/`) · 프록시 슬러그 콜 `HTTP=200 1.0s` · 스모크 **pass** 490s turns=4(`210957`) · 재실행 4스톨(220735 채널 동사 · 233924·235546·001206 백엔드 경합) · 6번째(`002600`) fail 1486s(스텝1~3 착지 · 스텝4 읽기시계) | v0.11-models |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -478,6 +479,22 @@
 - 남은 것: 리뷰 항목 심사(pass\* 14 — 판정자 필요) · 스킵 6작업의 needs(에디터·계정·claude 앱) ·
   origin push(403) · 실 폰.
 
+## B5 — 모델 직접 추가 (ccswitch 슬러그 18 · http 개방) → p100-1
+
+- 변경(8파일): `ModelProviders.presets(COMPATIBLE)`=`CCSWITCH_MODELS`(18슬러그) · `CompatibleEndpoints` 프리셋 2(`ccswitch (emulator)` 10.0.2.2 / `ccswitch (LAN)` 192.168.1.217)+`CLEARTEXT_HOSTS` 4(217·161·105·162) · `network_security_config` 도메인 4(주석="우리 빌드"의 개방) · `SettingsScreen` 칩 그룹 "On this phone or the LAN" · 서비스 `DEBUG_BASE_URL` 브로드캐스트 → `setCompatibleBaseUrl` · 테스트 2(`CompatibleEndpointsTest` 호스트4+프리셋2, `ModelProvidersTest` 18슬러그+P100-1) · `bench/run.py` `lock_device` `errors="replace"` — tasklist가 한국어(cp949)로 뽑아 `PYTHONUTF8=1` 셸에서 디코드 크래시(reader thread→stdout None→`in None`), 워커 셸에선 살았음.
+- 초록: `./gradlew :app:testDebugUnitTest` exit 0 · `BUILD SUCCESSFUL in 52s`(`test2.log`, 핀테스트 포함) · 핀테스트 단독 `pin.log` exit 0 32s · `build4.log` 9s.
+- 메뉴 증거(에뮬레이터, 커밋본 `docs/media/b5/`): 모델 칩 탭 → 시트 — 서빙 `get_screen`(자기 창 포함)에 슬러그 행(`models-menu.txt` 3단: 위 14행 → P100-1 탭 후 `checked` → 스크롤 아래 4개) · 슛 `models-menu.jpg` · 칩 `"Model: ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15"`(`chat-model-chip.txt`) · `DEBUG_BASE_URL: http://10.0.2.2:15721/` 브로드캐스트 로그 · 표면 `serving on port 9000` + `tools/list` 5도구.
+- 프록시(127.0.0.1:15721): `/v1/models`=`{"models":[{slug,…}]}`(OpenAI `data`/`id` 아님 — 그래서 직접 추가) · 슬러그 직접 콜 `HTTP=200 TIME=1.0s` `model=inkling-2-mini-sq-15` content=""+`reasoning_content`(리더닝 모델 — 사고가 먼저) · 앱 스텝당 in≈20–22k tok, model 47–162s.
+- 스모크(`python bench/run.py settings-timeout --model 'ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15' --no-video`):
+  - 21:09 `bench/results/20261213-210957/`: **pass** 490.0s turns=4 steps=3 reply="The screen timeout is now set to **2 minutes** (th…" — 전 경로(벤치→앱→프록시→P100-1→답변) 증명.
+  - 22:07 `.../20261213-220735/`: **stalled** 1129.1s turns=0 — 원인은 에뮬레이터 adb 명령 채널 동사(22:19:27~22:26:56): 슛 전부 0B, 체크 got="", `logcat -d`="", adbd 라인 없음 — `adb logcat` 스트림만 생존. 앱은 6스텝 완주(22:08:07~22:21:35), `finish` 요약, `chat.db` id62 ASSISTANT(steps_json 570B)에 답이 산다. 벤치 폴링(reply_after=cat · parse_timings=`logcat -d` · 체크=shell)이 전부 ""/None → turns=0·stalled. 환경(채널)이지 앱·모델·프록시 아님.
+  - 재실행 23:39(`.../233924/`): **stalled** 306.8s turns=0 — 스텝1 콜(23:40:02)이 300s+ 무답; 프록시 `/v1/models`는 0.077s로 살는데 chat 경로만 hang(프로브 HTTP=000 60s); 앱 `DEBUG_STOP`(23:45:06)→"Stopped"(id64).
+  - 재실행 23:55(`.../235546/`): **stalled** 304.4s turns=0 — 같은 패턴(스텝1 304s 무착지); 업스트림에 161:8080 소켓 없음(프록시→P100-1 콜이 안 나감).
+  - 재실행 00:12(`.../001206/`): **stalled** 304.4s turns=0 — 프로브가 16.5s(살음)↔100s(죽음)로 요동; 스톨이 앱 콜을 안 죽여 좀비 클라이언트 3개(끝=claude 세션 3·keep-alive).
+  - 진단: 앱(pid 14958 불변, 23:56:03~)·벤치·프록시(cc-switch 14240)·P100-2(0.85s)·P100-3(0.37s)·vl(0.4s) 다 정상 — **P100-1 백엔드(161:8080)를 여러 세션이 공유**(프록시 물린 claude 3개 + netsimd 경유 앱): 스텝1이 실은 **394s**(in≈20k · prefill 245s + 생성 148s · ttfb 0.5s)인데 시계가 300s라 사고 중에 세 번 발했고, 스톨과 함께 앱 콜이 죽어 좀으로 보였을 뿐. 프로브(16~55s)는 슬럼이 빌 때만 새고 콜 중 프로브는 뒤에서 대기 — 직접 `/v1/models`도 25s hang(서버 루트가 prefill에 바쁨). 21:09의 스텝 47~162s는 여유 있었을 때. 크래시·킬·ANR 이벤트 0(`am_proc_died`·`am_kill`·`am_crash`); 로그캣 버퍼는 매 런 클리어.
+  - 6번째 00:26(`.../002600/`): `STALL_S` 300→600(리더닝 스텝이 수 분 — 300s가 세 번 사고 중에 발동)으로 재실행 — 스텝1~3 **착지**(open_uri 394s · wait 338s · tap "Screen timeout After 30 seconds" 295s — 모델이 시각 행까지 찾음), 스텝4(2분 고름)는 생성이 120s+ 무음 → 앱 `readTimeout(120s)`가 `ModelFailure.NETWORK`("Couldn't reach the model"·id70 00:51:12) → 채점 **fail**(30000) · wall 1486s. 시계 600이 스톨 대신 자연 종결을 기다림(스텝3 타이밍+428s<600). 스트림 콜은 `callTimeout(0)`·읽기 120s — 앱 시계도 정상.
+- 남은 것: 실 폰(192.168.1.217 도달·P100 행 탭) · 벤치 전체 p100-1(스모크 패스 후 오너 판단) · 스모크 재실행(슬럼 여유 때 — 스텝4가 읽기시계에 잘림) · b6 리뷰 심사(pass\* 14).
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
@@ -492,6 +509,7 @@
 - `v0.9.1-image` = 이 줄을 쓴 커밋(이미지 커밋 6e60a3a 다음) · 표면 이미지 블록+별개 상한+측정+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.9.2-device` = 이 줄을 쓴 커밋(기기 증거 커밋 6a487dc 다음) · 설정 토글의 기기 증거(스위치 탭→서빙→이미지 블록→꺼짐) · 포크/owner push: 브랜치+태그 ✓, origin: 403.
 - `v0.10-surfaces` = 이 줄을 쓴 커밋 · 엔벨로프 체인·트레이스+스킬 행+핀해시 · owner push: 브랜치+태그 ✓, origin: 403.
+- `v0.11-models` = 이 줄을 쓴 커밋 · 슬러그 18 프리셋+http 4호스트 개방+DEBUG_BASE_URL+벤치 잠금 인코딩+스톨시계 600+메뉴·스모크 증거 · 포크/owner push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`

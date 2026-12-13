@@ -236,6 +236,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             addAction(ACTION_STOP)
             addAction(ACTION_ANSWER)
             addAction(ACTION_MODEL)
+            addAction(ACTION_BASE_URL)
             addAction(ACTION_MCP)
             addAction(ACTION_MCP_STOP)
         }
@@ -262,6 +263,12 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                 // Picks the model for the next runs, so a benchmark can compare models.
                 if (!text.isNullOrBlank()) com.phoneuse.app.AppGraph.settings.setModel(text)
                 Log.d(TAG, "DEBUG_MODEL: $text")
+                return
+            }
+            ACTION_BASE_URL -> {
+                // Sets the OpenAI-compatible base URL for the next runs.
+                if (!text.isNullOrBlank()) com.phoneuse.app.AppGraph.settings.setCompatibleBaseUrl(text)
+                Log.d(TAG, "DEBUG_BASE_URL: $text")
                 return
             }
             ACTION_RUN -> {
@@ -498,6 +505,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         const val ACTION_MODEL = "com.phoneuse.DEBUG_MODEL"
         const val ACTION_MCP = "com.phoneuse.DEBUG_MCP"
         const val ACTION_MCP_STOP = "com.phoneuse.DEBUG_MCP_STOP"
+        const val ACTION_BASE_URL = "com.phoneuse.DEBUG_BASE_URL"
         private const val LOG_CHUNK = 3500
 
         /** The id the debug dump gives its snapshot, so a ref read off a dump resolves under DEBUG_TAP. */

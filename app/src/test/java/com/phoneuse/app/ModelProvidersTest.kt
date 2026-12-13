@@ -11,6 +11,14 @@ class ModelProvidersTest {
         assertEquals(listOf(AuthMode.CHATGPT, AuthMode.API_KEY), AuthMode.entries.filter { ModelProviders.supportsFast(it) })
     }
 
+    @Test fun aCompatibleServerOffersTheCcswitchSlugsIncludingP1001() {
+        val presets = ModelProviders.presets(AuthMode.COMPATIBLE)
+        assertEquals(18, presets.size)
+        assertTrue(presets.contains("ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15"))
+        assertTrue(presets.contains("nvidia/nemotron-3.5-super-vl-120b-a12b"))
+        assertEquals(presets.size, presets.toSet().size)
+    }
+
     @Test fun astraIsOfferedWithTheChatGptPlanAndWithAnApiKey() {
         for (mode in listOf(AuthMode.CHATGPT, AuthMode.API_KEY)) {
             assertTrue(ModelProviders.presets(mode).contains("gpt-6-astra"))

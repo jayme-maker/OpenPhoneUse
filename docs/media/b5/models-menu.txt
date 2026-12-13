@@ -1,0 +1,78 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s2","complete":true,"truncated":false,"nodes_observed":22,"ref_form":"@s2:e<N>","app":"com.phoneuse","chain":[{"id":105,"type":"app","nodes":17},{"id":90,"type":"system","nodes":5}],"trace":[{"id":"s1","ms":0,"change":{"added":15,"gone":0,"moved":0}},{"id":"s2","ms":29010,"change":{"added":19,"gone":12,"moved":3}}]}}
+# Screen
+app: com.phoneuse | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] View "" (540,167) @s2:e1
+[2] View "" clickable (541,167) @s2:e2
+[3] ScrollView "Model" scrollable more-below (540,1262) @s2:e3
+[4] View "nvidia/nemotron-3.5-super-vl-120b-a12b" clickable unchecked (540,370) @s2:e4
+[5] View "nvidia/nemotron-3-ultra-550b-a55b" clickable unchecked (540,523) @s2:e5
+[6] View "z-ai/glm-5.3-flash" clickable unchecked (540,676) @s2:e6
+[7] View "moonshotai/kimi-k3.1-pro" clickable unchecked (540,829) @s2:e7
+[8] View "minimaxai/minimax-m3.1-flash" clickable unchecked (540,982) @s2:e8
+[9] View "mistralai/mistral-large-4-1t-a52b" clickable unchecked (540,1135) @s2:e9
+[10] View "stepfun-ai/step-5-preview" clickable unchecked (540,1288) @s2:e10
+[11] View "thinkingmachines/inkling-2-small" clickable unchecked (540,1441) @s2:e11
+[12] View "ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15" clickable unchecked (540,1594) @s2:e12
+[13] View "ccs-http-192-168-1-105-8081/qwen4-35b-a3b-kogate-q5km" clickable unchecked (540,1747) @s2:e13
+[14] View "ccs-p100-3/qwen4-35b-a3b-kogate-q5km" clickable unchecked (540,1900) @s2:e14
+[15] View "ccs-openrouter/google/gemma-4-26b-a4b-it:free" clickable unchecked (540,2053) @s2:e15
+[16] View "ccs-openrouter/google/gemma-4-31b-it:free" clickable unchecked (540,2206) @s2:e16
+[17] View "ccs-openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free" clickable unchecked (540,2345) @s2:e17
+[18] TextView "11:33" (215,70) @s2:e18
+[19] ImageView "Security & privacy notification:" (312,70) @s2:e19
+[20] FrameLayout "T-Mobile, three bars." (827,70) @s2:e20
+[21] ImageView "Wifi signal full." (887,70) @s2:e21
+[22] View "Battery charging, 100 percent." (956,70) @s2:e22
+=== after tapping P100-1 row ===
+{"ok":true,"command":"get_screen","data":{"snapshot":"s3","complete":true,"truncated":false,"nodes_observed":23,"ref_form":"@s3:e<N>","app":"com.phoneuse","chain":[{"id":105,"type":"app","nodes":17},{"id":92,"type":"system","nodes":1},{"id":90,"type":"system","nodes":5}],"trace":[{"id":"s1","ms":0,"change":{"added":15,"gone":0,"moved":0}},{"id":"s2","ms":29010,"change":{"added":19,"gone":12,"moved":3}},{"id":"s3","ms":66162,"change":{"added":2,"gone":1,"moved":4}}]}}
+# Screen
+app: com.phoneuse | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] View "" (540,167) @s3:e1
+[2] View "" clickable (541,167) @s3:e2
+[3] ScrollView "Model" scrollable more-below (540,1262) @s3:e3
+[4] View "nvidia/nemotron-3.5-super-vl-120b-a12b" clickable unchecked (540,370) @s3:e4
+[5] View "nvidia/nemotron-3-ultra-550b-a55b" clickable unchecked (540,523) @s3:e5
+[6] View "z-ai/glm-5.3-flash" clickable unchecked (540,676) @s3:e6
+[7] View "moonshotai/kimi-k3.1-pro" clickable unchecked (540,829) @s3:e7
+[8] View "minimaxai/minimax-m3.1-flash" clickable unchecked (540,982) @s3:e8
+[9] View "mistralai/mistral-large-4-1t-a52b" clickable unchecked (540,1135) @s3:e9
+[10] View "stepfun-ai/step-5-preview" clickable unchecked (540,1288) @s3:e10
+[11] View "thinkingmachines/inkling-2-small" clickable unchecked (540,1441) @s3:e11
+[12] View "ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15" checked (540,1594) @s3:e12
+[13] View "ccs-http-192-168-1-105-8081/qwen4-35b-a3b-kogate-q5km" clickable unchecked (540,1747) @s3:e13
+[14] View "ccs-p100-3/qwen4-35b-a3b-kogate-q5km" clickable unchecked (540,1900) @s3:e14
+[15] View "ccs-openrouter/google/gemma-4-26b-a4b-it:free" clickable unchecked (540,2053) @s3:e15
+[16] View "ccs-openrouter/google/gemma-4-31b-it:free" clickable unchecked (540,2206) @s3:e16
+[17] View "ccs-openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free" clickable unchecked (540,2345) @s3:e17
+[18] FrameLayout "location in use." (1053,68) @s3:e18
+[19] TextView "11:33" (215,70) @s3:e19
+[20] ImageView "Security & privacy notification:" (312,70) @s3:e20
+[21] FrameLayout "T-Mobile, one bar." (827,70) @s3:e21
+[22] ImageView "Wifi signal full." (887,70) @s3:e22
+[23] View "Battery charging, 100 percent." (956,70) @s3:e23
+=== after scroll ===
+{"ok":true,"command":"get_screen","data":{"snapshot":"s4","complete":true,"truncated":false,"nodes_observed":22,"ref_form":"@s4:e<N>","app":"com.phoneuse","chain":[{"id":105,"type":"app","nodes":17},{"id":90,"type":"system","nodes":5}],"trace":[{"id":"s1","ms":0,"change":{"added":15,"gone":0,"moved":0}},{"id":"s2","ms":29010,"change":{"added":19,"gone":12,"moved":3}},{"id":"s3","ms":66162,"change":{"added":2,"gone":1,"moved":4}},{"id":"s4","ms":104047,"change":{"added":11,"gone":12,"moved":11}}]}}
+# Screen
+app: com.phoneuse | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] ScrollView "Reasoning effort" scrollable more-above more-below (540,1262) @s4:e1
+[2] View "stepfun-ai/step-5-preview" clickable unchecked (540,199) @s4:e2
+[3] View "thinkingmachines/inkling-2-small" clickable unchecked (540,346) @s4:e3
+[4] View "ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15" checked (540,499) @s4:e4
+[5] View "ccs-http-192-168-1-105-8081/qwen4-35b-a3b-kogate-q5km" clickable unchecked (540,652) @s4:e5
+[6] View "ccs-p100-3/qwen4-35b-a3b-kogate-q5km" clickable unchecked (540,805) @s4:e6
+[7] View "ccs-openrouter/google/gemma-4-26b-a4b-it:free" clickable unchecked (540,958) @s4:e7
+[8] View "ccs-openrouter/google/gemma-4-31b-it:free" clickable unchecked (540,1111) @s4:e8
+[9] View "ccs-openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free" clickable unchecked (540,1264) @s4:e9
+[10] View "ccs-openrouter/nvidia/nemotron-3-ultra-550b-a55b:free" clickable unchecked (540,1417) @s4:e10
+[11] View "ccs-openrouter/nvidia/nemotron-3.5-lightning:free" clickable unchecked (540,1570) @s4:e11
+[12] View "ccs-openrouter/nvidia/nemotron-3.5-super-vl:free" clickable unchecked (540,1723) @s4:e12
+[13] View "ccs-openrouter/particle-ai/particle-1:free" clickable unchecked (540,1876) @s4:e13
+[14] View "Enter manually" clickable (540,2029) @s4:e14
+[15] View "Low" clickable unchecked (241,2353) @s4:e15
+[16] View "Medium" checked (553,2353) @s4:e16
+[17] View "High" clickable unchecked (865,2353) @s4:e17
+[18] TextView "11:34" (215,70) @s4:e18
+[19] ImageView "Security & privacy notification:" (312,70) @s4:e19
+[20] FrameLayout "T-Mobile, signal full." (827,70) @s4:e20
+[21] ImageView "Wifi signal full." (887,70) @s4:e21
+[22] View "Battery charging, 100 percent." (956,70) @s4:e22
