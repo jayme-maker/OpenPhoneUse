@@ -143,11 +143,17 @@ retry = 다시 해도 되는가. 스킬텍스트에는 같은 표가 실려 있�
   실행=`executor.execute`(엔벨로프 첫 줄+프로즈), 절단=`McpClient.truncate`, isError=엔벨로프 ok=false.
 - 표면 도구 다섯: get_screen·tap·type_text·batch·wait(스냅샷/클릭/타입/배치/대기). 모델 목록(`ToolSpecsPinTest`)은
   그대로 — 서빙은 필터일 뿐이라 스펙이 깨질 길 없음. 게이트 우회 없음: 서빙 실행자는 `trustUserAuthorized=false`
-  + 오버레이 카드 게이트(전송·삭제·민감필드는 카드를 탐), `screenshots=false`(콘텐츠=텍스트).
+  + 오버레이 카드 게이트(전송·삭제·민감필드는 카드를 탐).
+- 이미지 콘텐츠: 서빙 실행자는 설정 '모델에 보내는 화면 내용'을 따른다(글자만=스냅 없음, 그 외=마크 슛).
+  콘텐츠 = 텍스트 블록(엔벨로프+프로즈, 20,000자 절단 그대로) + 이미지 블록(`type:"image"`·jpeg base64 —
+  실행자·모델 사본이 달아 주는 것과 같은 슛). 절단은 별개 규칙(`MAX_IMAGE_CHARS` 1,000,000자): 넘는
+  이미지는 잘리지 않고 통째로 제외. 서빙 호출마다 logcat `PhoneUse`에 `MCP_MEASURE`(텍스트 크기·줄 수,
+  이미지 상태) 측정 로그.
 - 켜짐/꺼짐: `DEBUG_MCP`/`DEBUG_MCP_STOP` 브로드캐스트(DUMP 권한=adb만, `--ei port` 기본 9000)와 설정>폰 조작의
   '폰 표면' 스위치 — 같은 플래그(`SettingsStore.mcpSurface`, 저장)를 토글하고 서빙이 따라 한다(`SurfaceSwitch`:
   켜면 기본 포트, 끄면 정지, 반복 무효). 브로드캐스트도 켜짐/꺼짐 뒤 플래그를 쓴다(거부면 꺼짐 — 스위치가 진실을
   읽음). 실행·카드 중 거부, 정지 때 오버레이 콜백 복원. 게이트 불변.
-- 단위 테스트 3개(`McpSurfaceTest`, 한 개씩): 표면 켜짐(진짜 클라이언트+소켓이 도구 봄) · 도구 스펙(서빙=앱
-  스펙, tap의 ref 유지) · 레프 거부(스탈 → STALE_REF/not_delivered/safe, 화면 무접촉).
+- 단위 테스트 5개(`McpSurfaceTest`, 한 개씩): 표면 켜짐(진짜 클라이언트+소켓이 도구 봄) · 도구 스펙(서빙=앱
+  스펙, tap의 ref 유지) · 레프 거부(스탈 → STALE_REF/not_delivered/safe, 화면 무접촉·심판한 화면은 싣음) ·
+  이미지 블록(슛이 텍스트 뒤에, 텍스트 불변·`AQID`) · 별개 상한( 넘는 슛 통째 제외+omitted·측정 줄 핀).
 - 다음(B2 후보): 스킬텍스트, `--since` diff·`--root` 드릴, 내성 카탈로그, 설정 토글, 이미지 콘텐츠.

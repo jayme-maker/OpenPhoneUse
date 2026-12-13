@@ -1,0 +1,4 @@
+isError=False blocks=2
+[0] text 370chars lines=7 first={"ok":true,"command":"get_screen","data":{"snapshot":"s1","c
+[1] image mime=image/jpeg data=44552chars head=/9j/4AAQSkZJ
+    shot=33413B jpg=ffd8ff

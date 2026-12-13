@@ -276,6 +276,39 @@
   `d8-pin.log`(컴파일 — `first` 임포트 빠짐) · `d8-test1.log`(1807 중 1 실패 — 글자만 비교가 보호앱 경로로감).
 - 남은 것: 스킬텍스트 행(토글·이미지) · 벤치 스모크 · origin push(403) · 실 폰 · 이미지의 기기 증거.
 
+### 스킬텍스트·스모크 (토글·이미지 행, 프록시→벤치 — 커밋본 `docs/media/b3d8/`)
+
+- 스킬텍스트: `skills/phone-use/SKILL.md`에 토글 행(켜고 연결 2 — 스위치도 같은 플래그)·이미지 행
+  (콘텐츠=텍스트+이미지 블록, 별개 상한 1,000,000자, 글자만 설정, `MCP_MEASURE` 줄) — 버전 줄
+  (`표면: 앱 11/0.1.0`) 그대로, 핀테스트 초록(`bench/results/b3/d8-skill.log`, BUILD SUCCESSFUL 5s) ·
+  커밋 99c1dc2.
+- 프로바이더 배선: 프록시(127.0.0.1:15721)가 `/v1/models`·텍스트 콜·도구 콜을 받는다(수 초). 이미지는
+  **비전 모델만** — `z-ai/glm-5.3-flash`는 이미지 블록에서 행(`HTTP=000`, 45s), `nemotron-3.5-super-vl`은
+  슛을 읽어 답함. 앱 쪽은 DataStore 파일(`files/datastore/settings.preferences_pb`)을 프로세스 정지 후
+  직접 씀: `auth_mode=COMPATIBLE`·`compatible_base_url=http://10.0.2.2:15721/`·`model_compatible` —
+  켠 뒤 serializer 재쓰기(엔트리 보존+`notifications_asked` 추가)로 파싱 확인. 키는 비움(로컬 서버는
+  헤더 없음).
+- 벤치 1작업(`settings-timeout` — 화면 대기 30초→2분): 1차 glm은 `step=1 open_uri` 후 슛이 실린
+  2모델콜에서 행 → 스톨 탐지(300s)로 `DEBUG_STOP`(모델 콜에 타임아웃이 없어 무음 대기 — 벤치 스톨이 받침).
+  2차 크래시: 락 파일(1차 pid)의 `tasklist` 출력이 코드페이지(UTF-8 디코드 실패) — 락을 지우고 재실행.
+  3차 nemotron-vl+`--no-video`(ffmpeg 없음): **`pass in 25.6s, 4 model turns`** · 컨펌 0 ·
+  `screen_off_timeout` 30000→120000(체크 ✓, 클린업 30000) · 리포트 `bench/results/20261213-133638/report.md`.
+
+| 무엇 | 명령 · exit | 핵심 출력 |
+|---|---|---|
+| 프록시 | `curl /v1/models` · `chat/completions`(텍스트·도구·이미지) · 0 | 모델 열거 · 텍스트 `ok` · `tool_calls` · 이미지: glm `HTTP=000` 45s / vl이 슛 설명 |
+| 프로바이더 | pb 쓰기+재기동 · `DEBUG_MODEL` · 0 | `DEBUG_MODEL: nvidia/nemotron-3.5-super-vl-120b-a12b` · pb 엔트리 보존( serializer 재쓰기) |
+| 서빙 이미지 | `DEBUG_MCP`+`curl tools/call get_screen` · 0 · 45,098B | `MCP_MEASURE: get_screen text=370chars lines=7 image=44552chars` · 블록 2: 텍스트(첫 줄 `{"ok":true,…`) + 이미지 `image/jpeg`(`ffd8ff`) · 슛 33,413B(`served-shot.jpg`) |
+| 벤치 | `run.py settings-timeout --model <vl> --no-video` · 0 | `pass in 25.6s, 4 model turns` · 평균/턴 model 3936ms ttfb 846 first_out 3340 tool 1822 settle 896 read 14 · `in=20056→20469tok`(이미지 토큰 실림) |
+
+- 측정 로그: `d8-proxy.log`(프록시 프로브) · `d8-bench.log`(1차) · `d8-bench2.log`(3차) ·
+  `d8-served.json`/`d8-served.txt`(서빙 답) · `d8-pin.log`/`d8-test1.log`(코드 단계 실패) ·
+  슛 `docs/media/b3d8/served-shot.jpg` · DESIGN.md B1(표면 이미지 행·테스트 5개).
+- 정지: `DEBUG_MCP_STOP`(표면+플래그 꺼짐) · `adb emu kill` · 락 파일 제거. 디스크는 프록시 배선 유지
+  (`auth_mode=COMPATIBLE`·모델=vl·화면 내용=ALL) — 재개 시 배선 불필요.
+- 남은 것: 벤치 재실행(다른 모델·스위트) · origin push(403) · 실 폰(오너 연결) · 이미지 블록을 소비
+  클라이언트에서 걸치는 쪽(표면 밖).
+
 ### 기기 증거 (에뮬레이터, 커밋본 `docs/media/b2c/` — 작업본 `bench/results/b2c/`)
 
 | 무엇 | 명령 · exit | 핵심 출력 |
