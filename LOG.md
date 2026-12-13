@@ -13,6 +13,8 @@
 | S3 | 에뮬레이터 기기 작동 증거 | 설치+접근성 바인딩+레프 작업 2개+전후 체크(30000→120000)+거부 3종+스크린샷 | v0.4-works |
 | B1 | MCP 표면: 도구 서빙 + 클라이언트 왕복 | 빌드3 `exit 0` · `tests=1794 skipped=4 failures=0 errors=0` · APK 37,326,436B · 커밋 01faa4d · 기기: 아래 표 | v0.5-mcp, v0.5.1-mcp-device |
 | B2 | 규율 델타: 스킬텍스트·diff/드릴·내성 | D4 `tests=1795` · D5 `tests=1801` · D6 `tests=1802` | v0.6-skills, v0.7-diff-drill, v0.8-resilience |
+| B3 | 스킬텍스트 행 + 프로바이더 배선 스모크 | 스킬텍스트 핀테스트 초록(`d8-skill.log`) · 프록시 `/v1/models`·텍스트·도구·이미지 · 벤치 `pass in 25.6s, 4 model turns` | — |
+| B4 | 설정 토글 기기 증거 | 설치+접근성 → 스위치 탭(브로드캐스트 없음) → `serving on port 9000` → `tools/list` 5,803B(`n=5`) → `get_screen` 89,208B+`image=88608chars` → 탭 → 빈 답 · 커밋 6a487dc | v0.9.2-device |
 
 ## S2 — 상태 (재시작 시점)
 
@@ -333,6 +335,37 @@
 - 남은 것: 벤치 재실행(모델 서인 키) · origin push(403) · 실 폰(오너 연결) · 이미지 콘텐츠.
 - 증거 후 정지: `adb emu kill`(표면은 `DEBUG_MCP_STOP`으로 이미 꺼짐).
 
+### 기기 증거 — 설정 토글 (에뮬레이터, 커밋본 `docs/media/b4/` — 작업본 `bench/results/b4/`)
+
+- 경로: 설치+접근성 → 앱 → 메뉴 버튼 → 서랍 → 설정 → '표면' 행까지 내리면서 `scan1..4` → **스위치 탭**
+  (`input tap 938 1065`). `DEBUG_MCP` 브로드캐스트는 여기 없다 — 탭이 유일한 켜 손이다.
+
+| 무엇 | 명령 · exit | 핵심 출력 |
+|---|---|---|
+| 재기동 | 기동 줄에서 `-wipe-data`만 빼고 `emulator -avd s3 …`(데타시) · 0 | `Boot completed in 46559 ms` · `sys.boot_completed=1` · 설치본·접근성 설정은 디스크에 유지 |
+| 설치+접근성+깨우기 | `install -r -g` · `settings put secure enabled_accessibility_services com.phoneuse/…` · `accessibility_enabled 1` · `pidof`+`Bound services` 확인(죽으면 `accessibility_enabled` 0→1 토글) · `WAKEUP`+`wm dismiss-keyguard`+`HOME` · 0 | `Success` · `versionCode=11` · 첫 확인 `Bound services:{}`(죽음) → 0→1 토글 후 `Bound services:{Service[label=OpenPhoneUse,…]}` · `DEBUG_DUMP` 레프 줄 `…@s1:e27`(홈 27줄) |
+| UI 경로 | 앱 → 메뉴 → 서랍 → 설정 → 내리면서 `scan1..4` · 0 | `scan4`에 행·스위치(`checkable` 3개, 세 번째 `checked=false`, 밴드 `[939,1099]`) |
+| 켜짐 | 설정 화면 스위치 탭 · 0 | logcat `DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)` · 더미 `scan4→on-early`에서 스위치가 `checked=false→true`(md5도 달라짐) |
+| 도구 목록 | `adb forward tcp:9000` + `curl …tools/list` · 0 · 5,803B | `n=5 tap type_text wait batch get_screen` |
+| 서빙 화면 | `tools/call get_screen` · 0 · 89,208B | 블록 2개 — 텍스트 421자(`{"ok":true,…,"snapshot":"s1"…}`+`# Screen` 8줄, `screen-get.txt`) + 이미지 `image/jpeg` 88,608자 · `MCP_MEASURE: get_screen text=421chars lines=8 image=88608chars` · 슛 66,455B(`served-shot.jpg`, `ff d8 ff`) |
+| 꺼짐 | 스위치로 탭 후 같은 curl · 0 | logcat `DEBUG_MCP: port 9000 is taken` + `bind failed: EADDRINUSE` · curl `exit=28 bytes=0`(두 번) · `/proc/net/tcp`에 `:2328`(9000) 줄 하나도 없음 · 포워딩은 남음(`forward --list` → `emulator-5554 tcp:9000 tcp:9000`) |
+
+- 주의: (1) **켜짐이 유지되지 않는다** — 탭 후 약 6초(`16:30:44.025 serving` → `16:30:50.248 taken`)에
+  플래그가 되돌아가고(`on-early checked=true` → `on checked=false`) 그때 재바인드가 `EADDRINUSE`로 막힌다.
+  `serveMcp`가 `mcpSurface` 컬렉터로 재진입하면서 `stopMcp()`+재바인드가 `mcp = http` 할당과 경쟁한다(2단계 몫).
+  그래서 **컬은 탭 직후에 받는다** — 더미·스태시를 앞에 두면(런3) 탭+4초의 꺾임에 답을 다 잃었다.
+  (2) `get_screen`은 슛을 찍어 느리다 — `-m 15`면 빈 답(런3), `-m 90`이면 89,208B.
+  (3) 서빙은 커넥션 하나씩만 받고 `BACKLOG=1`이라, 프로브가 한 번 먹은 뒤의 adb 명령이 ~137초씩 늘기도 했다(런3).
+  (4) 끄기의 `exit=28`(타임아웃·빈 답) — B2c의 `DEBUG_MCP_STOP`은 `exit=52`(빈 답)이었다. 증빙은 `bytes=0`과
+  `/proc/net/tcp`의 무(無)줄이고, exit 코드는 어느 쪽이든 답이 없다는 뜻이다.
+  (5) 에뮬레이터 데타시는 `cmd //c start`로 안 된다 — MSYS가 `//c`를 바꿔쳐 에뮬레이터가 안 뜨고 `emu.log`에
+  cmd 배너만 남는다. PowerShell `Start-Process`로 띄운다(`-PassThru`로 pid, `-RedirectStandardOutput`로 log).
+  (6) `install -r` 위는 접근성을 죽이고 재기입만으로는 안 붙는다(0→1 토글) · logcat 줄은 시각으로 시작 ·
+  `MSYS_NO_PATHCONV=1` · `adb shell cat`는 `\n`→`\r\n` · `-gpu host` — B1/B2c와 동일.
+- 재현: `bash bench/results/b4/run.sh`(adb+curl만; 커밋본 `docs/media/b4/run.sh`) · 명령+exit 전체: `commands.txt`.
+  실패한 앞 세 번은 `commands-run1..3.txt`·`emu2.log`·`emu3.log`·`after-toolslist.xml`에 그대로 있다.
+- 남은 것: 재바인드 경쟁(서피스 코드, 2단계 워커) · 트레이스+스킬 행 · 벤치 전체 · origin push(403) · 실 폰.
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.
@@ -345,6 +378,7 @@
 - `v0.8.1-device` = `7ac0341`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · since/root+스탈레프의 기기 증거 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.9-settings` = 이 줄을 쓴 커밋(토글 커밋 fa4eab2 다음) · 설정 토글+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.9.1-image` = 이 줄을 쓴 커밋(이미지 커밋 6e60a3a 다음) · 표면 이미지 블록+별개 상한+측정+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.9.2-device` = 이 줄을 쓴 커밋(기기 증거 커밋 6a487dc 다음) · 설정 토글의 기기 증거(스위치 탭→서빙→이미지 블록→꺼짐) · 포크/owner push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
