@@ -65,6 +65,33 @@ AccessibilityService(Java)라, 코드 재사용이 아니라 규율 재현이 �
 - 규칙: ToolModule 5단계, `tr(en,ko)` 이중 언어, RiskGuard/ConfirmPolicyGate/taint/SecretBox 우회 금지,
   AgentLoop/ModelBackend 재작성 금지, 엔벨로프·스냅샷 스키마는 additive만, 동작 변경마다 테스트.
 
+## 내성 카탈로그 (D6) — 도구×동작의 전달 의미
+
+서빙 스펙(`McpSurface.TOOLS`)의 disposition 기본과 표가 같아야 한다: `ResilienceCatalogPinTest`가
+DESIGN.md와 스킬텍스트(`skills/phone-use/SKILL.md`)의 표를 `Refs`의 기본 — 액션(`actionData`)·거부
+(`error`)·스냅샷(`screenData`) — 과 대조한다. 어휘는 agent-desktop(Apache-2.0): delivery = 전달됐는가,
+retry = 다시 해도 되는가. 스킬텍스트에는 같은 표가 실려 있다(핀 테스트가 두 파일을 서로 대조한다).
+
+| 도구 | 동작 | delivery | retry |
+|---|---|---|---|
+| get_screen | 스냅샷(읽기) | none | safe |
+| tap | 배달 | delivered_unverified | unsafe |
+| type_text | 배달 | delivered_unverified | unsafe |
+| batch | 배달 | delivered_unverified | unsafe |
+| wait | 배달 | delivered_unverified | unsafe |
+| tap, type_text | 레프 거부 | not_delivered | safe |
+| 카드(전송·삭제·민감필드) | 거부 | not_delivered | safe |
+| 인터럽트(조작 중 사용자 개입) | 배달 불확정 | delivery_uncertain | unknown |
+| 재읽기 검증 | 확인된 배달 | delivered_verified | safe |
+
+- `none` — 읽기는 배달하지 않는다(`screenData`에 disposition 없음): 언제든 다시 읽으면 된다.
+- `delivered_unverified` — 손은 댔고(`actionData`) 효과는 미증명: 두 번 누르면 두 번 보내진다.
+  재시도 전 라이브 화면을 읽어라.
+- `not_delivered` — 거부(`error`): 레프 스탈/모호/문자열, 카드 거부 — 화면 만지기 전에 그쳤다.
+- `delivery_uncertain` — 조작 중 인터럽트(배열 중간): 몇 단계가 갔을지 모른다, 재시도도 불확정.
+- `delivered_verified` — 재읽기로 확인된 배달: 액션 뒤 새 화면에서 효과가 보이면 확인된 배달(스킬의
+  검증 단계). 코드의 기본은 unverified — verified는 증언이 아니라 관찰.
+
 ## 버전 보존
 
 - 브랜치에서 작업, 커밋+태그: v0.1-design → v0.2-builds → v0.3-\<슬라이스명\> → v0.4-works.
