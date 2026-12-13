@@ -198,11 +198,11 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                     return
                 }
                 if (action == ACTION_MCP) {
-                    serveMcp(intent.getIntExtra("port", McpHttp.DEFAULT_PORT))
+                    surfaceSwitch.serveOn(intent.getIntExtra("port", McpHttp.DEFAULT_PORT))
                     return
                 }
                 if (action == ACTION_MCP_STOP) {
-                    stopMcp()
+                    surfaceSwitch.stopServing()
                     setSurface(false)
                     Log.d(TAG, "DEBUG_MCP_STOP")
                     return
@@ -332,24 +332,26 @@ class PhoneUseAccessibilityService : AccessibilityService() {
      * Serving writes the flag at the end — on when it serves, off when it refuses, so the switch reads truth.
      * The executor takes its shots under the settings' screen-content flag, like the model's own run, and every
      * served call is measured to logcat (`MCP_MEASURE`: the served text's size and lines, the image's state).
+     * The job it starts is the surface's owner while it runs (see [SurfaceSwitch]): the doors hand it out, and
+     * off cancels it — a re-entry never stops or restarts a serve that is already landing.
      */
-    private fun serveMcp(port: Int) {
+    private fun serveMcp(port: Int): Job? {
         val o = overlay
         if (o == null) {
             Log.w(TAG, "DEBUG_MCP: serving needs the overlay")
             setSurface(false)
-            return
+            return null
         }
         if (o.state.value.card != null || com.phoneuse.app.AppGraph.runner.running.value) {
             Log.w(TAG, "DEBUG_MCP: refused while a run or a card uses the overlay")
             setSurface(false)
-            return
+            return null
         }
         stopMcp()
         val prevResult = o.onCardResult
         val prevClosed = o.onClosed
         mcpRestore = { o.onCardResult = prevResult; o.onClosed = prevClosed }
-        scope.launch {
+        return scope.launch {
             // The served screen follows the settings "모델에 보내는 화면 내용" like the model's own run:
             // text-only keeps the shots out of the served content too.
             val shots = com.phoneuse.app.AppGraph.settings.screenContent.first() == com.phoneuse.app.ScreenContent.ALL

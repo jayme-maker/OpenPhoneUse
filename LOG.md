@@ -366,6 +366,22 @@
   실패한 앞 세 번은 `commands-run1..3.txt`·`emu2.log`·`emu3.log`·`after-toolslist.xml`에 그대로 있다.
 - 남은 것: 재바인드 경쟁(서피스 코드, 2단계 워커) · 트레이스+스킬 행 · 벤치 전체 · origin push(403) · 실 폰.
 
+### 재바인드 경쟁 (2단계 코드 — 커밋 `The serve in flight owns the surface…`)
+
+- 원인: 탭-켬 후 `serveMcp`가 `mcpSurface` 컬렉터로 재진입한다. 컬렉터의 `set(true)`가 진행 중 서빙
+  (`mcp == null`, 잡은 열기 중) 위에서 `stopMcp()`+재바인드를 다시 타서 `mcp = http` 할당과 경쟁하고,
+  재바인드는 `EADDRINUSE`로 막히며(1단계 증거: 탭+6초 `serving`→`taken`) 살아 있던 서버까지 닫힌다.
+  그래서 플래그가 되돌아갔다.
+- 고침(단일 소유자): `SurfaceSwitch`가 `serveMcp`의 잡을 `inFlight`로 들고 — 켜짐 재진입은 무효(서빙이
+  상태를 갖는다), 꺼짐은 잡을 취소하고 정지(`stopServing`), 브로드캐스트 문(`serveOn`/`stopServing`)도 같은
+  소유자. `serveMcp`는 `Job?`을 돌려주고 리시버는 스위치 문을 탄다. 잡의 꼬리(`open`→`mcp = http`→
+  `setSurface`)는 메인에서 원자라 취소점(`first()`) 하나면 충분하다.
+- 테스트: `SurfaceSwitchTest`(+3, 총 6) — 재진입 무효(서빙 1회·정지 0·플래그 유지) · 브로드캐스트 문=토글 문
+  상태 · flight 중 꺼짐이 취소(다시 켜면 1회 더 봄).
+- 증거: `./gradlew :app:testDebugUnitTest --tests com.phoneuse.service.SurfaceSwitchTest`(`bench/results/b5/s1-switch.log`)
+  · exit 0 · `BUILD SUCCESSFUL in 46s` · `tests=6 failures=0 errors=0`(TEST-*.xml) · 커밋(아래 로그 커밋의 앞).
+- 남은 것(2단계): 서빙 트리(앱 트리 71노드) · 기기 증거 · 스킬 행 · 태그·push.
+
 ## 버전
 
 - `v0.3-snapshot-refs` = 5d7bce8 (14 파일) · fork push: 브랜치+태그 ✓, origin: 403.

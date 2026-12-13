@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.phoneuse.app.SettingsStore
 import com.phoneuse.mcp.McpHttp
 import com.phoneuse.security.SecretBox
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,7 @@ import org.junit.Test
  * The surface flag the settings switch and the DEBUG_MCP broadcasts toggle together: on serves the tools on the
  * default port and the flag reads on, off stops and reads off, a repeat does nothing, and both doors leave the
  * same state — the switch's flag-then-serving and the broadcast's serving-then-flag end where they end each other.
+ * A serve in flight owns the state: the re-entry does nothing, and off cancels it.
  */
 class SurfaceSwitchTest {
     private class MemoryPrefs : DataStore<Preferences> {
@@ -39,12 +41,12 @@ class SurfaceSwitchTest {
         },
     )
 
-    /** The serving both doors drive: [serve] on a port, [stop], and the state and counts they leave. */
+    /** The serving both doors drive: [serve] starts a flight (a job that stays active until cancelled), [stop] ends it. */
     private class Serving {
         var on = false
         val served = mutableListOf<Int>()
         var stops = 0
-        fun serve(port: Int) { served += port; on = true }
+        fun serve(port: Int): Job? { served += port; on = true; return Job() }
         fun stop() { stops += 1; on = false }
     }
 
@@ -85,5 +87,51 @@ class SurfaceSwitchTest {
     /** 기본: the surface starts off until a switch or a broadcast turns it on. */
     @Test fun theSurfaceStartsOff() = runBlocking {
         assertFalse(settings.mcpSurface.first())
+    }
+
+    /** 재진입: the re-entry while a serve is in flight does nothing — one serve, no stop, and the flag stays on. */
+    @Test fun theReentryWhileInFlightDoesNothing() = runBlocking {
+        settings.setMcpSurface(true) // the tap on the switch
+        toggle.set(settings.mcpSurface.first()) // the collector: on serves
+        toggle.set(settings.mcpSurface.first()) // the collector re-enters while the serve is up
+        toggle.set(settings.mcpSurface.first()) // and again
+        assertEquals(1, serving.served.size) // one serve, not three
+        assertEquals(0, serving.stops) // the live server is not closed
+        assertTrue(serving.on)
+        settings.setMcpSurface(true) // the flight's landing writes the flag
+        assertTrue(settings.mcpSurface.first()) // and the flag stays on
+    }
+
+    /** 브로드캐스트 문: serveOn serves on the given port; the toggle's door sees serving and does nothing. */
+    @Test fun theBroadcastDoorLeavesTheSameStateAsTheToggleDoor() = runBlocking {
+        toggle.serveOn(McpHttp.DEFAULT_PORT) // the broadcast door
+        settings.setMcpSurface(serving.on) // its flag write after serving
+        assertTrue(serving.on)
+        assertTrue(settings.mcpSurface.first())
+        toggle.set(true) // the collector's door sees serving — does nothing
+        toggle.set(true) // and while the flight is up: nothing
+        assertEquals(1, serving.served.size)
+        assertEquals(0, serving.stops)
+        settings.setMcpSurface(false) // the switch off
+        toggle.set(settings.mcpSurface.first()) // the collector stops
+        assertFalse(serving.on)
+        assertFalse(settings.mcpSurface.first())
+        assertEquals(1, serving.stops)
+        toggle.set(false) // a repeat stops nothing
+        assertEquals(1, serving.stops)
+    }
+
+    /** 꺼짐 중 재진입: off while a serve is up cancels it — the flight dies with the door, on again serves once. */
+    @Test fun offWhileInFlightCancelsTheServe() = runBlocking {
+        settings.setMcpSurface(true)
+        toggle.set(settings.mcpSurface.first()) // the serve starts
+        settings.setMcpSurface(false) // the switch off while it is up
+        toggle.set(settings.mcpSurface.first()) // the collector: off stops
+        assertFalse(serving.on)
+        assertEquals(1, serving.stops)
+        settings.setMcpSurface(true) // on again
+        toggle.set(settings.mcpSurface.first()) // serves once more
+        assertEquals(2, serving.served.size)
+        assertTrue(serving.on)
     }
 }
