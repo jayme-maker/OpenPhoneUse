@@ -1,6 +1,6 @@
 # b6 벤치 판정 리뷰 — pass* 14 · fail 1
 
-작성: 2026-12-13 · 증거: `docs/media/b6/{results.json,report.md,run-out.txt,run.json,commands.txt,+25작업 디렉토리}` · `bench/run.py`(grade) · `bench/tasks.json` · `bench/score.py`
+작성: 2026-12-14 · 증거: `docs/media/b6/{results.json,report.md,run-out.txt,run.json,commands.txt,+25작업 디렉토리}` · `bench/run.py`(grade) · `bench/tasks.json` · `bench/score.py`
 
 ## 판정 기준 (코드로 확인)
 
