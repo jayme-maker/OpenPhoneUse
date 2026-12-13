@@ -4,6 +4,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+- The surface turns on from the app too: **Phone surface** in Settings → Phone control toggles the same flag the DEBUG_MCP broadcasts move — on serves the five tools on the loopback port, off stops them, a run or a card still refuses and the switch flips back, and a send, a delete or a password field still asks on the card; both doors leave one state, pinned by a test (v0.9-settings).
 - The diff and the drill run on a device too: over adb on an emulator, `get_screen` diffs the Settings screen against the home snapshot taken a moment before — added, gone and moved lines each keep their ref — shows one ref's subtree with its lines as they are, and a ref from a gone snapshot refuses with STALE_REF, not_delivered/safe, before the screen is touched (v0.8.1-device).
 - The resilience catalog: a tool-by-action table of what delivery means — not_delivered / delivery_uncertain / delivered_unverified / delivered_verified over retry safe/unsafe/unknown — in DESIGN.md and the skill text, pinned by a test against the served specs' own dispositions (v0.8-resilience).
 - get_screen takes two more props: `since` appends the lines that changed since an earlier snapshot — added (+), gone (-), moved (~), each with its ref — and `root` shows one element's subtree with the lines as they are; the envelope and the line format stay additive, the served surface serves them, and a gone snapshot or a bad root refuses with the screen it judged (v0.7-diff-drill).

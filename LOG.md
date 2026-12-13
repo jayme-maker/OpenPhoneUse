@@ -247,6 +247,18 @@
   `BUILD SUCCESSFUL in 33s` · `tests=1802 skipped=4 failures=0 errors=0`(+1) ·
   APK 37,704,565B · 커밋 f826037 · 태그 v0.8-resilience(아래 로그 커밋).
 
+### D7 — 설정 토글 (v0.9-settings)
+
+- 플래그 하나, 두 문: `SettingsStore.mcpSurface`(저장, 기본 꺼짐) — 브로드캐스트(`DEBUG_MCP`/`DEBUG_MCP_STOP`)와
+  설정 스위치(설정>폰 조작 '폰 표면', tr("en","ko"))가 같은 플래그를 토글. 서빙이 플래그를 따라
+  (`SurfaceSwitch`: 켜면 기본 포트·끄면 정지·반복 무효), 서빙은 켜짐/꺼짐 뒤 플래그를 쓴다(거부 3곳 = 꺼짐 —
+  스위치가 진실을 읽음). 게이트 불변: 실행자 trustUserAuthorized=false, 카드-시작과 동일.
+- 테스트 `SurfaceSwitchTest`(3개 — 토글이 서빙+플래그 켜짐/꺼짐, 브로드캐스트와 같은 상태, 기본 꺼짐;
+  `MemoryPrefs` 페이크 스토어, `DictationWaitSettingsTest` 방식).
+- 증거: `./gradlew assembleDebug testDebugUnitTest`(`bench/results/b3/d7-build.log`) · exit 0 ·
+  `BUILD SUCCESSFUL in 1m 46s` · `tests=1805 skipped=4 failures=0 errors=0`(TEST-*.xml 191개 합, +1 파일 +3 테스트) ·
+  APK 37,704,565B · 커밋 fa4eab2 · 태그 v0.9-settings(아래 로그 커밋).
+
 ### 기기 증거 (에뮬레이터, 커밋본 `docs/media/b2c/` — 작업본 `bench/results/b2c/`)
 
 | 무엇 | 명령 · exit | 핵심 출력 |
@@ -268,7 +280,7 @@
   `exit=52`) 스크립트가 `pidof`+`Bound services`로 확인하고 죽으면 `accessibility_enabled` 0→1 토글로 다시 붙인다.
   (2) logcat 줄은 시각으로 시작(`12-13 11:55 …`) — `grep '^\['`은 절대 안 붙고 `grep '@s'`(레프 줄 끝)이 붙는다.
   (3) 에뮬레이터 백그라운드 한도·`MSYS_NO_PATHCONV`·재기동 방식(−wipe-data)은 B1과 동일.
-- 남은 것: 벤치 재실행(모델 서인 키) · origin push(403) · 실 폰(오너 연결) · 설정 토글(설정>접근성 UI 경로) · 이미지 콘텐츠.
+- 남은 것: 벤치 재실행(모델 서인 키) · origin push(403) · 실 폰(오너 연결) · 이미지 콘텐츠.
 - 증거 후 정지: `adb emu kill`(표면은 `DEBUG_MCP_STOP`으로 이미 꺼짐).
 
 ## 버전
@@ -281,6 +293,7 @@
 - `v0.7-diff-drill` = 이 줄을 쓴 커밋(get_screen 커밋 195791d 다음) · since/root+diff/drill+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.8-resilience` = 이 줄을 쓴 커밋(카탈로그 커밋 f826037 다음) · 내성 카탈로그+핀테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 - `v0.8.1-device` = `7ac0341`(기기 증거 커밋; 이 줄을 쓴 커밋은 그 다음) · since/root+스탈레프의 기기 증거 · 포크 push: 브랜치+태그 ✓, origin: 403.
+- `v0.9-settings` = 이 줄을 쓴 커밋(토글 커밋 fa4eab2 다음) · 설정 토글+테스트 · 포크 push: 브랜치+태그 ✓, origin: 403.
 
 ### 빌드 4 (`bench/results/s2/s2-build4.log`, 버전 업)
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
