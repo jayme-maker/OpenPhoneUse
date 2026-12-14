@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed-icon layer (Android 13+): the phone outline and the agent's touch as one flat colour, which the
+<!-- Themed-icon layer (Android 13+): the eye and its light trail as one flat colour, which the
      system tints. Same geometry as docs/media/brand/icon.svg, whose 1024 tile is the 72dp visible window. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -8,8 +8,24 @@
     android:viewportHeight="108">
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4.08"
+        android:strokeWidth="6.12"
         android:fillColor="#00000000"
-        android:pathData="M48.37,31.5h11.26a7.73,7.73 0,0 1,7.73 7.73v29.54a7.73,7.73 0,0 1,-7.73 7.73h-11.26a7.73,7.73 0,0 1,-7.73 -7.73v-29.54a7.73,7.73 0,0 1,7.73 -7.73z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M59.55,66.16m-4.08,0a4.08,4.08 0,1 1,8.16 0a4.08,4.08 0,1 1,-8.16 0" />
+        android:pathData="M22.99,54C34.8,37.13 45.35,31.64 54,31.64C62.65,31.64 73.19,37.13 85.01,54C73.19,70.87 62.65,76.39 54,76.39C45.35,76.39 34.8,70.87 22.99,54Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.9"
+        android:fillColor="#00000000"
+        android:pathData="M54,41.55m-12.45,0a12.45,12.45 0,1 1,24.9 0a12.45,12.45 0,1 1,-24.9 0" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.67"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M57.48,57.48C61.69,61.69 64.88,64.33 68.06,66.23" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M70.87,67.81m-1.79,0a1.79,1.79 0,1 1,3.58 0a1.79,1.79 0,1 1,-3.58 0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,54m-6.12,0a6.12,6.12 0,1 1,12.24 0a6.12,6.12 0,1 1,-12.24 0" />
 </vector>
