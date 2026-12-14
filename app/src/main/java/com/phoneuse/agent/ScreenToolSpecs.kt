@@ -207,7 +207,8 @@ internal object ScreenToolSpecs {
         ),
         ToolSpec(
             "screenshot",
-            "Capture a screenshot together with the current screen elements.",
+            "Capture a screenshot together with the current screen elements. Text is the default; call this when " +
+                "the visual is the answer — colors, images, maps, layout.",
             schema(),
         ),
         ToolSpec(
@@ -240,7 +241,11 @@ internal object ScreenToolSpecs {
             "Look at the phone's current screen (element tree), optionally with a screenshot. Call it when you need the phone state; the envelope adds the foreground app, the window chain and the session's snapshot trace.",
             schema(
                 props = mapOf(
-                    "screenshot" to prop("boolean", "Also capture a screenshot."),
+                    "screenshot" to prop(
+                        "boolean",
+                        "Also capture a screenshot. Text only is the default: set true when you need to check the " +
+                            "visual — colors, images, maps, layout. The screenshot rides with the reply (slower, more tokens).",
+                    ),
                     "since" to prop(
                         "string",
                         "Diff against an earlier snapshot (@s1, s1 or 1): the reply adds the lines that changed " +

@@ -198,7 +198,7 @@ class SettingsStore internal constructor(
 
     /** Settings "답 소리 내어 읽기": replies are read aloud when a run ends; off by default. */
     val readAloud: Flow<Boolean> = store.data.map { it[READ_ALOUD] ?: false }
-    val screenContent: Flow<ScreenContent> = store.data.map { prefs -> enumOf(prefs[SCREEN_CONTENT], ScreenContent.ALL) }
+    val screenContent: Flow<ScreenContent> = store.data.map { prefs -> enumOf(prefs[SCREEN_CONTENT], ScreenContent.TEXT_ONLY) }
 
     /** Settings "폰 표면": the phone serves its tools over loopback MCP (see service/SurfaceSwitch); off until turned on. */
     val mcpSurface: Flow<Boolean> = store.data.map { it[MCP_SURFACE] ?: false }

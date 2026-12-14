@@ -355,6 +355,20 @@ class ToolExecutorTest {
         assertTrue(ex.execute(call("screenshot", "{}"), null).output.startsWith("ERROR: screenshots are off"))
     }
 
+    @Test fun textOnlyLetsTheModelAskForTheShotPerRead() = runTest {
+        val device = FakeDeviceController(listOf(base))
+        val ex = ToolExecutor(device, FakeUserGate(), screenshots = false)
+        val bare = ex.execute(call("get_screen", "{}"), null)
+        assertNull(bare.screenshot)
+        assertTrue(bare.output, bare.output.endsWith("screenshot:true)")) // the hint rides the text-only read
+        val asked = ex.execute(call("get_screen", """{"screenshot":true}"""), null)
+        assertNotNull(asked.screenshot) // the ask captures one shot past the setting
+        assertFalse(asked.output, asked.output.contains("screenshot:true"))
+        val scrolled = ex.execute(call("scroll", """{"direction":"down"}"""), asked.screen)
+        assertNull(scrolled.screenshot) // action results follow the setting: the tree only
+        assertTrue(scrolled.output, scrolled.output.endsWith("screenshot:true)"))
+    }
+
     @Test fun suggestedRunIsTaintedFromItsFirstStep() = runTest {
         // A side-button suggestion's prompt was written from screen text. AgentRunner marks the run
         // third-party before its first step, so a search typed or a link opened from it runs under taint and a

@@ -362,7 +362,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         val served = servedDevice(controller) { controller.snapshotServed() }
         return scope.launch {
             // The served screen follows the settings "모델에 보내는 화면 내용" like the model's own run:
-            // text-only keeps the shots out of the served content too.
+            // text-only keeps the shots out of the served content too — and the served get_screen's
+            // screenshot:true asks for one the same way the model's own does.
             val shots = com.phoneuse.app.AppGraph.settings.screenContent.first() == com.phoneuse.app.ScreenContent.ALL
             val http = McpHttp(
                 McpSurface(

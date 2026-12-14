@@ -136,13 +136,15 @@ class McpSurfaceTest {
         assertEquals("image", image["type"]!!.jsonPrimitive.content)
         assertEquals("image/jpeg", image["mimeType"]!!.jsonPrimitive.content)
         assertEquals("AQID", image["data"]!!.jsonPrimitive.content) // the fake's byteArrayOf(1,2,3) in base64
-        // 텍스트 경로 불변: a text-only run (the 글자만 setting) serves the same text, and nothing after it.
+        // 텍스트 경로: a text-only run (the 글자만 setting) serves the same text plus the one line that
+        // reminds the model of the ask — and nothing after it.
         val bare = McpSurface(
             ToolExecutor(FakeDeviceController(listOf(before)), FakeUserGate(), screenshots = false),
             measure = { shots += it },
         ).handle(call("get_screen", "{}"))!!["result"]!!.jsonObject
         assertEquals(1, (bare["content"] as JsonArray).size)
-        assertEquals(prose, bare.text())
+        assertTrue(bare.text(), bare.text().startsWith(prose))
+        assertTrue(bare.text(), bare.text().endsWith("screenshot:true)"))
         // 측정 로그: the served call is measured — the text's size and lines, the image's state.
         assertEquals("MCP_MEASURE: get_screen text=${prose.length}chars lines=${prose.lines().size} image=4chars", shots[0])
         assertTrue(shots[1], shots[1].endsWith(" image=none"))

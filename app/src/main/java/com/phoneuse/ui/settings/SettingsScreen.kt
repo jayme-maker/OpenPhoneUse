@@ -203,7 +203,7 @@ fun SettingsScreen(
     val voice by settings.voiceLanguage.collectAsState(SettingsStore.DEFAULT_VOICE_LANGUAGE)
     val dictationWait by settings.dictationWaitSeconds.collectAsState(SettingsStore.DEFAULT_DICTATION_WAIT_SECONDS)
     val readAloud by settings.readAloud.collectAsState(false)
-    val screenContent by settings.screenContent.collectAsState(ScreenContent.ALL)
+    val screenContent by settings.screenContent.collectAsState(ScreenContent.TEXT_ONLY)
     val surfaceOn by settings.mcpSurface.collectAsState(false)
 
     if (permissionsOpen) {
@@ -474,7 +474,10 @@ fun SettingsScreen(
             ) { seconds -> scope.launch { settings.setDictationWaitSeconds(seconds) } }
             Choice.SCREEN -> ChoiceDialog(
                 tr("Screen content sent to the model", "모델에 보내는 화면 내용"), SCREEN_LABELS, screenContent, close,
-                note = tr("With ‘Text only’, no screenshots are sent, just the text and structure of the screen. Screens made only of images get harder to handle.", "‘글자만’이면 화면 캡처는 보내지 않고 화면의 글자와 구조만 보내요. 그림으로만 된 화면은 다루기 어려워져요."),
+                note = tr(
+                    "With ‘Text only’, reads carry the text and structure of the screen, not the capture — the model asks for a screenshot when the answer needs the visual. Screens made only of images get harder to handle.",
+                    "‘글자만’이면 읽기에 화면의 글자와 구조만 담겨요 — 캡처는 모델이 시각 확인이 필요할 때 요청해요. 그림으로만 된 화면은 다루기 어려워져요.",
+                ),
             ) { v -> scope.launch { settings.setScreenContent(v) } }
             Choice.PERMISSION -> ChoiceDialog(
                 tr("Permission mode", "권한 모드"), PERMISSION_LABELS, permissionMode, close,

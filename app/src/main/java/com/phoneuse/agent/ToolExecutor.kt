@@ -119,7 +119,11 @@ class ToolExecutor(
      * DELETE asks unless the user asked for that deletion ([deleteSkips]).
      */
     confirmSend: Boolean = true,
-    /** Settings "모델에 보내는 화면 내용: 글자만": false keeps screenshots out of the run (the screen tree still goes). */
+    /**
+     * Settings "모델에 보내는 화면 내용": false (글자만, the default) sends the tree alone with each read and action
+     * result; the model can still ask for one shot per read (get_screen's screenshot:true) — the only way past
+     * the setting. True (전부) sends the marked screenshot with every read, as before.
+     */
     private val screenshots: Boolean = true,
     /**
      * An earlier run of this conversation read third-party text (ChatRepository.thirdPartySeen): its
@@ -369,9 +373,10 @@ class ToolExecutor(
     /** The live screen's hash (see [DeviceController.screenHash]). */
     suspend fun liveScreenHash(): Int? = device.screenHash()
 
-    suspend fun observe(): ToolResult {
+    /** [asked]: the model asked for this read's screenshot (get_screen's screenshot:true) — one capture past 글자만. */
+    suspend fun observe(asked: Boolean = false): ToolResult {
         markThirdParty()
-        return screenResult("", refresh())
+        return screenResult("", refresh(), asked)
     }
 
     /**
@@ -508,7 +513,8 @@ class ToolExecutor(
          * Both are additive: the envelope's own keys stay, the diff and the drill only add.
          */
         private suspend fun getScreen(args: JsonObject): ToolResult {
-            val base = observe()
+            // The model's ask rides the read: screenshot:true captures once even under the 글자만 setting.
+            val base = observe(args.bool("screenshot") == true)
             val screen = base.screen ?: return base
             val rootArg = args.str("root")
             val sinceArg = args.str("since")
@@ -1377,7 +1383,7 @@ class ToolExecutor(
     }
 
     private suspend fun screenshotTool(): ToolResult {
-        if (!screenshots) return error("screenshots are off in settings (text only); use get_screen")
+        if (!screenshots) return error("screenshots are off in settings (text only); use get_screen with screenshot:true")
         val (screen, shot) = checkedScreen(readNow(), Capture.PLAIN)
         return ToolResult("OK\n\n# Screen\n${screen.refText}", screen, shot, null, fact = ActionFact.Read)
     }
@@ -1473,11 +1479,18 @@ class ToolExecutor(
     private suspend fun settled(head: String, afterTool: String? = null, baseline: CompressedScreen? = null): ToolResult =
         screenResult(head, refresh(afterTool, baseline))
 
-    private suspend fun screenResult(head: String, screen: CompressedScreen): ToolResult {
+    /**
+     * The screen read's result: the tree always, the marked shot when the setting sends it or the read asked
+     * for it — and, when no shot rides along, the one line that reminds the model it can ask for one.
+     */
+    private suspend fun screenResult(head: String, screen: CompressedScreen, asked: Boolean = false): ToolResult {
         val prefix = if (head.isEmpty()) "# Screen\n" else "$head\n\n# Screen\n"
         return try {
-            val (visible, image) = checkedScreen(screen, if (screenshots) Capture.MARKED else Capture.PROBE)
-            ToolResult(prefix + visible.refText, visible, image, null, fact = ActionFact.Read)
+            val (visible, image) = checkedScreen(screen, if (screenshots || asked) Capture.MARKED else Capture.PROBE)
+            val hint = if (image == null) "\n" + tr(
+                "Need the visual? get_screen with screenshot:true", "시각 확인이 필요하면 get_screen(screenshot:true)",
+            ) else ""
+            ToolResult(prefix + visible.refText + hint, visible, image, null, fact = ActionFact.Read)
         } catch (e: WithheldScreen) {
             withheldResult(prefix, e.screen)
         }
