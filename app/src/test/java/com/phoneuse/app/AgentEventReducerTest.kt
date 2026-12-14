@@ -9,6 +9,7 @@ import com.phoneuse.chat.PlanStatus
 import com.phoneuse.overlay.AgentPhase
 import com.phoneuse.overlay.AgentUiState
 import com.phoneuse.overlay.StepInfo
+import com.phoneuse.overlay.ToastKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -115,5 +116,41 @@ class AgentEventReducerTest {
         val fin = reduce(done, AgentEvent.Finished("끝"))
         assertEquals(AgentPhase.IDLE, fin.phase)
         assertEquals(listOf("com.kakao.talk"), fin.summary?.apps) // the summary outlives the run's last event
+    }
+
+    @Test fun aStepToastsWhileTheRunWorks() {
+        val acting = reduce(start, AgentEvent.Acting("탭: 설정"))
+        assertEquals("탭: 설정", acting.toast?.text)
+        assertEquals(ToastKind.WORK, acting.toast?.kind)
+        // The card's answer and the model's text do not announce themselves.
+        assertEquals(acting, reduce(acting, AgentEvent.StepDetail(1, "결과", null)))
+    }
+
+    @Test fun resultsWarnAndWarnBack() {
+        val tapped = reduce(start, AgentEvent.DeviceTaskDone("com.kakao.talk", listOf("탭", "보내기"), "끝"))
+        assertEquals("탭 · 보내기", tapped.toast?.text)
+        assertEquals(ToastKind.GOOD, tapped.toast?.kind)
+        val fail = reduce(start, AgentEvent.Failed("앗"))
+        assertEquals(ToastKind.WARN, fail.toast?.kind)
+        assertEquals("중단됨", reduce(start, AgentEvent.Cancelled).toast?.text)
+        assertEquals(ToastKind.GOOD, reduce(tapped, AgentEvent.Finished("끝")).toast?.kind)
+    }
+
+    @Test fun thePlanToastsTheStepItIsOn() {
+        val plan = PlanRevision(
+            listOf(
+                PlanItem("앱 열기", PlanStatus.DONE),
+                PlanItem("카톡 켜기", PlanStatus.IN_PROGRESS),
+                PlanItem("문자 보내기", PlanStatus.PENDING),
+            ),
+        )
+        assertEquals("카톡 켜기", reduce(start, AgentEvent.PlanUpdated(plan)).toast?.text)
+    }
+
+    @Test fun nothingToastsForTheRunAlone() {
+        assertNull(toastOf(AgentEvent.Thinking))
+        assertNull(toastOf(AgentEvent.Log("hi")))
+        assertNull(toastOf(AgentEvent.Usage(1, 2, 3, 4)))
+        assertNull(reduce(start, AgentEvent.Thinking).toast)
     }
 }

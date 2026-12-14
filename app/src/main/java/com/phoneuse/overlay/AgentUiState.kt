@@ -5,6 +5,12 @@ import com.phoneuse.risk.RiskCategory
 
 enum class AgentPhase { IDLE, THINKING, ACTING, WAITING_USER }
 
+/** How a toast reads: the run is working, it landed something, or it needs a look. */
+enum class ToastKind { WORK, GOOD, WARN }
+
+/** One toast; [id] so the same text twice still toasts again. */
+data class RunToast(val text: String, val kind: ToastKind = ToastKind.WORK, val id: Long = 0)
+
 /** [id] identifies one request; taps carry it so a stale card cannot answer a newer request. */
 sealed interface DockCard {
     val id: Long
@@ -14,7 +20,14 @@ sealed interface DockCard {
     data class HandOff(val reason: String, override val id: Long = 0) : DockCard
 }
 
-/** [lines] holds the most recent progress lines (the dock shows at most the last three). */
+/** The short line a card puts on the toast: what the run is waiting for. */
+fun DockCard.prompt(): String = when (this) {
+    is DockCard.Confirm -> tr("Needs your approval", "승인 필요")
+    is DockCard.Ask -> question
+    is DockCard.HandOff -> reason
+}
+
+/** [lines] holds the most recent progress lines (the work view's detail shows the last of them). */
 data class AgentUiState(
     val phase: AgentPhase = AgentPhase.IDLE,
     val lines: List<String> = emptyList(),
@@ -29,7 +42,17 @@ data class AgentUiState(
     val failed: String? = null,
     /** Where the last touch landed, in screen pixels; the thumbnail's dot keeps it after the mark fades. */
     val touch: Pair<Int, Int>? = null,
+    /** The last thing worth announcing; the strip's toast shows it and fades it out (see [withToast]). */
+    val toast: RunToast? = null,
 )
+
+/** Puts [text] on the toast with a fresh id, so an identical text still toasts again. */
+fun AgentUiState.withToast(kind: ToastKind, text: String): AgentUiState =
+    copy(toast = RunToast(text, kind, (toast?.id ?: 0L) + 1L))
+
+/** The strip's progress line is up while the run is on and the user is not driving the phone themselves. */
+fun stripLive(state: AgentUiState): Boolean =
+    state.phase != AgentPhase.IDLE && state.card !is DockCard.HandOff
 
 /** Sends to the displayed question or running task. A refused submission stays in the composer. */
 fun submitDockText(
@@ -42,12 +65,6 @@ fun submitDockText(
     if (t.isEmpty()) return false
     return if (card is DockCard.Ask) answer(card.id, t) else steer(t)
 }
-
-/**
- * Whether the dock shows as one line (status and Stop) instead of the full panel (#18). Only while the run needs
- * nothing from the user: a confirmation, a question or a refused instruction brings the full panel back.
- */
-fun compactDock(collapsed: Boolean, card: DockCard?, sendRefused: Boolean): Boolean = collapsed && card == null && !sendRefused
 
 fun RiskCategory.koreanName(): String = when (this) {
 

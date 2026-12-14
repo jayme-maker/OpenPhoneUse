@@ -56,14 +56,14 @@ import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 /**
- * Three accessibility-overlay windows, bottom to top: touch blocker, border glow, steering dock.
- * All window mutations happen on the main thread.
+ * Four accessibility-overlay windows: touch blocker, border glow, the top strip (progress, card, toast) and
+ * the work view. All window mutations happen on the main thread.
  */
 class OverlayManager(private val service: PhoneUseAccessibilityService) : OverlayHooks, CardSink {
 
     override val state = MutableStateFlow(AgentUiState())
 
-    /** Bumped to ask the dock to drop text-field focus; the dock clears focus on every change. */
+    /** Bumped to ask the strip to drop text-field focus; it clears focus on every change. */
     private val focusClears = MutableStateFlow(0)
 
     var onStop: () -> Unit = {}
@@ -83,15 +83,17 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     private var blocker: View? = null
     private var border: ComposeView? = null
-    private var dock: ComposeView? = null
+    private var strip: ComposeView? = null
     private var blockerParams: WindowManager.LayoutParams? = null
     private var borderParams: WindowManager.LayoutParams? = null
-    private var dockParams: WindowManager.LayoutParams? = null
-    private var dockFitInsets = 0
+    private var stripParams: WindowManager.LayoutParams? = null
 
     /** The work view (mini): a small translucent window over the others, see [addMiniView]. */
     private var mini: ComposeView? = null
     private var miniParams: WindowManager.LayoutParams? = null
+
+    /** Where the work view was left, without the strip's height; [applyMiniOffset] adds that back. */
+    private var miniBaseY = 0
     private var miniHideDepth = 0
     private var miniPlacedOnce = false
     private var miniAutoShow by mutableStateOf(true)
@@ -116,13 +118,13 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private var handoffWindows = HandoffWindows()
     private var handoffSize by mutableStateOf<IntSize?>(null)
 
-    /** The dock folded to one line (#18); kept across runs until the app process ends. */
-    private var dockCollapsed by mutableStateOf(false)
+    /** The strip's last (phase, card): the flags below are applied when either changes. */
+    private var stripKey: Pair<AgentPhase, DockCard?>? = null
     private var passDepth = 0
-    private var dockHideDepth = 0
+    private var stripHideDepth = 0
     private var captureDepth = 0
 
-    /** While the voice sheet is up for the dock's 🎤: the dock hides and touches pass to it. */
+    /** While the voice sheet is up for the card's 🎤: the strip hides and touches pass to it. */
     private var voiceRequest: Int? = null
     private val listening: Boolean get() = voiceRequest != null
     private var closing = false
@@ -171,27 +173,33 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         border = borderView
         borderParams = gp
 
-        val dp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
+        val sp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            DOCK_BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            STRIP_BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.BOTTOM
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            // Placed under the status bar by hand ([positionStrip]); fitting insets would fight that.
+            fitInsetsTypes = 0
+            title = "PhoneUse strip"
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             @Suppress("DEPRECATION") // the replacement (setFitInsetsTypes) does not cover IME resizing on API 30
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-            title = "PhoneUse dock"
         }
         val draft = PanelDraft(conversationId)
         panelDraft = draft
-        val dockView = composeView {
+        val stripView = composeView {
             val s by state.collectAsState()
             val clears by focusClears.collectAsState()
             val auto by miniStore.autoShow.collectAsState()
             val handoff = s.card as? DockCard.HandOff
             SideEffect { setHandoff(handoff?.id) }
-            DockContent(
+            // The strip's flags follow the run: its step line is up while the run is on and not in the user's hands.
+            SideEffect { val k = s.phase to s.card; if (k != stripKey) { stripKey = k; applyState() } }
+            StripContent(
                 state = s,
                 draft = draft.value,
                 onDraftChange = { draft.value = it },
@@ -209,23 +217,66 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                     if (handoff != null && state.value.card == handoff) moveHandoff()
                 },
                 handoffSize = handoffSize,
-                collapsed = dockCollapsed,
-                onCollapse = { dockCollapsed = it },
                 autoShow = auto,
                 onAutoShow = { miniStore.setAutoShow(it) },
+                onBodyHeight = { h -> if (h != stripBodyHeight) { stripBodyHeight = h; applyMiniOffset() } },
             )
         }
-        wm.addView(dockView, dp)
-        dock = dockView
-        dockParams = dp
-        dockFitInsets = dp.fitInsetsTypes
-        dockView.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
-            if (r - l != oldR - oldL || b - t != oldB - oldT) positionHandoff()
+        wm.addView(stripView, sp)
+        strip = stripView
+        stripParams = sp
+        positionStrip()
+        stripView.addOnLayoutChangeListener { v, l, t, r, b, oldL, oldT, oldR, oldB ->
+            if (r - l != oldR - oldL || b - t != oldB - oldT) {
+                positionStrip()
+                positionHandoff()
+                applyMiniOffset()
+            }
         }
         addMiniView()
 
         displayManager.registerDisplayListener(displayListener, main)
         applyState()
+    }
+
+    /** Main thread. Puts the strip under the status bar; while the user drives, [positionHandoff] owns the spot. */
+    private fun positionStrip() = onMain {
+        val v = strip ?: return@onMain
+        val p = stripParams ?: return@onMain
+        if (handoffId != null) return@onMain
+        val density = service.resources.displayMetrics.density
+        val y = topInset() + (STRIP_MARGIN_DP * density).roundToInt()
+        if (p.y != y) {
+            p.y = y
+            update(v, p)
+        }
+    }
+
+    /** The display's top edge below the status bar and cutout, in display pixels. */
+    private fun topInset(): Int {
+        val m = wm.currentWindowMetrics
+        val insets = m.windowInsets.getInsetsIgnoringVisibility(
+            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+        )
+        return m.bounds.top + insets.top
+    }
+
+    /**
+     * How tall the strip's own part is (step line and card), reported by [StripContent]; the toast hangs below.
+     * shortcut: it lands a frame after the strip draws, so the work view follows one frame late; read the height
+     * off the window instead if a visible jump ever shows.
+     */
+    private var stripBodyHeight = 0
+
+    /** Keeps the work view below the strip, however tall the strip has become. */
+    private fun applyMiniOffset() = onMain {
+        val v = mini ?: return@onMain
+        val p = miniParams ?: return@onMain
+        val y = miniBaseY + stripBodyHeight
+        if (p.y != y) {
+            p.y = y
+            update(v, p)
+        }
     }
 
     /**
@@ -239,19 +290,20 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            DOCK_BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            STRIP_BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = place?.x ?: 0
-            y = place?.y ?: 0
+            y = (place?.y ?: 0) + stripBodyHeight
             title = "PhoneUse mini view"
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         miniExpanded = false
         miniFolded = false
         miniPlacedOnce = false
+        miniBaseY = place?.y ?: 0
         val view = composeView {
             val s by state.collectAsState()
             val auto by miniStore.autoShow.collectAsState()
@@ -298,14 +350,15 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         miniParams = mp
     }
 
-    /** The first spot with nothing remembered: the top-right corner, below the status bar. */
+    /** The first spot with nothing remembered: the top-right corner, below the strip. */
     private fun placeMiniAtTopRight(v: View) {
         val p = miniParams ?: return
         val m = wm.currentWindowMetrics
         val insets = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
         val margin = (12 * service.resources.displayMetrics.density).roundToInt()
         p.x = (m.bounds.width() - insets.right - v.width - margin).coerceAtLeast(0)
-        p.y = insets.top + margin
+        miniBaseY = topInset() + margin
+        p.y = miniBaseY + stripBodyHeight
         update(v, p)
     }
 
@@ -313,11 +366,11 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private fun moveMini(dx: Float, dy: Float) = onMain {
         val v = mini ?: return@onMain
         val p = miniParams ?: return@onMain
-        val m = wm.currentWindowMetrics
         val (nx, ny) = clampMini(p.x + dx.roundToInt(), p.y + dy.roundToInt(), v.width, v.height, displayArea())
         if (p.x != nx || p.y != ny) {
             p.x = nx
             p.y = ny
+            miniBaseY = ny - stripBodyHeight
             update(v, p)
         }
     }
@@ -326,17 +379,19 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private fun saveMiniPlacement() = onMain {
         val v = mini ?: return@onMain
         val p = miniParams ?: return@onMain
-        if (miniStore.placement.value == MiniPlacement(p.x, p.y, v.width)) return@onMain
-        miniStore.savePlacement(p.x, p.y, v.width)
+        val base = MiniPlacement(p.x, p.y - stripBodyHeight, v.width)
+        if (miniStore.placement.value == base) return@onMain
+        miniStore.savePlacement(base.x, base.y, base.width)
     }
 
     /** Applies a remembered spot; skipped while the view is expanded across the screen. */
     private fun applyMiniPlacement(place: MiniPlacement) = onMain {
         val v = mini ?: return@onMain
         val p = miniParams ?: return@onMain
-        if (miniExpanded || (p.x == place.x && p.y == place.y)) return@onMain
+        if (miniExpanded || (p.x == place.x && p.y == place.y + stripBodyHeight)) return@onMain
         p.x = place.x
-        p.y = place.y
+        p.y = place.y + stripBodyHeight
+        miniBaseY = place.y
         update(v, p)
     }
 
@@ -372,16 +427,20 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         if (!shown) return@onMain
         shown = false
         displayManager.unregisterDisplayListener(displayListener)
-        for (v in listOfNotNull(dock, border, blocker, mini)) runCatching { wm.removeView(v) }
-        dock = null
+        for (v in listOfNotNull(strip, border, blocker, mini)) runCatching { wm.removeView(v) }
+        strip = null
         border = null
         blocker = null
         mini = null
         blockerParams = null
         borderParams = null
-        dockParams = null
+        stripParams = null
         miniParams = null
+        miniBaseY = 0
         miniHideDepth = 0
+        stripHideDepth = 0
+        stripBodyHeight = 0
+        stripKey = null
         shots.value = null
         inputFocusable = false
         voiceRequest?.let(VoiceBridge::interrupt)
@@ -447,28 +506,28 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     override suspend fun <T> passThrough(starts: List<Pair<Int, Int>>, block: suspend () -> T): T {
         if (!shown) return block()
-        var hidesDock = false
+        var hidesStrip = false
         var hidesMini = false
         var entered = false
         try {
             // Not cancellable: the increment and the finally below must stay balanced.
             withContext(NonCancellableMain) {
                 dropInputFocus()
-                hidesDock = starts.any { (x, y) -> isInDock(x, y) }
+                hidesStrip = starts.any { (x, y) -> isInStrip(x, y) }
                 hidesMini = starts.any { (x, y) -> isInMini(x, y) }
                 passDepth++
-                if (hidesDock) dockHideDepth++
+                if (hidesStrip) stripHideDepth++
                 if (hidesMini) miniHideDepth++
                 entered = true
                 applyState()
             }
-            awaitBlockerApplied(alsoDock = hidesDock, alsoMini = hidesMini)
+            awaitBlockerApplied(alsoStrip = hidesStrip, alsoMini = hidesMini)
             return block()
         } finally {
             if (entered) {
                 withContext(NonCancellableMain) {
                     passDepth = (passDepth - 1).coerceAtLeast(0)
-                    if (hidesDock) dockHideDepth = (dockHideDepth - 1).coerceAtLeast(0)
+                    if (hidesStrip) stripHideDepth = (stripHideDepth - 1).coerceAtLeast(0)
                     if (hidesMini) miniHideDepth = (miniHideDepth - 1).coerceAtLeast(0)
                     applyState()
                 }
@@ -485,8 +544,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 entered = true
                 applyState()
             }
-            // The dock and glow must be gone from the screen, not just marked hidden: wait for their next frame.
-            awaitFramesCommitted(listOfNotNull(dock, border, mini))
+            // The strip and glow must be gone from the screen, not just marked hidden: wait for their next frame.
+            awaitFramesCommitted(listOfNotNull(strip, border, mini))
             delay(APPLY_DELAY_MS)
             return block()
         } finally {
@@ -504,10 +563,10 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
      * out with them), then one more frame for input to follow. A fixed delay was not enough on a busy phone:
      * the gesture landed on the blocker and was lost while it reported success.
      */
-    private suspend fun awaitBlockerApplied(alsoDock: Boolean = false, alsoMini: Boolean = false) {
-        // A tap under the dock (a bottom bar's Delete, a camera shutter) also waits for the dock to stop taking
-        // touches; waiting for the blocker alone let the gesture land on the dock and vanish while reporting OK.
-        awaitFramesCommitted(listOfNotNull(blocker, dock.takeIf { alsoDock }, mini.takeIf { alsoMini }))
+    private suspend fun awaitBlockerApplied(alsoStrip: Boolean = false, alsoMini: Boolean = false) {
+        // A tap under the strip (a top bar's back arrow) also waits for it to stop taking touches; waiting for
+        // the blocker alone let the gesture land on the strip and vanish while reporting OK.
+        awaitFramesCommitted(listOfNotNull(blocker, strip.takeIf { alsoStrip }, mini.takeIf { alsoMini }))
         delay(APPLY_DELAY_MS)
     }
 
@@ -546,7 +605,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         if (changed) delay(APPLY_DELAY_MS)
     }
 
-    /** Main thread. Makes the dock non-focusable again and clears its text-field focus. True if it was focusable. */
+    /** Main thread. Makes the strip non-focusable again and clears its text-field focus. True if it was focusable. */
     private fun dropInputFocus(): Boolean {
         focusClears.value++
         if (!inputFocusable) return false
@@ -555,13 +614,13 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         return true
     }
 
-    private fun isInDock(x: Int, y: Int): Boolean {
-
-        val d = dock ?: return false
-        if (d.visibility != View.VISIBLE) return false
+    /** Whether an agent gesture starts under the strip (then it stops taking touches for its duration). */
+    private fun isInStrip(x: Int, y: Int): Boolean {
+        val s = strip ?: return false
+        if (s.visibility != View.VISIBLE) return false
         val loc = IntArray(2)
-        d.getLocationOnScreen(loc)
-        return Rect(loc[0], loc[1], loc[0] + d.width, loc[1] + d.height).contains(x, y)
+        s.getLocationOnScreen(loc)
+        return hitStrip(Bounds(loc[0], loc[1], loc[0] + s.width, loc[1] + s.height), x, y)
     }
 
     private fun setInputFocusable(focusable: Boolean) {
@@ -573,26 +632,17 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     private fun setHandoff(id: Long?) {
         if (!shown || handoffId == id) return
-        val params = dockParams ?: return
         handoffId = id
         handoffAtBottom = false
         movedFrom = null
         handoffWindows = HandoffWindows()
         handoffSize = null
-        params.y = 0
-        params.x = 0
-        params.width = if (id == null) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT
-        params.gravity = if (id == null) Gravity.BOTTOM else Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        // Handoff positions use display coordinates. Apply the safe insets once, in positionHandoff.
-        params.flags = withFlag(params.flags, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, id != null)
-        params.fitInsetsTypes = if (id == null) dockFitInsets else 0
-        params.layoutInDisplayCutoutMode = if (id == null) {
-            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-        } else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         if (id != null) {
             inputFocusable = false
             service.refreshIgnoredWindows()
             positionHandoff()
+        } else {
+            positionStrip()
         }
         applyState()
     }
@@ -618,7 +668,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     }
 
     private fun moveHandoff() {
-        val v = dock ?: return
+        val v = strip ?: return
         val loc = IntArray(2)
         v.getLocationOnScreen(loc)
         // Even a control absent from the tree can be reached by vacating the current touch region.
@@ -627,8 +677,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     private fun positionHandoff(moveFrom: Bounds? = null) {
         if (handoffId == null) return
-        val v = dock ?: return
-        val p = dockParams ?: return
+        val v = strip ?: return
+        val p = stripParams ?: return
         val metrics = wm.currentWindowMetrics
         val display = metrics.bounds
         val insets = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -654,7 +704,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         val avoid = controls.targets + listOfNotNull(dialog, movedFrom)
         val containers = controls.containers + listOfNotNull(ime?.takeUnless { it.contains(usable) })
         val y = handoffBarTop(
-            usable, v.width, v.height, avoid, handoffAtBottom, containers, clearance = (8 * density).roundToInt(),
+            usable, v.width, stripBodyHeight, avoid, handoffAtBottom, containers, clearance = (8 * density).roundToInt(),
         ) - display.top
         val x = usable.centerX - display.centerX()
         if (p.x != x || p.y != y) {
@@ -676,13 +726,15 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         // Hidden for a capture by alpha, not visibility: the view keeps drawing (an empty frame), so the frame
         // commit that awaitFramesCommitted waits for comes promptly.
         border?.alpha = if (captureDepth > 0) 0f else 1f
-        dock?.let { v ->
-            val p = dockParams ?: return@let
+        strip?.let { v ->
+            val p = stripParams ?: return@let
             p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, !inputFocusable)
-            val dockHidden = dockHideDepth > 0 || listening
-            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, dockHidden)
+            // The step line is up while the run is on; the card's buttons are always worth a touch.
+            val live = stripLive(state.value)
+            val hidden = stripHideDepth > 0 || (!live && state.value.card == null)
+            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden)
             // Hidden by alpha, not visibility, like the border: it keeps drawing, so its frame commit comes promptly.
-            v.alpha = if (captureDepth > 0 || dockHidden) 0f else 1f
+            v.alpha = if (captureDepth > 0 || stripHideDepth > 0 || listening) 0f else 1f
             update(v, p)
         }
         mini?.let { v ->
@@ -707,17 +759,17 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     /** Re-applies layout params after a display change (fold/unfold, rotation). */
     private fun relayout() {
+        positionStrip()
         positionHandoff()
         blocker?.let { v -> blockerParams?.let { update(v, it) } }
         border?.let { v -> borderParams?.let { update(v, it) } }
-        dock?.let { v -> dockParams?.let { update(v, it) } }
+        strip?.let { v -> stripParams?.let { update(v, it) } }
         mini?.let { v ->
             miniParams?.let { p ->
-                val (nx, ny) = clampMini(p.x, p.y, v.width, v.height, displayArea())
-                if (nx != p.x || ny != p.y) {
-                    p.x = nx
-                    p.y = ny
-                }
+                val (nx, ny) = clampMini(p.x, miniBaseY, v.width, v.height, displayArea())
+                miniBaseY = ny
+                p.x = nx
+                p.y = ny + stripBodyHeight
                 update(v, p)
             }
         }
@@ -764,7 +816,9 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         const val APPLIED_TIMEOUT_MS = 400L
         /** How long a touch mark stays on screen. */
         const val TOUCH_MARK_MS = 700L
-        const val DOCK_BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+        /** The gap between the status bar and the strip. */
+        const val STRIP_MARGIN_DP = 8
+        const val STRIP_BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
         val NonCancellableMain = Dispatchers.Main + kotlinx.coroutines.NonCancellable
     }
 }

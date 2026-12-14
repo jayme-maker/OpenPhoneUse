@@ -83,7 +83,8 @@ class OverlayUserGate(private val overlay: CardSink) : UserGate {
         // The overlay may have closed between the check and publishing the request.
         if (overlay.isClosed) request.answer.completeExceptionally(ServiceUnavailableException())
         val previousPhase = overlay.state.value.phase
-        overlay.state.update { it.copy(phase = AgentPhase.WAITING_USER, card = makeCard(request.id)) }
+        val card = makeCard(request.id)
+        overlay.state.update { it.copy(phase = AgentPhase.WAITING_USER, card = card).withToast(ToastKind.WORK, card.prompt()) }
         try {
             request.answer.await()
         } finally {

@@ -1,12 +1,15 @@
 package com.phoneuse.overlay
 
 import com.phoneuse.i18n.tr
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,17 +21,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -58,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.phoneuse.screen.Bounds
 import com.phoneuse.ui.chat.CardHeader
 import com.phoneuse.ui.chat.ConfirmDetails
 import com.phoneuse.ui.chat.OptionButtons
@@ -145,14 +146,36 @@ private fun DrawScope.drawInnerGlow(edgeColor: Color, softColor: Color) {
     )
 }
 
+/** How wide the strip, its card and its toast grow before the text cuts off. */
+internal val STRIP_MAX_WIDTH = 340.dp
+
+/** How long a toast stays under the strip before it fades out. */
+internal const val TOAST_MS = 2400L
+
+private const val TOAST_FADE_MS = 200
+
+private val STRIP_SHAPE = RoundedCornerShape(20.dp)
+private val CARD_SHAPE = RoundedCornerShape(16.dp)
+private val TOAST_SHAPE = RoundedCornerShape(14.dp)
+
+/** The mark a toast wears: the run working, a result landed, or something to look at. */
+fun toastMark(kind: ToastKind): String = when (kind) {
+    ToastKind.WORK -> "⚙"
+    ToastKind.GOOD -> "✓"
+    ToastKind.WARN -> "⚠"
+}
+
+/** The strip's touch rule, the work view's: it takes a touch only inside its own bounds. */
+fun hitStrip(area: Bounds?, x: Int, y: Int): Boolean = area?.containsPoint(x, y) == true
+
 /**
- * The docked panel at the bottom of the screen while the agent works (OverlayRunning board): status and
- * a stop chip, the last three log lines, and an input to steer. A question card takes the panel's place
- * (OverlayConfirm board), with the input and stop below it.
+ * The strip along the top of the screen while the agent works — it took the bottom dock's place (#B13): the
+ * run's step and Stop, the card's buttons and an input when the run needs something, and the toast under it.
+ * The work screen below stays visible; only events announce themselves.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DockContent(
+fun StripContent(
     state: AgentUiState,
     draft: TextFieldValue,
     onDraftChange: (TextFieldValue) -> Unit,
@@ -164,23 +187,13 @@ fun DockContent(
     onVoice: () -> Unit = {},
     onMoveHandoff: () -> Unit = {},
     handoffSize: IntSize? = null,
-    collapsed: Boolean = false,
-    onCollapse: (Boolean) -> Unit = {},
     autoShow: Boolean = true,
     onAutoShow: (Boolean) -> Unit = {},
+    /** The height of the strip's own part (step line and card), without the toast under it. */
+    onBodyHeight: (Int) -> Unit = {},
 ) {
     val card = state.card
-    if (card is DockCard.HandOff) {
-        HandoffBar(
-            card = card,
-            availableSize = handoffSize,
-            onMove = onMoveHandoff,
-            onDone = { onCardResult(card.id, OverlayUserGate.HAND_OFF_DONE) },
-            onStop = onStop,
-        )
-        return
-    }
-
+    val c = pu
     var wantKeyboard by remember { mutableStateOf(false) }
     var sendRefused by remember(draft.text) { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -218,79 +231,151 @@ fun DockContent(
         focusManager.clearFocus()
     }
 
-    if (compactDock(collapsed, card, sendRefused)) {
-        CompactDock(state.phase, onExpand = { onCollapse(false) }, onStop = onStop)
-        return
-    }
-
-    val c = pu
-    val border = when (card) {
-        is DockCard.Confirm -> card.category.look(c).border
-        null -> if (c.dark) c.line else c.accentBorder
-        else -> c.line
-    }
-    val shape = RoundedCornerShape(16.dp)
-
-    Box(
-        Modifier
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            .padding(start = 10.dp, end = 10.dp, bottom = 14.dp),
-    ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .shadow(16.dp, shape, ambientColor = Color(0x2E14161A), spotColor = Color(0x2E14161A))
-                .clip(shape)
-                .background(if (card == null) c.surface.copy(alpha = 0.96f) else c.surface)
-                .border(1.dp, border, shape)
-                .padding(
-                    start = if (card == null) 12.dp else 16.dp,
-                    end = if (card == null) 12.dp else 16.dp,
-                    top = if (card == null) 14.dp else 16.dp,
-                    bottom = if (card == null) 10.dp else 16.dp,
-                ),
-            verticalArrangement = Arrangement.spacedBy(if (card == null) 10.dp else 12.dp),
-        ) {
-            val input: @Composable (String, Boolean) -> Unit = { placeholder, stopInPill ->
-                InputPill(
-                    draft = draft,
-                    onText = onDraftChange,
-                    placeholder = placeholder,
-                    stopInPill = stopInPill,
-                    onSend = { send() },
+    Column(Modifier.widthIn(max = STRIP_MAX_WIDTH), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.onSizeChanged { onBodyHeight(it.height) }) {
+            var opened by remember { mutableStateOf(false) }
+            if (stripLive(state)) StripBar(state, opened, { opened = !opened }, onStop)
+            if (opened) AutoShowToggle(autoShow, onAutoShow, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))
+            if (card is DockCard.HandOff) {
+                HandoffBar(
+                    card = card,
+                    availableSize = handoffSize,
+                    onMove = onMoveHandoff,
+                    onDone = { onCardResult(card.id, OverlayUserGate.HAND_OFF_DONE) },
                     onStop = onStop,
-                    onVoice = onVoice,
-                    onFocus = { focused ->
-                        onInputFocus(focused)
-                        if (focused) wantKeyboard = true
-                    },
                 )
-            }
-            if (card == null) {
-                StatusHeader(state.phase, onStop, onCollapse = { onCollapse(true) })
-                LogLines(state)
-                input(tr("Add instruction…", "지시 추가…"), false)
-                Row(
-                    Modifier.align(Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
+            } else if (card != null) {
+                val border = if (card is DockCard.Confirm) card.category.look(c).border else c.line
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .shadow(16.dp, CARD_SHAPE, ambientColor = Color(0x2E14161A), spotColor = Color(0x2E14161A))
+                        .clip(CARD_SHAPE)
+                        .background(c.surface)
+                        .border(1.dp, border, CARD_SHAPE)
+                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(PuIcons.Lock, null, tint = c.textSub, modifier = Modifier.size(12.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(tr("Screen touch is locked while I work", "작업 중에는 화면 터치가 잠겨요"), fontSize = 11.5.sp, color = c.textSub)
+                    CardBody(card) { result -> onCardResult(card.id, result) }
+                    InputPill(
+                        draft = draft,
+                        onText = onDraftChange,
+                        placeholder = if (card is DockCard.Ask) tr("You can type another answer", "다른 답을 써도 돼요")
+                        else tr("Tell me if you want it different", "다르게 하려면 말해 주세요"),
+                        stopInPill = true,
+                        onSend = { send() },
+                        onStop = onStop,
+                        onVoice = onVoice,
+                        onFocus = { focused ->
+                            onInputFocus(focused)
+                            if (focused) wantKeyboard = true
+                        },
+                    )
+                    if (sendRefused) {
+                        Text(
+                            tr("Still here. Send again when the task finishes", "입력창에 남아 있어요. 작업이 끝나면 다시 보내 주세요"),
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            fontSize = 13.sp, color = c.textSub,
+                        )
+                    }
                 }
-                AutoShowToggle(autoShow, onAutoShow, Modifier.fillMaxWidth().padding(horizontal = 4.dp))
-            } else {
-                CardBody(card) { result -> onCardResult(card.id, result) }
-                input(if (card is DockCard.Ask) tr("You can type another answer", "다른 답을 써도 돼요") else tr("Tell me if you want it different", "다르게 하려면 말해 주세요"), true)
-            }
-            if (sendRefused) {
-                Text(
-                    tr("Still here. Send again when the task finishes", "입력창에 남아 있어요. 작업이 끝나면 다시 보내 주세요"),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    fontSize = 13.sp, color = c.textSub,
-                )
             }
         }
+        ToastPill(state.toast)
+    }
+}
+
+/**
+ * The strip's one line: where the run is and Stop. Everything the run does since toasts below it. Tapping the
+ * line opens the work view's switch, the one control the bottom dock used to carry.
+ */
+@Composable
+private fun StripBar(state: AgentUiState, opened: Boolean, onToggle: () -> Unit, onStop: () -> Unit) {
+    val c = pu
+    Row(
+        Modifier
+            .widthIn(max = STRIP_MAX_WIDTH)
+            .shadow(12.dp, STRIP_SHAPE, ambientColor = Color(0x2E14161A), spotColor = Color(0x2E14161A))
+            .clip(STRIP_SHAPE)
+            .background(c.surface.copy(alpha = 0.96f))
+            .border(1.dp, c.line, STRIP_SHAPE)
+            .clickable(role = Role.Button, onClickLabel = tr("Show the work view switch", "작업 뷰 스위치"), onClick = onToggle)
+            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        StatusDot(state.phase == AgentPhase.THINKING || state.phase == AgentPhase.ACTING)
+        Text(
+            miniStepText(state.step, state.lines.lastOrNull()).ifBlank { phaseLabel(state.phase) },
+            Modifier.weight(1f, fill = false),
+            fontSize = 13.5.sp,
+            fontWeight = FontWeight.Medium,
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (state.watching) WatchingChip()
+        Icon(
+            if (opened) PuIcons.ChevronUp else PuIcons.ChevronDown,
+            null,
+            tint = c.textSub,
+            modifier = Modifier.size(16.dp),
+        )
+        StopChip(onStop)
+    }
+}
+
+@Composable
+private fun WatchingChip() {
+    val c = pu
+    Text(
+        tr("Watching", "감독 중"),
+        Modifier.clip(RoundedCornerShape(8.dp)).background(c.accentSoft).padding(horizontal = 6.dp, vertical = 2.dp),
+        fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = c.accentText,
+    )
+}
+
+/** The event toast under the strip: it fades in, stays [TOAST_MS], then fades out. */
+@Composable
+internal fun ToastPill(toast: RunToast?) {
+    var shown by remember(toast) { mutableStateOf(toast != null) }
+    LaunchedEffect(toast) { if (toast != null) { delay(TOAST_MS); shown = false } }
+    AnimatedVisibility(shown, enter = fadeIn(tween(TOAST_FADE_MS)), exit = fadeOut(tween(TOAST_FADE_MS))) {
+        toast?.let { ToastRow(it) }
+    }
+}
+
+@Composable
+private fun ToastRow(toast: RunToast) {
+    val c = pu
+    Row(
+        Modifier
+            .widthIn(max = STRIP_MAX_WIDTH)
+            .shadow(10.dp, TOAST_SHAPE, ambientColor = Color(0x2E14161A), spotColor = Color(0x2E14161A))
+            .clip(TOAST_SHAPE)
+            .background(c.surface.copy(alpha = 0.96f))
+            .border(1.dp, c.line, TOAST_SHAPE)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            toastMark(toast.kind),
+            fontSize = 13.sp,
+            color = when (toast.kind) {
+                ToastKind.WORK -> c.text2
+                ToastKind.GOOD -> c.success
+                ToastKind.WARN -> c.danger
+            },
+        )
+        Text(
+            toast.text,
+            Modifier.weight(1f, fill = false),
+            fontSize = 13.sp,
+            color = c.text,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -299,79 +384,6 @@ internal fun phaseLabel(phase: AgentPhase): String = when (phase) {
     AgentPhase.ACTING -> tr("Operating the phone", "폰 조작 중")
     AgentPhase.WAITING_USER -> tr("Waiting for your answer", "답을 기다리는 중")
     AgentPhase.IDLE -> tr("Wrapping up", "정리 중")
-}
-
-/**
- * The folded dock (#18): one line with the status and Stop, so the app underneath stays visible, in landscape
- * above all. Tapping the line opens the full panel again.
- */
-@Composable
-private fun CompactDock(phase: AgentPhase, onExpand: () -> Unit, onStop: () -> Unit) {
-    val c = pu
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            .padding(bottom = 10.dp),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Row(
-            Modifier
-                .widthIn(max = 420.dp)
-                .shadow(12.dp, shape, ambientColor = Color(0x2E14161A), spotColor = Color(0x2E14161A))
-                .clip(shape)
-                .background(c.surface.copy(alpha = 0.96f))
-                .border(1.dp, c.line, shape)
-                .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable(role = Role.Button, onClickLabel = tr("Show the panel", "패널 펼치기"), onClick = onExpand)
-                    .padding(end = 8.dp)
-                    .height(36.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StatusDot(phase == AgentPhase.THINKING || phase == AgentPhase.ACTING)
-                Spacer(Modifier.width(10.dp))
-                Text(phaseLabel(phase), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = c.text, maxLines = 1)
-                Spacer(Modifier.width(6.dp))
-                Icon(PuIcons.ChevronUp, null, tint = c.textSub, modifier = Modifier.size(16.dp))
-            }
-            StopChip(onStop)
-        }
-    }
-}
-
-@Composable
-private fun StatusHeader(phase: AgentPhase, onStop: () -> Unit, onCollapse: () -> Unit) {
-    val c = pu
-    val live = phase == AgentPhase.THINKING || phase == AgentPhase.ACTING
-    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        StatusDot(live)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            phaseLabel(phase),
-            Modifier.weight(1f),
-            fontSize = 14.5.sp,
-            fontWeight = FontWeight.Medium,
-            color = c.text,
-        )
-        Box(
-            Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(role = Role.Button, onClickLabel = tr("Fold the panel", "패널 접기"), onClick = onCollapse)
-                .semantics { contentDescription = tr("Fold the panel", "패널 접기") },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(PuIcons.ChevronDown, null, tint = c.textSub, modifier = Modifier.size(18.dp))
-        }
-        Spacer(Modifier.width(4.dp))
-        StopChip(onStop)
-    }
 }
 
 @Composable

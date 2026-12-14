@@ -35,3 +35,72 @@
     AGP 내장 코틀린은 소스셋 java 디렉터리를 안 읽음(`sourceSets["main"].java.srcDir`는 무시, 상대·절대 모두).
   - 시트 파라미터: onManageUsage(인텐트 실행), mono(폰트 패밀리). SettingsStore는 ModelSettings 재참조. Lang.update(LocaleList)는 :app 확장(i18n/LangLocales.kt).
   - 데스크톱 창: 제목 "PhoneUse", 다크=시스템, 실물 ModelSheet. shot = ImageComposeScene 오프스크린 → PNG(Enter 시 시트 정착 프레임).
+# UI-STATE — B13: 상단 진행 바 + 토스트 (2026-12-14)
+
+## 오너 지시
+작동 중 하단 도크가 작업 화면을 가림 → 클릭에이전트처럼 상단에 진행+취소만, 단계 진행 등 이벤트는
+폰 알림처럼 떴다 사라지는 토스트로. 입력·목표 변경은 앱으로(도크의 입력창 제거).
+
+## 창 구조 (OverlayManager)
+- **도크 창 → 스트립 창**: 같은 창을 위로 올렸다. `WRAP_CONTENT × WRAP_CONTENT`,
+  `TOP|CENTER_HORIZONTAL`, `FLAG_LAYOUT_IN_SCREEN` + 컷아웃 ALWAYS, `fitInsetsTypes = 0`
+  (y는 [positionStrip]이 상태바 아래로 직접). 손잡이(handoff)도 같은 창 — `setHandoff`는
+  gravity/width/flags/cutout을 더 이상 바꾸지 않고 `positionHandoff()`만 부른다.
+- 내용 = `[진행 줄] [카드(3버튼·입력) 또는 손잡이 바]` + 그 아래 `[토스트]`.
+  카드는 **뜰 때만** 입력 필을 데린다(Ask의 빈 옵션·Confirm의 "다르게 하려면"이 입력으로만 답함).
+- 진행 줄 = 점 + `3/7 · 카톡 켜기` + (감독 중 칩) + 셰브론 + 중단 칩. 44dp 내외, 반투명 surface.
+  줄 탭 = 작업 뷰 스위치 펼침(`AutoShowToggle` — 도크가 들고 있던 유일한 토글, 미니뷰 펼침에만
+  있으면 autoShow 꺼지면 되돌릴 길이 없어 줄에 남김).
+- **작업 중 도크 숨김**은 이제 안 함: 줄이 상단이 됐고 카드는 줄 아래로 내려온다.
+- 손잡이 중엔 줄이 숨고(`stripLive` false) 손잡이 바만 보인다. `positionHandoff`는
+  `stripBodyHeight`(토스트 제외)로 높이를 잡는다 — 토스트가 바를 흔들지 않게.
+- **미니 뷰 y 오프셋**: `miniBaseY`(기억/드래그 값) + `stripBodyHeight`. 스트립의 `onBodyHeight`
+  콜백이 높이를 알려주면 `applyMiniOffset`이 따라 내린다. 토스트는 몸통 높이에 없으므로 진동 없음.
+- `applyState`: 스트립은 `stripLive`일 때만 터치를 받고(`!live && card == null` → 통과),
+  알파는 캡처/ 통과/ 음성 시트 때만 0. `stripKey`(phase, card)가 바뀔 때만 SideEffect로 호출 —
+  터치 점마다 updateViewLayout이 아니게.
+
+## 상태 (AgentUiState / Reducer)
+- `RunToast(text, kind, id)` + `ToastKind{WORK,GOOD,WARN}` + `AgentUiState.toast`.
+  `withToast`가 id를 올림(같은 문장도 다시 토스트).
+- `toastOf(event)`: Acting·PlanUpdated(진행 중 항목)·Searching·Remembered·Forgot·DeviceTaskDone·
+  Finished·Failed·Cancelled 만 알림. Thinking·Log·StepDetail·StepObserved·Usage·Card·TextDelta·
+  Sources·DeviceUse·TextReset·Card는 상태만.
+- 카드가 뜨면 `OverlayUserGate.request`가 `card.prompt()`(승인 필요/질문/이유)을 토스트.
+- 줄 끝 요약: Finished → `✓ 완료: …` 토스트 한 번. 요약 카드는 앱 대화 화면에 그대로.
+
+## 토스트 그리기 (OverlayUi)
+- `ToastPill`: `remember(toast)` + `LaunchedEffect` 2400ms 후 hidden, `AnimatedVisibility`
+  fadeIn/fadeOut 200ms. 문장 앞 기호 `toastMark` = ⚙/✓/⚠, 색 = text2/success/danger.
+- `StripContent(..., onBodyHeight)` — 몸통(줄+카드) 높이만 보고. `hitStrip`은 `hitMini`와 같은 규칙.
+- 지운 것: `DockContent`·`CompactDock`·`StatusHeader`·`compactDock()`·`dockCollapsed`(줄 위 한 줄
+  도크), 도크의 LogLines·AutoShowToggle·"터치 잠김" 줄, `isInDock`·`dockHideDepth`·`dockFitInsets`.
+
+## 테스트
+- `StripTest`(신규): stripLive·toastMark·hitStrip·withToast id·card.prompt.
+- `AgentEventReducerTest`: 단계 토스트·결과/실패 토스트·계획의 진행 항목·알림 없는 이벤트.
+- `AgentUiStateTest`: compactDock 테스트 삭제.
+- `testDebugUnitTest` 1858개·skipped 4·failures 0·errors 0.
+
+## 단계
+| # | 단계 | 한 것 |
+|---|------|-------|
+| 1 | `OverlayManager` | 도크 창 → 스트립 창(`TOP·CENTER_HORIZONTAL`, `fitInsetsTypes=0`, 컷아웃 ALWAYS), 손잡이도 같은 창, `positionStrip`·`topInset`·`applyMiniOffset`, `stripKey` 가드 |
+| 2 | `OverlayUi` | `StripBar`(점·진행 문구·감독 칩·셰브론·중단 칩) + `ToastPill`(2400ms, fade 200ms), 카드는 뜰 때만 입력 필, `DockContent`·`CompactDock`·`StatusHeader`·`compactDock()` 삭제 |
+| 3 | `AgentEventReducer`·`AgentUiState` | `RunToast`·`ToastKind`·`withToast`·`toastOf`(9개 이벤트), `OverlayUserGate`가 카드 `prompt()`를 토스트 |
+| 4 | 미니 뷰 | `miniBaseY + stripBodyHeight` — 추가·배치·드래그·저장·복원 모두 |
+| 5 | 테스트 | `StripTest` 5개, `AgentEventReducerTest` 4개 추가 |
+| 6 | 증거 | 에뮬레이터 dumpsys 5장 + 스크린샷 7장(아래) |
+| 7 | 커밋 | `v0.16.1-topbar` |
+
+## 증거 (에뮬레이터 emulator-5554, 2026-12-14 21:15)
+- **창 네 개** (`windows-strip.txt`): `PhoneUse strip` Rect(239,157-841,274)=602×117 · `PhoneUse mini view` (260,285) ·
+  `PhoneUse border`·`PhoneUse blocker` 1080×2400. **`PhoneUse dock` 창은 없다.**
+- **미니 뷰 오프셋**: 285 = `miniBaseY`(168) + `stripBodyHeight`(117). 스트립 위쪽 157 = 상태바(136)+8dp.
+- **토스트** (`windows-heights.txt`, 표본 간격 ~1.1s): 카드+토스트 840×**883** → 2.4s 뒤 카드만 840×**768**.
+  줄만인데 232인 표본도 하나 = 117+16(간격)+99(토스트). **미니 뷰는 936에서 표본 내내 안 움직였다.**
+- **카드** (`windows-toast.txt`/`-toastgone.txt`): `confirm` 후 840×883(토스트) → 768(토스트 사라짐), 미니 (260,936) 그대로.
+- **작동 중** (`windows-run.txt`, `DEBUG_RUN "설정 앱 켜기"`): strip 602×117 · 미니 (260,285) — 20표본(≈22s) 동안 줄만.
+- **그림** `docs/media/b13/`: strip-run0(줄) · strip-toast(카드+⚙ 승인 필요) · strip-toast-gone(카드만) ·
+  strip-run1·run2(작동 중) · strip·strip-confirm(이전 캡처).
+- **logcat**: `DEBUG_RUN: started=true` → `DEBUG_ANSWER` → `DEBUG_OVERLAY: confirm result=false` → `DEBUG_STOP`.
