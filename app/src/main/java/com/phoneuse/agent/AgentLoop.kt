@@ -81,9 +81,10 @@ sealed interface AgentEvent {
     data class Forgot(val memory: ForgottenMemory) : AgentEvent
 
     /**
-     * Sent just before [Finished] when a device task ended with a successful finish, only in runs that keep app
-     * tips (an [AgentLoop] with appTips): the app it mostly worked in, the steps taken there (never typed text)
-     * and finish's [summary].
+     * Sent when a device task ended with a finish (successful, or the model saying it could not be done), or when
+     * the run ran out of steps: the app it mostly worked in and the steps taken there (never typed text, each with
+     * what it did). A [deadEnd] one keeps the failed steps, so the tip says what got stuck; a successful one
+     * carries this run's route to replay next time, when it can be (see RouteRecorder).
      */
     data class DeviceTaskDone(
         val packageName: String,
@@ -91,6 +92,8 @@ sealed interface AgentEvent {
         val summary: String = "",
         /** This run's route to replay next time, when it can be (see RouteRecorder); null otherwise. */
         val route: RouteRecorder.Recorded? = null,
+        /** The run got stuck here (finish said so, or the steps ran out): [actions] are a dead-end tip. */
+        val deadEnd: Boolean = false,
     ) : AgentEvent
     data class Usage(val step: Int, val inputTokens: Int, val outputTokens: Int, val millis: Long, val cachedTokens: Int = 0) : AgentEvent
     /** [stayInApp]: the model's finish said the result is the other app on screen (see ReturnPolicy). */
@@ -128,8 +131,9 @@ class SteeringQueue {
 /**
  * [instructions] is this run's system prompt (personalization included, see [AgentPrompt.build]); it and the tools
  * stay the same for every step so the prompt cache hits, and per-message context goes in [run]'s note instead.
- * [appTips] returns a note of earlier successful ways to work in an app, or null; it is asked once per app, the
- * first time the run sees that app's screen, and the note is added to the input right after.
+ * [appTips] returns a note of earlier ways to work in an app (the ones that worked and the ones that got
+ * stuck), or null; it is asked once per app, the first time the run sees that app's screen, and the note is added
+ * to the input right after.
  */
 class AgentLoop(
     private val model: ModelClient,
@@ -225,11 +229,8 @@ class AgentLoop(
         val observations = StepObservations(describePreviousStep)
         note?.takeIf { it.isNotBlank() }?.let { input += InputItem.DeveloperText(it) }
         // Routes that match the request, listed once before it.
-        routes?.let { r ->
-            val offered = runCatching { r.topRoutes(message, ROUTES_OFFERED) }.getOrDefault(emptyList())
-            // Its labels come from apps' screens: the user role, like app tips, never the developer's.
-            com.phoneuse.memory.AppRoutes.note(offered)?.let { input += InputItem.UserText(it) }
-        }
+        val offered = routes?.let { r -> runCatching { r.topRoutes(message, ROUTES_OFFERED) }.getOrDefault(emptyList()) }.orEmpty()
+        com.phoneuse.memory.AppRoutes.note(offered)?.let { input += InputItem.UserText(it) }
         input += InputItem.UserText(message, images)
         // Where the newest full screen tree is in the input and that screen; older ones are cut to a one-line digest.
         // Only results that carry a screen (ToolResult.screen) count, never text that merely looks like one.
@@ -261,9 +262,40 @@ class AgentLoop(
         // Apps whose tips were already looked up, and the device actions taken in each app (for a new tip).
         val tipped = HashSet<String>()
         val actions = LinkedHashMap<String, MutableList<String>>()
+        // A saved route that closely matches the request and takes no typed text is replayed before the model
+        // starts (the way that worked, first); one that stops partway leaves the model to carry on from its screen.
+        val routeStore = routes
+        if (routeStore != null) {
+            offered.firstOrNull {
+                it.slots == 0 && com.phoneuse.memory.AppRoutes.score(message, it) >= com.phoneuse.memory.AppRoutes.AUTO_REPLAY_MIN_TERMS
+            }?.let { saved ->
+                val actId = progress.start(tr("Reusing saved route: ${saved.outline.take(60)}", "저장된 경로 재사용: ${saved.outline.take(60)}"))
+                emit(AgentEvent.DeviceUse)
+                deviceUsed = true
+                worked = true
+                val result = withActionFacts({ fact -> progress.recordFact(actId, fact) }) { record ->
+                    RouteReplay.run(
+                        InputItem.FunctionCall("auto-${saved.id}", RouteReplay.TOOL, """{"id":${saved.id}}"""),
+                        current, routeStore, executor, recorder, record,
+                    )
+                }
+                progress.complete(actId, RouteReplay.TOOL, result, observations)
+                addOutput(InputItem.UserText(AUTO_REPLAY_HEAD + result.output), result.screen)
+                result.screen?.let { current = it }
+            }
+        }
+        // A run that ran out of steps says what it tried: a dead-end tip, so the same confusion is not walked again.
+        suspend fun reportStuck() {
+            if (appTips == null) return
+            val best = actions.entries.toList().asReversed().maxWithOrNull(compareBy { it.value.size }) ?: return
+            if (best.value.isEmpty()) return
+            emit(AgentEvent.DeviceTaskDone(best.key, best.value.toList(), message, deadEnd = true))
+        }
         if (observeFirst) {
-            emit(AgentEvent.DeviceUse)
-            deviceUsed = true
+            if (!deviceUsed) {
+                emit(AgentEvent.DeviceUse)
+                deviceUsed = true
+            }
             val observed = executor.observe()
             current = observed.screen ?: throw Fail(tr("Error: couldn't read the screen", "오류: 화면을 읽지 못했어요"))
             journal.revisit(0, "start", observed.screen)
@@ -329,7 +361,10 @@ class AgentLoop(
         var overflowRetried = false
         while (true) {
             addSteering(input)
-            if (step >= maxSteps) throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
+            if (step >= maxSteps) {
+                reportStuck()
+                throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
+            }
             step++
             emit(AgentEvent.Thinking)
             trimToBudget()
@@ -480,7 +515,17 @@ class AgentLoop(
                 val overridden = result.finishedSummary != null && !steering.closeIfEmpty()
                 // The model reads the envelope first, then the prose the app logs and shows.
                 val prose = if (overridden) NOT_FINISHED else result.output
-                val output = result.envelope?.let { "$it\n$prose" } ?: prose
+                // batch and finish tell the model whether this run's way will be kept (learned): the next one is faster.
+                val learned = if (appTips != null && !overridden) when (call.name) {
+                    "batch" -> recorder.recordedLastCall
+                    "finish" -> if (result.finishedSummary != null) {
+                        if (result.finishedOk) actions.values.flatten().any { !it.endsWith(FAIL_MARK) }
+                        else actions.values.any { it.isNotEmpty() }
+                    } else null
+                    else -> null
+                } else null
+                val body = if (learned != null) "learned: $learned\n$prose" else prose
+                val output = result.envelope?.let { "$it\n$body" } ?: body
                 input += call
                 val from = screenBefore.takeIf { call.name in LOOP_GUARDED }
                 addOutput(InputItem.FunctionOutput(call.callId, annotate(output, step, journalAction, result.screen, from)), result.screen)
@@ -490,20 +535,34 @@ class AgentLoop(
                 result.remembered?.let { emit(AgentEvent.Remembered(it)) }
                 result.forgotten?.let { emit(AgentEvent.Forgot(it)) }
                 if (appTips != null && call.name in TIP_ACTIONS &&
-                    !result.output.startsWith("ERROR") && !result.output.startsWith("CANCELLED")
+                    !result.output.startsWith("ERROR") && !result.output.startsWith("CANCELLED") &&
+                    !result.output.startsWith("NOT ")
                 ) {
                     // Opening an app counts for the app it opened; other actions for the app they acted in.
                     val pkg = if (call.name == "open_app" || call.name == "open_uri") current?.packageName else before
                     val stepText = tipStep(call, screenBefore, tipDescription)
-                    if (pkg != null && pkg !in NO_TIP_PACKAGES && stepText != null) actions.getOrPut(pkg) { ArrayList() } += stepText
+                    if (pkg != null && pkg !in NO_TIP_PACKAGES && stepText != null) {
+                        val failed = result.output.startsWith("STOPPED") || ": STOPPED" in result.output || ": ERROR" in result.output
+                        actions.getOrPut(pkg) { ArrayList() } += stepText + if (failed) FAIL_MARK else OK_MARK
+                    }
                 }
                 addTips(input, result.screen, tipped)
-                if (appTips != null && result.finishedSummary != null && result.finishedOk && !overridden) {
+                if (appTips != null && result.finishedSummary != null && !overridden) {
                     // The app with the most actions; the later one on a tie.
-                    actions.entries.toList().asReversed().maxWithOrNull(compareBy { it.value.size })
-                        ?.let { (pkg, list) ->
-                            emit(AgentEvent.DeviceTaskDone(pkg, list.toList(), result.finishedSummary, route = recorder.route().takeIf { routes != null }))
+                    val best = actions.entries.toList().asReversed().maxWithOrNull(compareBy { it.value.size })
+                    if (best != null) {
+                        val (pkg, list) = best
+                        if (result.finishedOk) {
+                            // A step that failed is not part of the way that worked; a dead-end tip keeps it.
+                            val kept = list.filterNot { it.endsWith(FAIL_MARK) }
+                            if (kept.isNotEmpty()) {
+                                emit(AgentEvent.DeviceTaskDone(pkg, kept, result.finishedSummary, route = recorder.route().takeIf { routes != null }))
+                            }
+                        } else if (list.isNotEmpty()) {
+                            // The model reported the task failed: the attempt becomes a dead-end tip, failed steps and all.
+                            emit(AgentEvent.DeviceTaskDone(pkg, list, result.finishedSummary, deadEnd = true))
                         }
+                    }
                 }
                 if (result.finishedSummary != null) {
                     if (overridden) {
@@ -879,6 +938,13 @@ class AgentLoop(
 
         /** How many saved routes are listed at the start of a run. */
         const val ROUTES_OFFERED = 3
+
+        /** The head of the model input's note when a saved route was replayed before the model started. */
+        const val AUTO_REPLAY_HEAD = "[저장된 경로 자동 재생] "
+
+        /** What a tip's step ends with: what the step did, or that it got stuck there. */
+        const val OK_MARK = " → ok"
+        const val FAIL_MARK = " → 실패"
 
         /** Actions that work inside an app, as opposed to only opening one. */
         val WORK_TOOLS = TIP_ACTIONS - setOf("open_app", "open_uri") + "delegate" + RouteReplay.TOOL

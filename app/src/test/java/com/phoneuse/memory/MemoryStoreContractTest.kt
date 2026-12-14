@@ -142,6 +142,21 @@ abstract class MemoryStoreContractTest {
         assertNull(AppTips.task("  \n "))
         assertEquals(80, AppTips.task("가".repeat(200))!!.length)
     }
+
+    @Test fun deadEndsAreStoredBesideSuccessesAndReplaceTheSameTask() = runTest {
+        val pkg = "com.coupang.mobile"
+        tips.add(pkg, "생수 주문", "검색 → 생수 → 장바구니")
+        // The same task in the same app replaces the older one, of either kind: the newer attempt is what is known.
+        tips.add(pkg, "생수 주문", "검색 → 생수 → 바로구매", TipKind.DEAD_END)
+        assertEquals(TipKind.DEAD_END, tips.top(pkg, "생수 주문", 5).single().kind)
+        // A later success for another task stays its own row, and the note tells the kinds apart.
+        tips.add(pkg, "우유 주문", "검색 → 우유 → 장바구니")
+        val note = AppTips.note(pkg, tips.top(pkg, "주문", 5))!!
+        assertTrue(note, note.contains("- 성공: 우유 주문: 검색 → 우유 → 장바구니"))
+        assertTrue(note, note.contains("- 실패·하지 마라: 생수 주문: 검색 → 생수 → 바로구매"))
+        assertEquals(2, tips.top(pkg, "주문", 5).size)
+        assertNull(AppTips.note(pkg, emptyList()))
+    }
 }
 
 class InMemoryMemoryStoreTest : MemoryStoreContractTest() {

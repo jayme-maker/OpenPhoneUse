@@ -40,6 +40,13 @@ interface AppRouteStore {
 }
 
 object AppRoutes {
+    /** How many of [query]'s terms appear in [route]'s task and outline; 0 when none do. */
+    fun score(query: String, route: AppRoute): Int =
+        MemoryText.terms(query).count { it in (route.task + " " + route.outline).lowercase() }
+
+    /** The least terms a request and a saved route must share for the route to be replayed without being asked. */
+    const val AUTO_REPLAY_MIN_TERMS = 2
+
     /** Ranks [routes] for [query] by the terms their task and outline share with it; none in common, left out. */
     fun rank(query: String, routes: List<AppRoute>, n: Int): List<AppRoute> {
         val terms = MemoryText.terms(query)

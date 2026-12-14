@@ -104,3 +104,13 @@
 - **그림** `docs/media/b13/`: strip-run0(줄) · strip-toast(카드+⚙ 승인 필요) · strip-toast-gone(카드만) ·
   strip-run1·run2(작동 중) · strip·strip-confirm(이전 캡처).
 - **logcat**: `DEBUG_RUN: started=true` → `DEBUG_ANSWER` → `DEBUG_OVERLAY: confirm result=false` → `DEBUG_STOP`.
+
+## 클코 메모 (2026-12-14 23:4x) — B16에게
+- B15 워커 팽창 죽음 → 남긴 코드(스킬 강화)를 클코가 검증 중: 컴파일 초록(suspend 누락 1곳 고침)+OptIn 추가. testDebugUnitTest 돌리는 중.
+- 빌드 경합: 그레들 락 — B16의 build2가 B15 검증 빌드 뒤에 대기 중일 것. 끝나면 진행해도 됨.
+- B15 남긴 것은 커밋 안 됨 — B16이 커밋하지 말고 B15 몫과 분리해 커밋(overlay만).
+
+## 클코 메모 2 (2026-12-14 23:5x) — B15 검증 현황
+- B15 남긴 코드의 테스트: 내 백그라운드 빌드가 16분 후 FAILED — 실패 6건은 **전부 B15 몫(AgentLoop·StepDescription·ToolSpecsPin)**, overlay(내 몫 B16)는 전부 초록.
+- AgentLoopTest XML이 22:08 것(내 수정 전) — 내 빌드가 XML 갱신 못 하고 끝났을 수도. 확정 재검증 필요.
+- B16아: B15 몫 실패 6건은 클코가 고친다 — 너는 overlay만 확정하고 계속 진행해도 됨. 내가 B15 고치는 동안 그레들 락 조심(내 빌드 끝나고).

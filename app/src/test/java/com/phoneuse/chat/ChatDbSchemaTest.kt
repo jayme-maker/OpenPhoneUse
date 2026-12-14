@@ -210,8 +210,14 @@ class ChatDbSchemaTest {
     }
 
     @Test
+    fun migratesV9ToV10AddsTheTipKind() {
+        val sql = ChatDbSchema.migrations(9, 10)
+        assertEquals(listOf("ALTER TABLE app_tips ADD COLUMN kind TEXT NOT NULL DEFAULT 'SUCCESS'"), sql)
+    }
+
+    @Test
     fun freshSchemaMatchesMigratedOne() {
-        assertEquals(9, ChatDbSchema.VERSION)
+        assertEquals(10, ChatDbSchema.VERSION)
         val messages = ChatDbSchema.create.single { it.startsWith("CREATE TABLE messages") }
         assertTrue(messages, "cards_json TEXT" in messages)
         assertTrue(messages, "steps_json TEXT NOT NULL" in messages)
@@ -222,7 +228,13 @@ class ChatDbSchemaTest {
         }
         val migrated = db().use { c ->
             c.exec(*v2.toTypedArray())
-            c.exec(*ChatDbSchema.migrations(2, 9).toTypedArray())
+            c.exec(*ChatDbSchema.migrations(2, 10).toTypedArray())
+            // Tips stored before the kind existed read as SUCCESS.
+            c.exec("INSERT INTO app_tips (package, task, steps, created_at) VALUES ('com.x', 't', 's', 1)")
+            val kind = c.createStatement().use { s ->
+                s.executeQuery("SELECT kind FROM app_tips").use { r -> if (r.next()) r.getString(1) else null }
+            }
+            assertEquals("SUCCESS", kind)
             c.schema()
         }
         assertEquals(fresh, migrated)

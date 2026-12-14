@@ -1209,6 +1209,8 @@ class ToolExecutor(
     private suspend fun batch(args: JsonObject, current: CompressedScreen, context: ToolContext): ToolResult {
         val actions = args["actions"] as? JsonArray ?: throw ArgException("actions must be an array")
         if (actions.isEmpty()) throw ArgException("actions is empty")
+        // The whole task in one line, echoed back as the result's first line: the goal stays in view on every batch.
+        val goal = runCatching { args.str("goal") }.getOrNull()?.replace(Regex("\\s+"), " ")?.trim()?.take(GOAL_CHARS)
         // A gesture's coordinates refer to the initial screen. Reject a malformed batch before moving it.
         actions.forEachIndexed { i, action ->
             val step = action as? JsonObject ?: return@forEachIndexed
@@ -1218,6 +1220,7 @@ class ToolExecutor(
             }
         }
         val lines = ArrayList<String>()
+        goal?.takeIf { it.isNotEmpty() }?.let { lines += "goal: $it" }
         var sent = 0
         var stop: ActionFact? = null
         fun batchResult(result: ToolResult) =
@@ -1240,6 +1243,20 @@ class ToolExecutor(
                 return batchResult(error("invalid arguments: ${e.message}"))
             }
             var stepArgs = obj["args"] as? JsonObject ?: JsonObject(emptyMap())
+            // A step said in words instead of done: the model's own intention between actions, kept in the result.
+            if (tool == "say") {
+                val said = runCatching { stepArgs.str("text") }.getOrNull()?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
+                if (said.isEmpty()) {
+                    stop = ActionFact.Failed
+                    lines += "$n. say: ERROR: text required"
+                    break
+                }
+                lines += "$n. say: OK ${said.take(SAY_CHARS)}"
+                sent++
+                acted = null
+                context.recordFact(ActionFact.Batch(sent, actions.size, null, readable = false))
+                continue
+            }
             // The helper only sees the text tree. It cannot use the visual transform tools indirectly via batch.
             if (tool !in BATCH_TOOLS || (helperCall && tool in TWO_FINGER_TOOLS)) {
                 stop = ActionFact.Failed
@@ -1764,6 +1781,10 @@ class ToolExecutor(
         private val BATCH_TOOLS = setOf(
             "tap", "long_press", "type_text", "scroll", "swipe", "pinch", "rotate", "two_finger_swipe", "press_key", "open_app", "open_uri", "wait",
         )
+
+        /** The kept length of a batch's goal and of a said step (both are the model's own words, echoed back). */
+        private const val GOAL_CHARS = 200
+        private const val SAY_CHARS = 160
 
         /** Full mode's action log (every call, to logcat under this tag); a java.util.logging Logger works in tests too. */
         private val LOG = java.util.logging.Logger.getLogger("PhoneUse")

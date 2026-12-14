@@ -35,8 +35,13 @@ class RouteRecorder {
         broken = true
     }
 
+    /** Whether the last [step] added anything to the route: a batch's kept steps, or the one recorded action. */
+    var recordedLastCall = false
+        private set
+
     /** One call of the run: [before] is the screen it acted on, [output] its result. */
     fun step(call: InputItem.FunctionCall, before: CompressedScreen?, output: String) {
+        recordedLastCall = false
         if (broken) return
         if (call.name in UNRECORDABLE) { broken = true; return }
         // Reading, data and phone tools (contacts, calendar, alarms, connectors) do not move the screen.
@@ -85,6 +90,7 @@ class RouteRecorder {
             kept["text"] = JsonPrimitive(slot)
         }
         actions += step(tool, JsonObject(kept))
+        recordedLastCall = true
         val what = when (tool) {
             "open_app" -> (args["name"] as? JsonPrimitive ?: args["package"] as? JsonPrimitive)?.content
             "scroll" -> (args["direction"] as? JsonPrimitive)?.content

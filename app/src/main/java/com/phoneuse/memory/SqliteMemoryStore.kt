@@ -146,13 +146,14 @@ class SqliteMemoryStore(private val db: ChatDb) : MemoryStore, AppTipStore, AppR
 
     // ---- app tips ---------------------------------------------------------------------------------
 
-    override suspend fun add(packageName: String, task: String, steps: String): Long = write { w ->
+    override suspend fun add(packageName: String, task: String, steps: String, kind: TipKind): Long = write { w ->
         val t = MemoryStore.clean(task).take(AppTipStore.MAX_TASK)
         w.delete("app_tips", "package = ? AND lower(task) = lower(?)", arrayOf(packageName, t))
         val id = w.insertOrThrow("app_tips", null, ContentValues().apply {
             put("package", packageName)
             put("task", t)
             put("steps", steps.take(AppTipStore.MAX_STEPS))
+            put("kind", kind.name)
             put("created_at", System.currentTimeMillis())
         })
         w.execSQL(
@@ -165,14 +166,23 @@ class SqliteMemoryStore(private val db: ChatDb) : MemoryStore, AppTipStore, AppR
 
     override suspend fun top(packageName: String, query: String, n: Int): List<AppTip> = withContext(Dispatchers.IO) {
         val all = db.readable.rawQuery(
-            "SELECT id, package, task, steps, created_at FROM app_tips WHERE package = ?", arrayOf(packageName),
-        ).use { c -> buildList { while (c.moveToNext()) add(AppTip(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4))) } }
+            "SELECT id, package, task, steps, created_at, kind FROM app_tips WHERE package = ?", arrayOf(packageName),
+        ).use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add(AppTip(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4), kindOf(c.getString(5))))
+                }
+            }
+        }
         AppTips.rank(query, all, n)
     }
 
     override suspend fun count(): Int = withContext(Dispatchers.IO) {
         db.readable.rawQuery("SELECT COUNT(*) FROM app_tips", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
     }
+
+    /** A stored kind name; anything else (or null) reads as [TipKind.SUCCESS], the oldest tips' kind. */
+    private fun kindOf(name: String?): TipKind = TipKind.entries.firstOrNull { it.name == name } ?: TipKind.SUCCESS
 
     /** Clears memories only; app tips have [deleteAllTips]. */
     override suspend fun deleteAll() {

@@ -78,7 +78,8 @@ internal class ReplyModule(private val lastLocation: () -> LatLng? = { null }) :
             ),
             ToolSpec(
                 "finish",
-                "End the task. The summary is the reply the user reads, so it must be a complete answer, not just 'done'.",
+                "End the task. The summary is the reply the user reads, so it must be a complete answer, not just 'done'. " +
+                    "The result says learned: true/false — whether the run's way is kept as a skill for next time.",
                 schema(
                     required = listOf("summary"),
                     props = mapOf(

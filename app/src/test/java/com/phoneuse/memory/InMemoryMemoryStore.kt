@@ -101,10 +101,10 @@ class InMemoryAppTipStore(private val now: () -> Long = { System.currentTimeMill
     private val tips = ArrayList<AppTip>()
     private var nextId = 1L
 
-    override suspend fun add(packageName: String, task: String, steps: String): Long = synchronized(tips) {
+    override suspend fun add(packageName: String, task: String, steps: String, kind: TipKind): Long = synchronized(tips) {
         val t = MemoryStore.clean(task).take(AppTipStore.MAX_TASK)
         tips.removeAll { it.packageName == packageName && it.task.equals(t, ignoreCase = true) }
-        val tip = AppTip(nextId++, packageName, t, steps.take(AppTipStore.MAX_STEPS), now())
+        val tip = AppTip(nextId++, packageName, t, steps.take(AppTipStore.MAX_STEPS), now(), kind)
         tips += tip
         val mine = tips.filter { it.packageName == packageName }.sortedByDescending { it.createdAt }
         if (mine.size > AppTipStore.PER_APP) tips.removeAll(mine.drop(AppTipStore.PER_APP).toSet())

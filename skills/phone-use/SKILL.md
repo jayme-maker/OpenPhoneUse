@@ -50,7 +50,7 @@ curl도 클라이언트다 — POST 한 번 = 요청 하나, 답은 `application
 | get_screen | screenshot?, since?, root? | 화면 읽기 — 트리(줄마다 `[n]`+레프)+이미지 블록(스냅이 켜진 때); since=이전 스냅샷(@s1/s1/1) diff(추가 +·사라짐 −·이동 ~), root(@s1:e3 또는 [n])=서브트리 드릴; 엔벨로프에 체인(`app`/`system` 행)+트레이스(세션 스냅샷 세그먼트) |
 | tap | ref? / index? / x,y; user_authorized?; risk props | 레프·번호·점으로 탭 |
 | type_text | ref? / index?, text, submit?, user_authorized?; risk props | editable 요소에 입력(submit=엔터/검색) |
-| batch | actions[{tool,args}] | 한 호출로 여러 단계, 여러 화면을 건너 — 단계는 tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·press_key·open_app·open_uri·wait |
+| batch | goal?, actions[{tool,args}] | 한 호출로 여러 단계, 여러 화면을 건너 — 단계는 tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·press_key·open_app·open_uri·wait, 또는 say(args.text 자연어 한 줄 — 동작 없이 결과로 되돌아온다); goal(작업 전체 한 줄)은 결과 첫 줄에, learned: true/false(단계가 저장될지)는 결과 끝에 온다 |
 | wait | ms(≤5000) | 다시 보기 전에 대기 |
 
 - tap·type_text의 `ref`: 레프(@s1:e3)·`index`(줄 번호)·`x,y` 중 하나. 레프가 먼저다 — 라이브 화면에서

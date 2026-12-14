@@ -775,7 +775,7 @@ class AgentLoopTest {
         assertTrue(model.inputs[0].any { it is InputItem.UserText && it.text.startsWith("[앱 조작 요령 · com.app]") })
         val done = events.filterIsInstance<AgentEvent.DeviceTaskDone>().single()
         assertEquals("com.app", done.packageName)
-        assertEquals(listOf("탭: A", "탭: A"), done.actions)
+        assertEquals(listOf("탭: A → ok", "탭: A → ok"), done.actions)
         assertTrue(events.indexOf(done) < events.indexOfFirst { it is AgentEvent.Finished })
     }
 
@@ -805,7 +805,7 @@ class AgentLoopTest {
         val loop = AgentLoop(model, ToolExecutor(dev, FakeUserGate()), SteeringQueue(), appTips = { null })
         val events = loop.run(emptyList(), "t", observeFirst = true).toList()
         val done = events.filterIsInstance<AgentEvent.DeviceTaskDone>().single()
-        assertEquals(listOf("입력: 받는 사람"), done.actions)
+        assertEquals(listOf("입력: 받는 사람 → ok"), done.actions)
         assertTrue(done.toString(), done.actions.none { "010" in it || "482913" in it })
         assertTrue(done.summary.startsWith("엄마에게"))
     }

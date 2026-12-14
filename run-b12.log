@@ -1,0 +1,16 @@
+Performing Streamed Install
+adb.exe: failed to install ../../../../b12vfy/app/build/outputs/apk/debug/app-debug.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+
+17293
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP flg=0x400000 (has extras) }
+Broadcast completed: result=0
+12-14 20:42:17.614 17293 17293 D PhoneUse: DEBUG_MCP: serving on port 9000 (tools get_screen, tap, type_text, batch, wait)
+list exit=0 bytes=5892
+get exit=0 bytes=89697
+shot exit=0 bytes=89817
+12-14 20:42:31.521 17293 19653 D PhoneUse: MCP_MEASURE: get_screen text=1646chars lines=26 image=87568chars
+12-14 20:42:34.931 17293 17337 D PhoneUse: MCP_MEASURE: get_screen text=1646chars lines=26 image=87688chars
+12-14 20:42:37.849 17293 17337 D PhoneUse: MCP_MEASURE: tap text=1513chars lines=26 image=87568chars
+Broadcasting: Intent { act=com.phoneuse.DEBUG_MCP_STOP flg=0x400000 }
+Broadcast completed: result=0
+exit=0

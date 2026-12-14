@@ -1,0 +1,22 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.sqlite.SQLiteJDBCLoader in an unnamed module (file:/C:/Users/J/.gradle/caches/modules-2/files-2.1/org.xerial/sqlite-jdbc/3.54.1.0/b74a59de3ae1dbab7c550fe7c46099980261a676/sqlite-jdbc-3.54.1.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+
+1867 tests completed, 6 failed, 4 skipped
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest' (registered by plugin 'com.android.internal.application').
+> java.nio.file.NoSuchFileException: C:\Users\J\orca\workspaces\OpenPhoneUse\agent-desktop-android\app\build\test-results\testDebugUnitTest\binary\in-progress-results-generic.bin
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 14m 19s
+exit=1

@@ -37,7 +37,8 @@ private val batchActions = buildJsonObject {
             "you have not seen yet: the step waits up to 3 s for the label to appear, so one batch can run through " +
             "several screens. A step that pays, sends, deletes or changes a setting carries risk and effect in its " +
             "args like the single tool. Stops where a target never appears, an index is gone or a step fails, and " +
-            "returns the screen there.",
+            "returns the screen there. A step can also be said in words: tool \"say\" with args.text, one line of " +
+            "natural language — it acts on nothing and comes back in the result for you to read.",
     )
     putJsonObject("items") {
         put("type", "object")
@@ -218,8 +219,18 @@ internal object ScreenToolSpecs {
         ),
         ToolSpec(
             "batch",
-            "Run several steps, across several screens, in one call. Every call you save is seconds saved.",
-            schema(required = listOf("actions"), props = mapOf("actions" to batchActions)),
+            "Run several steps, across several screens, in one call. Every call you save is seconds saved. " +
+                "The result's first line echoes the goal you gave; it ends with learned: true/false, whether the steps are kept to replay next time.",
+            schema(
+                required = listOf("actions"),
+                props = mapOf(
+                    "actions" to batchActions,
+                    "goal" to prop(
+                        "string",
+                        "The whole task in one line, kept in view: it comes back as the first line of the result.",
+                    ),
+                ),
+            ),
         ),
         ToolSpec(
             "delegate",

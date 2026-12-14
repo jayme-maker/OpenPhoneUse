@@ -23,6 +23,7 @@ import com.phoneuse.chat.ForgottenMemory
 import com.phoneuse.chat.MemoryRef
 import com.phoneuse.memory.AppTipStore
 import com.phoneuse.memory.AppTips
+import com.phoneuse.memory.TipKind
 import com.phoneuse.memory.MemoryRanker
 import com.phoneuse.memory.MemoryStore
 import com.phoneuse.cards.CardSpec
@@ -545,7 +546,8 @@ class AgentRunner(
                 onTimings = { Log.i(TAG, "timing ${it.format()}") },
                 helperModel = helperModel,
                 appTips = if (policy.appTips) {
-                    { pkg -> AppTips.note(pkg, tips.top(pkg, text, TIPS_PER_APP)) }
+                    // One more than the shown lines: the note takes what worked and, besides it, what got stuck.
+                    { pkg -> AppTips.note(pkg, tips.top(pkg, text, TIPS_PER_APP + AppTips.SHOWN_STUCK)) }
                 } else {
                     null
                 },
@@ -762,11 +764,13 @@ class AgentRunner(
                 Log.e(TAG, "saving the third-party flag failed", x)
             }
         }
-        // Only in runs that keep tips (memory on); the task is finish's summary, never the message.
+        // Only in runs that keep tips (memory on); the task is finish's summary (or the message, when the run
+        // got stuck before finishing), never the user's words verbatim. A dead-end keeps the failed steps.
         e.learned?.let { tip ->
             val task = AppTips.task(tip.summary)
             if (e.tipsOn && answer != null && !e.cancelled && task != null && tip.actions.isNotEmpty()) {
-                guarded("app tip") { tips.add(tip.packageName, task, AppTips.steps(tip.actions)) }
+                val kind = if (tip.deadEnd) TipKind.DEAD_END else TipKind.SUCCESS
+                guarded("app tip") { tips.add(tip.packageName, task, AppTips.steps(tip.actions), kind) }
                 val route = tip.route
                 if (routes != null && route != null) {
                     guarded("app route") { routes.addRoute(task, route.actions.toString(), route.slots, route.outline) }

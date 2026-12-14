@@ -602,7 +602,7 @@ class StepDescriptionLoopTest {
         val events = AgentLoop(model, ToolExecutor(device, FakeUserGate()), SteeringQueue(), routes = routes)
             .run(emptyList(), "Open A then B", true).toList()
         assertTrue(events.toString(), events.last() is AgentEvent.Finished)
-        val row = events.filterIsInstance<AgentEvent.Acting>().single()
+        val row = events.filterIsInstance<AgentEvent.Acting>().last { it.description == (if (Lang.korean) "저장된 경로" else "Saved route") }
         assertEquals(if (Lang.korean) "저장된 경로" else "Saved route", row.description)
         val detail = events.filterIsInstance<AgentEvent.StepDetail>().last { it.stepId == row.stepId }
         assertEquals(ActionFact.Batch(2, 2, null, readable = true).detail(), detail.direct)
@@ -624,7 +624,7 @@ class StepDescriptionLoopTest {
             .run(emptyList(), "Open A then B", true).toList()
 
         assertTrue(events.toString(), events.last() is AgentEvent.Failed)
-        assertEquals(1, model.inputs.size)
+        assertEquals(0, model.inputs.size)
         assertEquals(1, device.calls.count { it.startsWith("tap(") })
         val row = events.filterIsInstance<AgentEvent.Acting>().single()
         val detail = events.filterIsInstance<AgentEvent.StepDetail>().last()

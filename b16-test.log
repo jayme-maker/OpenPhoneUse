@@ -1,0 +1,20 @@
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/MiniView.kt:207:79 The API of this layout is experimental and is likely to change in the future.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: OPT_IN_USAGE_ERROR
+       Kotlin compiler error
+         The API of this layout is experimental and is likely to change in the future.
+         Location: C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/MiniView.kt:207
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 27s
+exit=1
