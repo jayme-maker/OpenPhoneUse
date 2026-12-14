@@ -515,3 +515,41 @@
 `./gradlew assembleDebug` · exit 0 · `BUILD SUCCESSFUL in 36s` · APK `app/build/outputs/apk/debug/app-debug.apk`
 37,072,546B · 재설치 `Success` · 기기 `versionCode=11` · 설치 후 `DEBUG_DUMP`+`DEBUG_TAP "@s1:e9"` →
 `DEBUG_REF: @s1:e9 -> tapped=true`, `screen_off_timeout=120000` 그대로 — 태그와 설치본이 같은 빌드.
+## B9 — 권한 3단계 (보수/자동/full) — 계획·결정 (2026-12-14)
+
+기획서: DESIGN-CLICKPHONE.md §3·§5-a·§5-d·§5-e. 태그 목표: v0.13-perm-modes. 커밋 규칙: 태그+CHANGELOG 한 줄+포크·owner push.
+
+### 결정(코드 지점 확인 후)
+
+1. **모드 enum·정책 테이블 = RiskGuard.kt(risk)**: `PermissionMode{CONSERVATIVE,AUTO,FULL}` + `carded(category, mode, mustAsk, tainted)`:
+   - CONSERVATIVE = 오늘 그대로(`mustAsk || category !in {SEND,CHANGE}`) — mustAsk=스위치||taint.
+   - AUTO = `{SEND,MONEY,DELETE,SECURITY}` 카드, CHANGE는 taint일 때만 카드(설정 변경 자동), 읽기·타이핑·탐색 자동.
+   - FULL = 카드 없음(한도가 잡음). taint=historyTainted||runThirdParty||!trustUserAuthorized||fixedSend(기존 람다에서 스위치만 뺀 것).
+2. **ConfirmPolicyGate에 모드·기억·한도·감독**: 생성자 += mode/tainted/memory/limits/watching/pkg/onHandoff. confirm():
+   - FULL: 한도 안이면 기록+통과(카드 없음), 밖이면 `inner.confirm`(카드 복귀) — 요약 앞에 한도 밖 표시. watching이면 카드에도 "감독 중" 접두.
+   - AUTO: taint·감독 중이 아니고 승인 기억 hit이면 통과. 실제 승인(inner.confirm true)이면 기억에 저장.
+   - handToUser(): inner + onHandoff(executor가 runThirdParty=true — 카드 직접입력 takeover의 taint).
+   - forClaim이 새 파라미터 전부 복사(ConnectorTools의 forClaim 경로 유지).
+3. **승인 기억 = Approvals(agent, 신규)**: key = `pkg|category|요약 첫 줄(타이핑 인용 제외)` — send_sms·전화는 첫 줄이 받는 사람, 화면 탭은 도구+이름+컨텍스트. 범위 `ApprovalScope{TASK,APP,FOREVER}`(설정, 기본 APP):
+   - TASK: 실행자 로컬 집합(실행 끝나면 소멸). APP: 전역 맵, **현재 포그라운드 pkg와 같을 때만** hit(앱 나가면 만료=다시 물음). FOREVER: 전역 맵+SharedPreferences("approvals") 영속.
+   - 민감 앱: `sensitive[pkg]∈{true,false}`(제안 답, prefs 영속) + `RiskGuard.isSensitivePackage`(payPackages∪socialPackages∪messagePackages∪pkg 힌트 bank/pay/wallet/card/toss/insur/securit).
+   - unit test는 appContext=null → 메모리만.
+4. **한도 = FullLimits(agent, 신규)**: SEND·MONEY·DELETE 행위로 건수, 요약의 최대 금액(RiskGuard.amountOf)을 더함. 실행당 전송 10·실행당 금액 ₩100,000, 하루 30·하루 ₩300,000(상한은 상수, 오너 조정 여지). 하루는 프로세스 전역+날짜 바뀌면 리셋. **shortcut: 하루 카운터는 프로세스 생존 동안만(재시작 시 리셋) — 영속이 필요하면 DataStore로 올림.** SECURITY는 한도 대상 아님(full=전부 자동, 로그가 잡음).
+5. **게이트 우회 경로도 한도**: requiredConfirmation에서 FULL+SEND(user_authorized 스킵)·DELETE(deleteSkips)는 `limits.within` 밖이면 카드로 복귀(요약 먼저 만들어 확인). 게이트 스킵 경로는 게이트가 기록.
+6. **도구 allowlist = ScreenToolSpecs**: `AUTO_TOOLS = tap·long_press·type_text·scroll·swipe·pinch·rotate·two_finger_swipe·open_app·open_uri·wait`(오너 답 ⑧; send_sms·삭제 계열·batch·delegate·press_key 제외) + `modeNote(tool, mode)`. ToolExecutor.specs가 모드별 비고를 description에 덧붙임(기본 CONSERVATIVE=무변화 → ToolSpecsPinTest 핀 유지). MCP 표면 specs=executor.specs → 표면·프롬프트 모두 모드 노출.
+7. **모듈 배선**: ToolRegistry가 MessagingModule(send_sms·dismiss)·PeopleModule(add_contact)·PhoneModule(asks=전화)에 `d.confirming`을 줌 — 기존 "send_sms는 항상 물어봄"은 SEND&&!claimed 규칙이 유지하고 기억·모드만 추가.
+8. **3버튼 바(§2, 이번 단계)**: Confirm 카드(오버레이 CardBody·채팅 CardViews)에 "직접입력" 버튼 3번째. 결과 상수 CONFIRM_TAKEOVER. Overlay/ChatUserGate.confirm: TAKEOVER면 `takeover(summary)`(=executor taint) → handToUser(기존 핸드오프 바) → 카드 재노출(while). UserGate에 `onTakeover(cb)` 기본노피 — Routing/Timed/ConfirmPolicyGate는 위임, Overlay/Chat은 저장+호출.
+9. **비밀 필드 자동 노출(답 ⑨)**: type_text가 password/sensitive 필드 만나면 StepFail("use hand_to_user") 대신 `confirming.handToUser("비밀번호 칸 — 직접 입력")` 후 "OK — the user typed it". 탭 경로는 SECURITY 카드의 직접입력 버튼이 경로.
+10. **거부 후(답 ⑩)**: cancelled() 문구에 "다른 방법 시도, 못 하면 ask_user로 제안" 한 줄 추가(기존 ask_user 카드=제안 경로). 프로프트에 시도-다른-방법 규칙은 이미 있음.
+11. **제안 플로우(답 ⑦)**: AUTO/FULL에서 첫 카드 승인 후, 추정 못 한 앱이면 `ask("이 앱 민감하게 볼까?", [예·민감하게 봐, 아니오, 직접입력])` — 예/아니오는 Approvals.sensitive에 영속, 직접입력은 handToUser. 실행당 앱 1회(suggested 집합).
+12. **watch(§5-a)**: executor가 readNow마다 currentPkg 갱신, watching=모드≠CONSERVATIVE&&민감앱. AUTO: 기억 스킵 off+카드에 "감독 중" 접두. FULL: 한도 안이면 자동+로그에 감독 행, 밖이면 카드. 미니 뷰 "감독 중" 표시는 단계 2.
+13. **FULL 로그**: ToolExecutor.execute가 `java.util.logging Logger("PhoneUse")`로 액션·fact 기록(UserModule 패턴 — unit test에서 Log.d와 달리 안전, logcat 태그 PhoneUse). 중단 스위치=기존 X·사이드버튼.
+14. **설정 UI**: SettingsScreen "폰 조작" 맨 위 ValueRow×2(권한 모드, 승인 기억 범위) — Choice.PERMISSION/APPROVAL_SCOPE + ChoiceDialog. SettingsStore에 flow+setter+prefs.
+15. **AgentRunner·MCP 표면**: ToolExecutor에 permissionMode·approvalScope 전달(MCP는 설정에서 읽음).
+
+### 테스트 계획
+- carded 매트릭스(3모드×5카테고리×taint) — RiskGuardTest 계열 신규.
+- Approvals/FullLimits 단위: 기억 범위 3종·taint 무시·민감 추정·제안 답 영속·한도(밖=카드, 하루 리셋)·금액 파싱.
+- ToolExecutor: 모드별 카드(매트릭스), 기억 스킵+재확인, FULL 한도 밖 카드, watch 카드+접두, 제안 플로우 카드, 비밀필드 handToUser, TAKEOVER taint, specs 비고.
+- 게이트: ConfirmPolicyGate 단위(모드×claimed×taint).
+- 에뮬레이터: 설정 토글로 모드 변경 → 벤치 `settings-timeout` 스모크(AUTO에서 SEND 카드+재확인 생략).

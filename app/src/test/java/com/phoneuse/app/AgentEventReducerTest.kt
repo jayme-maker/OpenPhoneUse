@@ -1,9 +1,16 @@
 package com.phoneuse.app
 
 import com.phoneuse.agent.AgentEvent
+import com.phoneuse.chat.ForgottenMemory
+import com.phoneuse.chat.MemoryRef
+import com.phoneuse.chat.PlanItem
+import com.phoneuse.chat.PlanRevision
+import com.phoneuse.chat.PlanStatus
 import com.phoneuse.overlay.AgentPhase
 import com.phoneuse.overlay.AgentUiState
+import com.phoneuse.overlay.StepInfo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AgentEventReducerTest {
@@ -58,5 +65,47 @@ class AgentEventReducerTest {
         val s = reduce(start.copy(phase = AgentPhase.ACTING), AgentEvent.Cancelled)
         assertEquals(AgentPhase.IDLE, s.phase)
         assertEquals("중단됨", s.lines.last())
+    }
+
+    @Test fun actingNamesTheStep() {
+        val s = reduce(start, AgentEvent.Acting("탭: 설정", 2))
+        assertEquals(StepInfo(2, null, "탭: 설정"), s.step)
+        assertEquals(AgentPhase.ACTING, s.phase)
+    }
+
+    @Test fun planUpdatesCountTheStepsAndNameTheCurrent() {
+        val plan = PlanRevision(
+            listOf(
+                PlanItem("앱 열기", PlanStatus.DONE),
+                PlanItem("카톡 켜기", PlanStatus.IN_PROGRESS),
+                PlanItem("문자 보내기", PlanStatus.PENDING),
+            ),
+        )
+        val s = reduce(start, AgentEvent.PlanUpdated(plan))
+        assertEquals(StepInfo(2, 3, "카톡 켜기"), s.step)
+        assertEquals("계획 · 카톡 켜기", s.lines.last())
+        // The plan's count survives an action that is not in the plan.
+        assertEquals(StepInfo(4, 3, "보내기 탭"), reduce(s, AgentEvent.Acting("보내기 탭", 4)).step)
+    }
+
+    @Test fun deviceDoneFillsTheSummary() {
+        val s = reduce(start, AgentEvent.DeviceTaskDone("com.kakao.talk", listOf("탭: 보내기"), "보냈어요"))
+        assertEquals(listOf("com.kakao.talk"), s.summary?.apps)
+        assertEquals(listOf("탭: 보내기"), s.summary?.sent)
+        assertEquals(emptyList<String>(), s.summary?.undo)
+    }
+
+    @Test fun rememberAndForgetJoinTheUndoList() {
+        val kept = reduce(start, AgentEvent.Remembered(MemoryRef(1, "엄마 번호")))
+        assertEquals(listOf("기억: 엄마 번호"), kept.summary?.undo)
+        val dropped = reduce(kept, AgentEvent.Forgot(ForgottenMemory(2, "엄마 번호", "tip", "high")))
+        assertEquals(listOf("기억: 엄마 번호", "기억 지움: 엄마 번호"), dropped.summary?.undo)
+    }
+
+    @Test fun theRunEndsFoldedIntoTheSummary() {
+        val done = reduce(start, AgentEvent.DeviceTaskDone("com.kakao.talk", listOf("탭"), "끝"))
+        val fin = reduce(done, AgentEvent.Finished("끝"))
+        assertEquals(AgentPhase.IDLE, fin.phase)
+        assertEquals(listOf("com.kakao.talk"), fin.summary?.apps) // the summary outlives the run's last event
     }
 }

@@ -135,6 +135,7 @@ object AgentPrompt {
         When stuck:
         - Your earlier reasoning carries over between steps, and past screens stay as one-line digests. A result marked "Seen before" means you are back on a screen you already saw. If it gave you nothing new, do not repeat the same path: change your approach yourself. "Loop:" means the same step on the same screen already led here; a third time comes back "NOT RUN: loop". "(no visible change)" after OK means the step changed nothing on screen: do not repeat it; to change home screen or launcher pages swipe instead of tapping the page indicator, and otherwise use another element, the app's search, or a different way. Check results on the screen you are on; never leave and reopen a screen only to look at it again.
         - Ways to change: scroll the current screen (more-below), menus and tabs you have not opened, search inside the app, another way in. If the text or numbers you need are not in the screen list (charts, finance and stock apps that draw their screens), read them from the screenshot.
+        - A result that starts with CANCELLED means the user declined that step, not the task: try a genuinely different way first, and if no other way works, ask the user with ask_user what to do instead (a proposal card, with the alternatives you see).
         - Do not repeat a path that failed, and do not give up early either. Only after at least three genuinely different ways have failed, finish: say what you found, the concrete blocker, and what you tried.
 
         Result cards (show_card):

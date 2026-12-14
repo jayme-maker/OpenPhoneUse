@@ -36,14 +36,33 @@ class OverlayUserGate(private val overlay: CardSink) : UserGate {
     private var pending: Pending? = null
     private var nextId = 0L
 
+    /** The executor's taint marker, invoked when the user picks 직접입력 on a card (see [UserGate.onTakeover]). */
+    private var takeover: (() -> Unit)? = null
+
+    override fun onTakeover(cb: () -> Unit) {
+        takeover = cb
+    }
+
     init {
         // Taps from an old or already-answered card carry a different id and are ignored.
         overlay.onCardResult = { id, result -> pending?.takeIf { it.id == id }?.answer?.complete(result) == true }
         overlay.onClosed = { pending?.answer?.completeExceptionally(ServiceUnavailableException()) }
     }
 
-    override suspend fun confirm(category: RiskCategory, summary: String): Boolean =
-        request { DockCard.Confirm(category, summary, it) } == CONFIRM_YES
+    override suspend fun confirm(category: RiskCategory, summary: String): Boolean {
+        // 직접입력: the agent steps aside (the handoff bar), and the card comes back once the user is done.
+        while (true) {
+            return when (request { DockCard.Confirm(category, summary, it) }) {
+                CONFIRM_YES -> true
+                CONFIRM_NO -> false
+                else -> {
+                    takeover?.invoke()
+                    handToUser(summary)
+                    continue
+                }
+            }
+        }
+    }
 
     override suspend fun ask(question: String, options: List<String>): String =
         request { DockCard.Ask(question, options, it) }
@@ -79,6 +98,7 @@ class OverlayUserGate(private val overlay: CardSink) : UserGate {
     companion object {
         const val CONFIRM_YES = "실행"
         const val CONFIRM_NO = "취소"
+        const val CONFIRM_TAKEOVER = "직접입력"
         const val HAND_OFF_DONE = "완료"
     }
 }

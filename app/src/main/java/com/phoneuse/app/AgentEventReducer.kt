@@ -2,8 +2,11 @@ package com.phoneuse.app
 
 import com.phoneuse.i18n.tr
 import com.phoneuse.agent.AgentEvent
+import com.phoneuse.chat.PlanStatus
 import com.phoneuse.overlay.AgentPhase
 import com.phoneuse.overlay.AgentUiState
+import com.phoneuse.overlay.RunSummary
+import com.phoneuse.overlay.StepInfo
 
 private const val MAX_LINES = 3
 
@@ -11,20 +14,42 @@ private const val MAX_LINES = 3
 fun withLine(state: AgentUiState, line: String): AgentUiState =
     state.copy(lines = (state.lines + line).takeLast(MAX_LINES))
 
+/** Adds one entry to what the run can still undo (the work view's folded summary). */
+private fun withUndo(state: AgentUiState, entry: String): AgentUiState =
+    state.copy(summary = (state.summary ?: RunSummary()).copy(undo = state.summary?.undo?.plus(entry) ?: listOf(entry)))
+
 /** Maps one loop event onto the overlay state. Cancellation is not an event; the runner handles it. */
 fun reduce(state: AgentUiState, event: AgentEvent): AgentUiState = when (event) {
     AgentEvent.Thinking -> state.copy(phase = AgentPhase.THINKING)
-    is AgentEvent.Acting -> withLine(state.copy(phase = AgentPhase.ACTING), event.description)
-    is AgentEvent.PlanUpdated -> withLine(state.copy(phase = AgentPhase.ACTING), event.plan.heading)
+    is AgentEvent.Acting -> withLine(state.copy(phase = AgentPhase.ACTING), event.description).copy(
+        step = StepInfo(event.stepId ?: state.step?.step, state.step?.total, event.description),
+    )
+    is AgentEvent.PlanUpdated -> {
+        val items = event.plan.items
+        val current = items.indexOfFirst { it.status == PlanStatus.IN_PROGRESS }
+        withLine(state.copy(phase = AgentPhase.ACTING), event.plan.heading).copy(
+            step = StepInfo(
+                if (current >= 0) current + 1 else state.step?.step,
+                items.size,
+                items.getOrNull(current)?.label ?: state.step?.label ?: "",
+            ),
+        )
+    }
     is AgentEvent.StepDetail, is AgentEvent.StepObserved -> state
     is AgentEvent.Log -> withLine(state, event.text)
     is AgentEvent.Usage -> state
     is AgentEvent.Card -> state
     is AgentEvent.Searching -> withLine(state, tr("Web search", "웹 검색") + (event.queries.firstOrNull()?.let { ": $it" } ?: ""))
     is AgentEvent.Sources -> state
-    is AgentEvent.Remembered -> withLine(state, tr("Remembered: ${event.memory.text}", "기억: ${event.memory.text}"))
-    is AgentEvent.Forgot -> withLine(state, tr("Forgot: ${event.memory.text}", "기억 지움: ${event.memory.text}"))
-    is AgentEvent.DeviceTaskDone -> state
+    is AgentEvent.Remembered -> withUndo(state, tr("Remembered: ${event.memory.text}", "기억: ${event.memory.text}"))
+    is AgentEvent.Forgot -> withUndo(state, tr("Forgot: ${event.memory.text}", "기억 지움: ${event.memory.text}"))
+    is AgentEvent.DeviceTaskDone -> state.copy(
+        summary = (state.summary ?: RunSummary()).copy(
+            apps = state.summary?.apps?.plus(event.packageName) ?: listOf(event.packageName),
+            sent = state.summary?.sent?.plus(event.actions) ?: event.actions.toList(),
+            undo = state.summary?.undo ?: emptyList(),
+        ),
+    )
     is AgentEvent.TextDelta -> state
     AgentEvent.TextReset -> state
     AgentEvent.DeviceUse -> state

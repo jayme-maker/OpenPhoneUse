@@ -1,0 +1,140 @@
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/desktop/build.gradle.kts:8:53: 'val currentOs: String' is deprecated. currentOs is deprecated and will be removed in a future release. You might need to replace currentOs with these explicit dependencies:
+implementation("org.jetbrains.compose.ui:ui:<composeVersion>")
+implementation("org.jetbrains.compose.foundation:foundation:<composeVersion>")
+implementation("org.jetbrains.compose.material:material:<composeVersion>")
+Compose now publishes an artifact containing binaries for all supported desktop operating systems. During packaging, binaries for non-target operating systems are automatically removed.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/desktop/build.gradle.kts:9:38: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/desktop/build.gradle.kts:10:46: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/desktop/build.gradle.kts:11:45: 'val material3: String' is deprecated. Specify dependency directly.
+
+> Task :desktop:tasks
+
+------------------------------------------------------------
+Tasks runnable from project ':desktop'
+------------------------------------------------------------
+
+Build tasks
+-----------
+assemble - Assembles the outputs of this project.
+build - Assembles and tests this project.
+buildDependents - Assembles and tests this project and all projects that depend on it.
+buildKotlinToolingMetadata - Build metadata json file containing information about the used Kotlin tooling
+buildNeeded - Assembles and tests this project and all projects it depends on.
+classes - Assembles main classes.
+clean - Deletes the build directory.
+devClasses - Assembles dev classes.
+jar - Assembles a jar archive containing the classes of the 'main' feature.
+kotlinSourcesJar - Assembles a jar archive containing the sources of target 'kotlin'.
+testClasses - Assembles test classes.
+
+Compose desktop tasks
+---------------------
+checkRuntime
+createDistributable
+createReleaseDistributable
+createReleaseRuntimeImage
+createRuntimeImage
+flattenJars
+flattenReleaseJars
+package
+packageDistributionForCurrentOS
+packageReleaseDistributionForCurrentOS
+packageReleaseUberJarForCurrentOS
+packageUberJarForCurrentOS
+prepareAppResources
+proguardReleaseJars
+run
+runDistributable
+runRelease
+runReleaseDistributable
+suggestRuntimeModules
+unpackDefaultComposeDesktopJvmApplicationResources
+
+Compose Hot Reload: Other tasks
+-------------------------------
+hotDevArgfile - Creates an argument file for the 'hotDev' task
+hotMcpHeadlessArgfile - Creates the headless launch argfile used by the MCP server for target ''
+hotMcpServer - Start MCP server for AI agent integration with the running Compose application
+hotReloadDev - Hot Reloads code associated with the 'compilation 'dev' (target  (jvm))'
+hotReloadMain - Hot Reloads code associated with the 'compilation 'main' (target  (jvm))'
+hotReloadTest - Hot Reloads code associated with the 'compilation 'test' (target  (jvm))'
+hotRunArgfile - Creates an argument file for the 'hotRun' task
+hotSnapshotDev - Takes a snapshot of the classpath of the 'dev' compilation
+hotSnapshotMain - Takes a snapshot of the classpath of the 'main' compilation
+hotSnapshotTest - Takes a snapshot of the classpath of the 'test' compilation
+reload - Hot Reloads code for all running applications
+
+Compose Hot Reload: Run tasks
+-----------------------------
+hotDev - Compose Application Dev Run (Hot Reload enabled) | --className=... --funName=...
+hotDevAsync - Compose Application Dev Run (Hot Reload enabled) | --className=... --funName=... [Async]
+hotRun - Compose Application Run (Hot Reload enabled) | --mainClass=...
+hotRunAsync - Compose Application Run (Hot Reload enabled) | --mainClass=... [Async]
+runHot - Deprecated: Use 'hotRun' instead
+
+Documentation tasks
+-------------------
+javadoc - Generates Javadoc API documentation for the 'main' feature.
+
+Help tasks
+----------
+artifactTransforms - Displays the Artifact Transforms that can be executed in project ':desktop'.
+buildEnvironment - Displays all buildscript dependencies declared in project ':desktop'.
+dependencies - Displays all dependencies declared in project ':desktop'.
+dependencyInsight - Displays the insight into a specific dependency in project ':desktop'.
+help - Displays a help message.
+javaToolchains - Displays the detected java toolchains.
+kotlinDslAccessorsReport - Prints the Kotlin code for accessing the currently available project extensions.
+outgoingVariants - Displays the outgoing variants of project ':desktop'.
+projects - Displays the sub-projects of project ':desktop'.
+properties - Displays the properties of project ':desktop'.
+resolvableConfigurations - Displays the configurations that can be resolved in project ':desktop'.
+tasks - Displays the tasks runnable from project ':desktop'.
+
+Verification tasks
+------------------
+check - Runs all checks.
+checkKotlinGradlePluginConfigurationErrors - Checks that Kotlin Gradle Plugin hasn't reported project configuration errors, failing otherwise. This task always runs before compileKotlin* or similar tasks.
+test - Runs the test suite.
+
+Other tasks
+-----------
+assembleDevResources
+assembleMainResources
+assembleTestResources
+compileDevJava - Compiles dev Java source.
+compileDevKotlin - Compiles the compilation 'dev' in target ''.
+compileJava - Compiles main Java source.
+compileKotlin - Compiles the compilation 'main' in target ''.
+compileTestJava - Compiles test Java source.
+compileTestKotlin - Compiles the compilation 'test' in target ''.
+configureDesktopPreview
+convertXmlValueResourcesForDev
+convertXmlValueResourcesForMain
+convertXmlValueResourcesForTest
+copyNonXmlValueResourcesForDev
+copyNonXmlValueResourcesForMain
+copyNonXmlValueResourcesForTest
+createDistributableImpl
+createReleaseDistributableImpl
+generateActualResourceCollectorsForMain
+generateComposeResClass
+generateResourceAccessorsForDev
+generateResourceAccessorsForMain
+generateResourceAccessorsForTest
+mainClasses
+prepareComposeResourcesTaskForDev
+prepareComposeResourcesTaskForMain
+prepareComposeResourcesTaskForTest
+processDevResources - Processes dev resources.
+processResources - Processes main resources.
+processTestResources - Processes test resources.
+
+Rules
+-----
+Pattern: clean<TaskName>: Cleans the output files of a task.
+Pattern: build<ConfigurationName>: Assembles the artifacts of a configuration.
+
+BUILD SUCCESSFUL in 9s
+1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html

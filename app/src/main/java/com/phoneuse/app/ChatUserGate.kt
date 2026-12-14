@@ -55,11 +55,30 @@ class ChatUserGate(
     private var pending: Pending? = null
     private var nextId = 0L
 
+    /** The executor's taint marker, invoked when the user picks 직접입력 on a card (see [UserGate.onTakeover]). */
+    private var takeover: (() -> Unit)? = null
+
+    override fun onTakeover(cb: () -> Unit) {
+        takeover = cb
+    }
+
     fun answer(id: Long, text: String): Boolean =
         pending?.takeIf { it.id == id }?.answer?.complete(text) == true
 
-    override suspend fun confirm(category: RiskCategory, summary: String): Boolean =
-        request { ChatCard.Confirm(category, summary, it, conversationId()) } == CONFIRM_YES
+    override suspend fun confirm(category: RiskCategory, summary: String): Boolean {
+        // 직접입력: the agent steps aside (the handoff card), and the card comes back once the user is done.
+        while (true) {
+            return when (request { ChatCard.Confirm(category, summary, it, conversationId()) }) {
+                CONFIRM_YES -> true
+                CONFIRM_NO -> false
+                else -> {
+                    takeover?.invoke()
+                    handToUser(summary)
+                    continue
+                }
+            }
+        }
+    }
 
     override suspend fun ask(question: String, options: List<String>): String =
         request { ChatCard.Ask(question, options, it, conversationId()) }
@@ -83,6 +102,7 @@ class ChatUserGate(
     companion object {
         const val CONFIRM_YES = "허용"
         const val CONFIRM_NO = "거부"
+        const val CONFIRM_TAKEOVER = "직접입력"
         const val HAND_OFF_DONE = "완료"
     }
 }

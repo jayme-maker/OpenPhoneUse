@@ -1,6 +1,7 @@
 package com.phoneuse.agent
 
 import com.phoneuse.model.ToolSpec
+import com.phoneuse.risk.PermissionMode
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -52,6 +53,28 @@ private val batchActions = buildJsonObject {
 }
 
 internal object ScreenToolSpecs {
+    /**
+     * The write tools [PermissionMode.AUTO] lets run without a card (오너 답 ⑧, §5-d): tap, type, scroll, swipe,
+     * the two-finger family, opening apps and links, and wait. send_sms and the deleting family are not among
+     * them — they keep their cards whatever the mode says.
+     */
+    val AUTO_TOOLS: Set<String> = setOf(
+        "tap", "long_press", "type_text", "scroll", "swipe", "pinch", "rotate", "two_finger_swipe",
+        "open_app", "open_uri", "wait",
+    )
+
+    /**
+     * The line appended to a tool's description in a non-CONSERVATIVE mode, so the model knows which tools run
+     * without asking and which may still show a card (the MCP surface serves the same specs, §5-d).
+     */
+    fun modeNote(tool: String, mode: PermissionMode): String? = when (mode) {
+        PermissionMode.CONSERVATIVE -> null
+        PermissionMode.AUTO -> if (tool in AUTO_TOOLS)
+            " Auto mode: runs without a card unless the screen says it sends, pays, deletes or grants access."
+        else " Auto mode: this tool may still show an approval card."
+        PermissionMode.FULL -> " Full mode: runs without a card while the send and money limits hold; past them a card returns."
+    }
+
     val all: List<ToolSpec> = listOf(
         ToolSpec(
             "tap",

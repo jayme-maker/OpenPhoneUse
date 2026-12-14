@@ -4,6 +4,14 @@ package com.phoneuse.risk
 enum class RiskCategory { MONEY, SECURITY, DELETE, SEND, CHANGE }
 
 /**
+ * The Settings "권한 모드" (DESIGN-CLICKPHONE §3): [CONSERVATIVE] keeps today's cards, [AUTO] lets reading,
+ * typing, opening apps and setting changes go without one while sends, money, deletes and security steps still
+ * ask (an approval the user already gave for the same contact, app and action is remembered), and [FULL] lets
+ * everything go within the send and money limits ([agent/FullLimits]) — beyond them the card returns.
+ */
+enum class PermissionMode { CONSERVATIVE, AUTO, FULL }
+
+/**
  * A keyword match and how sure it is. A [strong] match (high-precision words: 결제, 송금, 삭제, 비밀번호, a price-only
  * button, a send in a pay or bank app) always asks the user, whatever the AI risk judge says; a weak one ("주문",
  * "게시", a dialog's "인증", a granted permission) may be cleared by the judge (see agent/RiskJudge.kt RiskCombine).
@@ -11,6 +19,46 @@ enum class RiskCategory { MONEY, SECURITY, DELETE, SEND, CHANGE }
 data class RiskMatch(val category: RiskCategory, val strong: Boolean)
 
 object RiskGuard {
+    /** The categories the "메시지 보내기 전 확인" switch can let through: SEND and CHANGE (see ConfirmPolicy). */
+    val SWITCHABLE: Set<RiskCategory> = setOf(RiskCategory.SEND, RiskCategory.CHANGE)
+
+    /** The categories that keep their card in [PermissionMode.AUTO]: sends, money, deletes and security steps. */
+    private val ALWAYS_CARD = setOf(RiskCategory.SEND, RiskCategory.MONEY, RiskCategory.DELETE, RiskCategory.SECURITY)
+
+    /**
+     * The category×mode policy table (DESIGN-CLICKPHONE §3): whether a step of [category] asks the user.
+     * [mustAsk] is the switch on, or the run tainted, or an untrusted/card-started run; [tainted] is that
+     * without the switch. CONSERVATIVE keeps today's rule; AUTO cards the four risky categories and a CHANGE
+     * only while tainted (setting changes go on their own); FULL cards nothing — the limits catch it instead.
+     */
+    fun carded(category: RiskCategory, mode: PermissionMode, mustAsk: Boolean, tainted: Boolean): Boolean = when (mode) {
+        PermissionMode.CONSERVATIVE -> mustAsk || tainted || category !in SWITCHABLE
+        PermissionMode.AUTO -> category in ALWAYS_CARD || (category == RiskCategory.CHANGE && tainted)
+        PermissionMode.FULL -> false
+    }
+
+    /** The largest money amount named in [text] ("₩4,900", "1,200円"), or 0 when none; digits only, one sum per card. */
+    fun amountOf(text: String): Long =
+        amount.findAll(text).mapNotNull { m -> m.value.filter(Char::isDigit).toLongOrNull() }.maxOrNull() ?: 0L
+
+    /**
+     * [messagePackages] and the [payPackages]/[socialPackages] above, plus a package-name hint (bank, pay,
+     * wallet, card, toss, insurance, securities): the apps watch mode supervises closely (§5-a). The user's
+     * own answers live in agent/Approvals.
+     */
+    private val messagePackages = setOf(
+        "com.google.android.apps.messaging", "com.samsung.android.mms", "com.kakao.talk",
+        "com.whatsapp", "com.facebook.orca", "com.linecorp.linemessenger",
+    )
+
+    private val sensitiveHint = Regex("""bank|pay|wallet|card|toss|insur|securit""")
+
+    /** Whether [packageName] names an app watch mode treats as sensitive (bank, pay, message; auto-estimate). */
+    fun isSensitivePackage(packageName: String?): Boolean {
+        val pkg = packageName?.lowercase() ?: return false
+        return pkg in payPackages || pkg in socialPackages || pkg in messagePackages || sensitiveHint.containsMatchIn(pkg)
+    }
+
     /**
      * Korean, Japanese and Chinese keywords match as substrings. English phrases must start a word (so "border" is
      * not "order"); those in [wholeEnglish] must also end one, allowing "s"/"ing" ("orders", "ordering", not

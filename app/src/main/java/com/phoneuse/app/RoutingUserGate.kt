@@ -11,6 +11,11 @@ class RoutingUserGate(
 ) : UserGate {
     private fun target(): UserGate = if (overlayActive()) overlay else chat
 
+    override fun onTakeover(cb: () -> Unit) {
+        overlay.onTakeover(cb)
+        chat.onTakeover(cb)
+    }
+
     override suspend fun confirm(category: RiskCategory, summary: String): Boolean = target().confirm(category, summary)
 
     override suspend fun ask(question: String, options: List<String>): String = target().ask(question, options)

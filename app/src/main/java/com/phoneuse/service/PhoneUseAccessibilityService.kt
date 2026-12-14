@@ -369,6 +369,9 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                     ToolExecutor(
                         served, OverlayUserGate(o), trustUserAuthorized = false,
                         screenshots = shots, appContext = this@PhoneUseAccessibilityService,
+                        // The served specs carry the mode's note too, so an outside agent knows what asks (§5-d).
+                        permissionMode = com.phoneuse.app.AppGraph.settings.permissionMode.first(),
+                        approvalScope = com.phoneuse.app.AppGraph.settings.approvalScope.first(),
                     ),
                     measure = { Log.d(TAG, it) },
                 ),

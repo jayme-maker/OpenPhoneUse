@@ -38,11 +38,19 @@ internal class OverlaySession(private val onStop: () -> Unit, private val onStee
     @Volatile
     private var overlayGate: OverlayUserGate? = null
 
+    /** The executor's taint callback (UserGate.onTakeover), re-applied to each fresh overlay gate (see [tryShow]). */
+    @Volatile
+    private var takeoverCb: (() -> Unit)? = null
+
     val active: Boolean get() = overlay != null
 
     /** Routes cards here while engaged; [RoutingUserGate] only calls it then. */
     val gate: UserGate = object : UserGate {
         private fun target() = overlayGate ?: throw ServiceUnavailableException()
+        override fun onTakeover(cb: () -> Unit) {
+            takeoverCb = cb
+            overlayGate?.onTakeover(cb)
+        }
         override suspend fun confirm(category: RiskCategory, summary: String) = target().confirm(category, summary)
         override suspend fun ask(question: String, options: List<String>) = target().ask(question, options)
         override suspend fun handToUser(reason: String) = target().handToUser(reason)
@@ -80,6 +88,7 @@ internal class OverlaySession(private val onStop: () -> Unit, private val onStee
     private fun tryShow(manager: OverlayManager, conversationId: Long, firstLine: String, attempt: Int): Boolean {
         overlay = manager // recorded first so release() undoes even a half-finished engage
         overlayGate = OverlayUserGate(manager)
+        takeoverCb?.let { overlayGate?.onTakeover(it) }
         manager.onStop = onStop
         manager.onSteer = onSteer
         manager.state.value = AgentUiState(AgentPhase.THINKING, listOf(firstLine), null)

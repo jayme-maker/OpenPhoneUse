@@ -10,6 +10,7 @@ import com.phoneuse.model.InputItem
 import com.phoneuse.model.ToolSpec
 import com.phoneuse.phone.ContactAdder
 import com.phoneuse.phone.SmsTool
+import com.phoneuse.risk.PermissionMode
 import com.phoneuse.risk.RiskCategory
 import com.phoneuse.risk.RiskGuard
 import com.phoneuse.risk.RiskMatch
@@ -132,18 +133,59 @@ class ToolExecutor(
     appContext: android.content.Context? = null,
     /** Settings "AI 안전 검사": the acting model's inline risk declaration counts (see [RiskJudge]); false = keywords only. */
     private val inlineRisk: Boolean = false,
+    /** Settings "권한 모드" (§3): the category×mode card policy, the approval memory and the full-mode limits. */
+    permissionMode: PermissionMode = PermissionMode.CONSERVATIVE,
+    /** How far an approval in [PermissionMode.AUTO] is remembered (§2): this task, the app's stay open, or forever. */
+    approvalScope: ApprovalScope = ApprovalScope.APP,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
+    /** The run's permission mode; the gate reads it at each confirmation, the spec notes at build time. */
+    private val mode = permissionMode
+
+    /** The approval memory (contact+app+action) and the sensitive-app answers, in this run's scope. */
+    private val approvals = Approvals { approvalScope }
+
+    /** The full-mode ledger: sends and money within the caps go on their own; beyond them the card returns. */
+    private val limits = FullLimits()
+
+    /** The app in front at the last screen read: the memory key's package and watch mode's subject. */
+    @Volatile private var currentPkg: String? = null
+
+    /** Apps the "이 앱 민감하게 볼까?" flow already asked about in this run. */
+    private val suggestedApps = mutableSetOf<String>()
+
+    /** True while a sensitive app is in front and the mode is not [PermissionMode.CONSERVATIVE] (§5-a). */
+    private val watching: Boolean
+        get() = mode != PermissionMode.CONSERVATIVE && currentPkg?.let { approvals.isSensitive(it) } == true
+
+    /** The switch or the taint: every confirmation must ask (all modes keep the taint and trustUserAuthorized). */
+    private fun tainted(): Boolean = !trustUserAuthorized || historyTainted || runThirdParty || fixedSend != null
+
     /**
      * The gate for every confirmation the setting may skip; send_sms keeps [gate] (it always asks). Decided at each
      * confirmation: a card is skipped only while the switch is off, the user wrote the request, the history is clean
      * and this run has not read third-party text so far (a screen, a notification, a mail). A routine run ignores the
      * switch (its only skip is its own [fixedSend] match; the runner also passes confirmSend for every routine).
      */
-    private val confirming: UserGate = ConfirmPolicyGate(gate) {
-        confirmSend || !trustUserAuthorized || historyTainted || runThirdParty || fixedSend != null
+    private val confirming: UserGate = ConfirmPolicyGate(
+        gate,
+        confirmSend = { confirmSend || tainted() },
+        mode = { mode },
+        tainted = ::tainted,
+        memory = approvals,
+        limits = limits,
+        watching = { watching },
+        pkg = { currentPkg },
+        onHandoff = { runThirdParty = true },
+    )
+
+    init {
+        ApprovalsStore.attach(appContext)
+        // A takeover from a card (직접입력) taints the run: what follows is not the user's doing alone (§5-b).
+        gate.onTakeover { runThirdParty = true }
     }
+
     /** Third-party text entered this run itself (history aside). */
     @Volatile private var runThirdParty = false
 
@@ -274,7 +316,9 @@ class ToolExecutor(
     private val userText: Set<String> = modules.flatMapTo(HashSet()) { it.userText }
 
     /** Every module's offered tools, in registry order (the model prompt; see ToolSpecsPinTest). */
-    val specs: List<ToolSpec> = modules.flatMap { m -> m.offered.let { offered -> m.specs.filter { it.name in offered } } }
+    val specs: List<ToolSpec> = modules
+        .flatMap { m -> m.offered.let { offered -> m.specs.filter { it.name in offered } } }
+        .map { spec -> ScreenToolSpecs.modeNote(spec.name, mode)?.let { spec.copy(description = spec.description + it) } ?: spec }
 
     /** [DeviceController.interruptions] when the screen was last read; a newer count makes indices stale. */
     private var seenInterruptions: Int? = null
@@ -344,6 +388,8 @@ class ToolExecutor(
             val result = withActionFacts(onFact) { record -> executeInner(call, current, record) }
             // Any output but the user's own answer, a memory tool's echo or the user's own contacts and alarms is text the user did not write.
             if (call.name !in userText) markThirdParty()
+            // Full mode logs every action (the stop switch stays the overlay's X and the side button).
+            if (mode == PermissionMode.FULL) LOG.info("ACTION ${call.name} pkg=$currentPkg tainted=$runThirdParty -> ${result.fact}")
             result.copy(deviceTool = call.name in DEVICE_TOOLS)
         } finally {
             helperCall = false
@@ -678,8 +724,9 @@ class ToolExecutor(
                     liveIndex(args.requireInt("index"), seen, now)
                 }
                 val node = element(index, now)
-                if (node.password || isPasswordField(node)) throw StepFail("password field — use hand_to_user")
-                if (isSensitiveField(node)) throw StepFail("card or ID number field — use hand_to_user")
+                // A secret field hands itself over: the bar shows by itself and the user types it in (§5-b, 답 ⑨).
+                if (node.password || isPasswordField(node)) return handoffField(tr("a password field", "비밀번호 칸"))
+                if (isSensitiveField(node)) return handoffField(tr("a card or ID number field", "카드·번호 칸"))
                 if (!node.editable) throw StepFail("element [$index] is not editable")
                 val text = args.requireStr("text")
                 // A field whose label reads as a send ("Send a message") asks with the text on the card, so the user
@@ -819,7 +866,7 @@ class ToolExecutor(
         if (checks.isNotEmpty()) {
             val strongest = checks.maxBy { RiskCombine.rank(it.category) }
             val summary = (listOfNotNull(strongest.effect) + checks.map { it.control }.distinct()).joinToString("\n")
-            if (!confirming.confirm(strongest.category, summary)) return null
+            if (!confirmed(strongest.category, summary, now.packageName)) return null
             // A confirmation can remain on screen while the app or controls under the two fingers change.
             checkSession()
             val fresh = readNow().also { actedOn = it }
@@ -1058,21 +1105,51 @@ class ToolExecutor(
         // The model's own declaration may add risk or clear a weak keyword hit; without one the keywords decide alone.
         val judgment = if (inlineRisk && !replaying && RiskJudge.judges(tool, screen.packageName)) RiskJudge.fromArgs(args) else null
         val cat = RiskCombine.combine(match, judgment) ?: return null
+        val control = cardControl(tool, name, context, typed)
+        // Full mode counts the steps that would go without a card too: beyond the caps the card returns (§3).
+        val fullOver = mode == PermissionMode.FULL && !limits.within(cat, control)
         val needsConfirm = when (cat) {
-            RiskCategory.SEND -> tool in TWO_FINGER_TOOLS || !userAuthorized(args, screen, index.takeIf { typed != null }, typed)
-            RiskCategory.DELETE -> tool in TWO_FINGER_TOOLS || !deleteSkips(judgment, label, context, name, screen.packageName)
+            RiskCategory.SEND -> tool in TWO_FINGER_TOOLS || !userAuthorized(args, screen, index.takeIf { typed != null }, typed) || fullOver
+            RiskCategory.DELETE -> tool in TWO_FINGER_TOOLS || !deleteSkips(judgment, label, context, name, screen.packageName) || fullOver
             else -> true
         }
-        return if (needsConfirm) Confirmation(cat, cardControl(tool, name, context, typed), judgment?.effect) else null
+        if (mode == PermissionMode.FULL && !needsConfirm) limits.record(cat, control)
+        return if (needsConfirm) Confirmation(cat, control, judgment?.effect) else null
     }
 
     private suspend fun confirmOnScreen(before: CompressedScreen, category: RiskCategory, summary: String): Boolean {
         val session = device.interruptions()
         if (!confirming.confirm(category, summary)) return false
         if (device.interruptions() != session) throw ScreenInterruptedException()
+        suggestIfNew(before.packageName)
         val now = requireVisible(readNow(), freshCapture = true)
         if (now.packageName != before.packageName) throw StaleTarget(now)
         return true
+    }
+
+    /** Confirms through the policy gate and then asks the sensitive-app question once per app per run (§5-a). */
+    private suspend fun confirmed(category: RiskCategory, summary: String, pkg: String?): Boolean {
+        if (!confirming.confirm(category, summary)) return false
+        suggestIfNew(pkg)
+        return true
+    }
+
+    /**
+     * After the first approved card in an app the estimate left unknown (§5-a's suggestion flow): "이 앱 민감하게
+     * 볼까?" — yes marks it sensitive (watch mode supervises it from then on), no marks it plain, 직접입력 hands
+     * the step to the user. The answer is kept in [Approvals].
+     */
+    private suspend fun suggestIfNew(pkg: String?) {
+        if (mode == PermissionMode.CONSERVATIVE || pkg == null) return
+        if (!approvals.shouldSuggest(pkg) || !suggestedApps.add(pkg)) return
+        when (val answer = confirming.ask(
+            tr("Watch this app closely?", "이 앱 민감하게 볼까?") + " — $pkg",
+            listOf(SUGGEST_YES, SUGGEST_NO, SUGGEST_TAKEOVER),
+        )) {
+            SUGGEST_YES -> approvals.setSensitive(pkg, true)
+            SUGGEST_NO -> approvals.setSensitive(pkg, false)
+            SUGGEST_TAKEOVER -> confirming.handToUser(tr("Type it in yourself", "직접 입력해 주세요"))
+        }
     }
 
     /**
@@ -1359,6 +1436,7 @@ class ToolExecutor(
         seenInterruptions = device.interruptions()
         val readStart = System.nanoTime()
         val screen = readTree()
+        currentPkg = screen.packageName
         clock.read(sinceMs(readStart), screen.refText.length)
         return screen
     }
@@ -1483,6 +1561,12 @@ class ToolExecutor(
     private fun error(reason: String) = ToolResult("ERROR: $reason", null, null, null, fact = ActionFact.Failed)
 
     private fun cancelled() = ToolResult("CANCELLED by user", null, null, null, fact = ActionFact.Declined)
+
+    /** The user types the secret in themselves: the agent steps aside, the run is tainted from here (§5-b). */
+    private suspend fun handoffField(what: String): String {
+        confirming.handToUser(tr("Type it in yourself — ", "직접 입력해 주세요 — ") + what)
+        return "OK — the user typed it in"
+    }
 
     private fun interruptedSinceRead(): Boolean = seenInterruptions.let { it != null && it != device.interruptions() }
 
@@ -1667,5 +1751,13 @@ class ToolExecutor(
         private val BATCH_TOOLS = setOf(
             "tap", "long_press", "type_text", "scroll", "swipe", "pinch", "rotate", "two_finger_swipe", "press_key", "open_app", "open_uri", "wait",
         )
+
+        /** Full mode's action log (every call, to logcat under this tag); a java.util.logging Logger works in tests too. */
+        private val LOG = java.util.logging.Logger.getLogger("PhoneUse")
+
+        /** The "이 앱 민감하게 볼까?" flow's three answers (§5-a's suggestion card is the approval bar). */
+        const val SUGGEST_YES = "예, 민감하게 봐"
+        const val SUGGEST_NO = "아니요"
+        const val SUGGEST_TAKEOVER = "직접입력"
     }
 }

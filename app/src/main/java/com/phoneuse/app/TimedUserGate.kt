@@ -29,6 +29,8 @@ class TimedUserGate(
         withTimeoutOrNull(timeoutMs) { inner.handToUser(reason) }
     }
 
+    override fun onTakeover(cb: () -> Unit) = inner.onTakeover(cb)
+
     companion object {
         const val NO_ANSWER = "(The user did not answer. Do not ask again: do what you can without them, then call finish.)"
 

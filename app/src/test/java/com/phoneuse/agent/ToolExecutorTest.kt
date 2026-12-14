@@ -414,10 +414,12 @@ class ToolExecutorTest {
 
     @Test fun passwordFieldRefused() = runTest {
         val pw = ScreenSnapshot("com.app", 1080, 2400, listOf(button("PW", 100, password = true, editable = true)))
-        val (dev, _, ex) = setup(pw)
+        val (dev, gate, ex) = setup(pw)
         val r = ex.execute(call("type_text", """{"index":1,"text":"secret"}"""), screenOf(pw))
-        assertEquals("ERROR: password field — use hand_to_user", r.output)
-        assertFalse(r.fact.detail().contains("secret"))
+        // The secret field hands itself over (답 ⑨): the bar shows, the user types it in, the agent never sees it.
+        assertTrue(r.output.startsWith("OK — the user typed it in"))
+        assertEquals(1, gate.handoffs.size)
+        assertTrue(r.fact.detail().contains("secret").not())
         assertTrue(dev.calls.none { it.startsWith("setText") })
     }
 
@@ -1297,9 +1299,11 @@ class ToolExecutorTest {
     @Test fun aFieldNamedAsAPasswordIsRefusedEvenWhenNotFlagged() = runTest {
         for ((hint, viewId) in listOf("비밀번호" to null, null to "com.bank:id/pin_input", "Password" to null, "암호 입력" to null)) {
             val f = fieldWith(hint = hint, viewId = viewId)
-            val (dev, _, ex) = setup(f)
+            val (dev, gate, ex) = setup(f)
             val r = ex.execute(call("type_text", """{"index":1,"text":"1234"}"""), screenOf(f))
-            assertTrue("$hint $viewId: ${r.output}", r.output.startsWith("ERROR: password field"))
+            // The field hands itself over instead of erroring (답 ⑨): the user types it, the agent never sees it.
+            assertTrue("$hint $viewId: ${r.output}", r.output.startsWith("OK — the user typed it in"))
+            assertEquals(1, gate.handoffs.size)
             assertTrue(dev.calls.none { it.startsWith("setText") })
         }
         // Not a password field: a crypto search box, a shopping field.
@@ -1645,9 +1649,11 @@ class ToolExecutorTest {
                 clickable = true, editable = true,
             )
             val s = ScreenSnapshot("com.shop", 1080, 2400, listOf(field, button("다음", 400)))
-            val (dev, _, ex) = setup(s)
+            val (dev, gate, ex) = setup(s)
             val r = ex.execute(call("type_text", """{"index":1,"text":"1234"}"""), screenOf(s))
-            assertTrue("$label: ${r.output}", r.output.startsWith("ERROR") && "hand_to_user" in r.output)
+            // The field hands itself over (답 ⑨): the user types it, the agent never sees it.
+            assertTrue("$label: ${r.output}", r.output.startsWith("OK — the user typed it in"))
+            assertEquals(1, gate.handoffs.size)
             assertTrue(dev.calls.none { it.startsWith("setText") })
         }
         // A draft that mentions a card number does not make a message box sensitive.

@@ -105,4 +105,45 @@ class OverlayUserGateTest {
         job.await()
         assertEquals(listOf(false, true), sink.blocking)
     }
+
+    // The switch bar's 직접입력 button rides the card's own result path: taint, hand off, card returns.
+    @Test
+    fun directInputHandsOffThenBringsTheCardBack() = runTest {
+        val sink = FakeSink()
+        val gate = OverlayUserGate(sink)
+        var tainted = false
+        gate.onTakeover { tainted = true }
+        val result = async { gate.confirm(RiskCategory.SEND, "엄마에게 보내기") }
+        advanceUntilIdle()
+        val cardId = sink.state.value.card!!.id
+
+        assertTrue(sink.onCardResult(cardId, OverlayUserGate.CONFIRM_TAKEOVER))
+        advanceUntilIdle()
+        assertTrue(tainted)
+        assertTrue(sink.state.value.card is DockCard.HandOff)
+        assertEquals(listOf(false), sink.blocking)
+
+        sink.onCardResult(sink.state.value.card!!.id, OverlayUserGate.HAND_OFF_DONE)
+        advanceUntilIdle()
+        assertTrue(result.isActive) // only an answer on the returned card ends the confirm
+        assertTrue(sink.state.value.card is DockCard.Confirm)
+
+        assertTrue(sink.onCardResult(sink.state.value.card!!.id, OverlayUserGate.CONFIRM_YES))
+        assertTrue(result.await())
+        assertEquals(listOf(false, true), sink.blocking)
+    }
+
+    @Test
+    fun declineAfterATakeoverStopsWithoutYes() = runTest {
+        val sink = FakeSink()
+        val gate = OverlayUserGate(sink)
+        val result = async { gate.confirm(RiskCategory.SEND, "보내기") }
+        advanceUntilIdle()
+        sink.onCardResult(sink.state.value.card!!.id, OverlayUserGate.CONFIRM_TAKEOVER)
+        advanceUntilIdle()
+        sink.onCardResult(sink.state.value.card!!.id, OverlayUserGate.HAND_OFF_DONE)
+        advanceUntilIdle()
+        sink.onCardResult(sink.state.value.card!!.id, OverlayUserGate.CONFIRM_NO)
+        assertFalse(result.await())
+    }
 }

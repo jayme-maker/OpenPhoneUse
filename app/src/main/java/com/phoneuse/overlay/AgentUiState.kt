@@ -19,6 +19,12 @@ data class AgentUiState(
     val phase: AgentPhase = AgentPhase.IDLE,
     val lines: List<String> = emptyList(),
     val card: DockCard? = null,
+    /** Where the run is (the work view's step line and progress); null until the first step names itself. */
+    val step: StepInfo? = null,
+    /** What the run touched so far (the work view's folded summary); grows during the run. */
+    val summary: RunSummary? = null,
+    /** §5-a watch mode: a sensitive app is in front and the run is watched step by step (set by the gate). */
+    val watching: Boolean = false,
 )
 
 /** Sends to the displayed question or running task. A refused submission stays in the composer. */

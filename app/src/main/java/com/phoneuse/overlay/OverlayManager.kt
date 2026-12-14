@@ -13,17 +13,22 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.phoneuse.app.AppGraph
+import com.phoneuse.app.MiniPlacement
+import com.phoneuse.app.MiniViewStore
 import com.phoneuse.app.ThemeMode
 import com.phoneuse.assist.AssistVoiceActivity
 import com.phoneuse.assist.VoiceBridge
@@ -76,6 +81,19 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private var borderParams: WindowManager.LayoutParams? = null
     private var dockParams: WindowManager.LayoutParams? = null
     private var dockFitInsets = 0
+
+    /** The work view (mini): a small translucent window over the others, see [addMiniView]. */
+    private var mini: ComposeView? = null
+    private var miniParams: WindowManager.LayoutParams? = null
+    private var miniHideDepth = 0
+    private var miniPlacedOnce = false
+    private var miniAutoShow by mutableStateOf(true)
+    private var miniFolded by mutableStateOf(false)
+    private var miniExpanded by mutableStateOf(false)
+    private val miniStore = MiniViewStore.get(service)
+
+    /** The latest shot for the work view's thumbnail, taken through the run's own screenshot pipeline. */
+    val shots = MutableStateFlow<ByteArray?>(null)
 
     @Volatile
     private var shown = false
@@ -159,6 +177,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         val dockView = composeView {
             val s by state.collectAsState()
             val clears by focusClears.collectAsState()
+            val auto by miniStore.autoShow.collectAsState()
             val handoff = s.card as? DockCard.HandOff
             SideEffect { setHandoff(handoff?.id) }
             DockContent(
@@ -181,6 +200,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 handoffSize = handoffSize,
                 collapsed = dockCollapsed,
                 onCollapse = { dockCollapsed = it },
+                autoShow = auto,
+                onAutoShow = { miniStore.setAutoShow(it) },
             )
         }
         wm.addView(dockView, dp)
@@ -190,22 +211,163 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         dockView.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
             if (r - l != oldR - oldL || b - t != oldB - oldT) positionHandoff()
         }
+        addMiniView()
 
         displayManager.registerDisplayListener(displayListener, main)
         applyState()
+    }
+
+    /**
+     * The work view: one small translucent window over the others, showing the step, the card's switch bar,
+     * a thumbnail of the last screen and the progress. Touch rule of the border layer: it takes touches only
+     * inside its own bounds. Its header drags it anywhere on the display, and where it was left is remembered.
+     */
+    private fun addMiniView() {
+        val place = miniStore.placement.value
+        val mp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            DOCK_BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = place?.x ?: 0
+            y = place?.y ?: 0
+            title = "PhoneUse mini view"
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        }
+        miniExpanded = false
+        miniFolded = false
+        miniPlacedOnce = false
+        val view = composeView {
+            val s by state.collectAsState()
+            val auto by miniStore.autoShow.collectAsState()
+            val remembered by miniStore.placement.collectAsState()
+            val shot by shots.collectAsState()
+            val density = LocalDensity.current
+            val sizeLimit = remembered?.width?.takeIf { it > 0 }?.let { (it / density.density).dp } ?: MINI_MAX_WIDTH
+            SideEffect { if (miniAutoShow != auto) { miniAutoShow = auto; applyState() } }
+            SideEffect { remembered?.let { applyMiniPlacement(it) } }
+            // The thumbnail follows the run's own cycle: one shot per step, through the overlay's own hiding.
+            LaunchedEffect(s.phase, s.step?.label, s.lines.lastOrNull(), miniExpanded) {
+                val visible = !miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
+                if (visible && s.phase != AgentPhase.IDLE) shots.value = service.controller.screenshot()
+            }
+            MiniView(
+                state = s,
+                shot = shot,
+                expanded = miniExpanded,
+                maxWidth = sizeLimit,
+                onExpand = { miniExpanded = it; applyMiniSize(it) },
+                onStop = { onStop() },
+                onFold = { miniFolded = true; applyState(); onStop() },
+                onDrag = { dx, dy -> moveMini(dx, dy) },
+                onDragEnd = { saveMiniPlacement() },
+                onCardResult = { id, result -> onCardResult(id, result) },
+                autoShow = auto,
+                onAutoShow = { miniStore.setAutoShow(it) },
+            )
+        }
+        view.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, orr, ob ->
+            if (r - l == orr - ol && b - t == ob - ot) return@addOnLayoutChangeListener
+            if (!miniPlacedOnce) {
+                miniPlacedOnce = true
+                if (miniStore.placement.value == null) placeMiniAtTopRight(v)
+            }
+            saveMiniPlacement()
+        }
+        wm.addView(view, mp)
+        mini = view
+        miniParams = mp
+    }
+
+    /** The first spot with nothing remembered: the top-right corner, below the status bar. */
+    private fun placeMiniAtTopRight(v: View) {
+        val p = miniParams ?: return
+        val m = wm.currentWindowMetrics
+        val insets = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val margin = (12 * service.resources.displayMetrics.density).roundToInt()
+        p.x = (m.bounds.width() - insets.right - v.width - margin).coerceAtLeast(0)
+        p.y = insets.top + margin
+        update(v, p)
+    }
+
+    /** Main thread. Moves the work view by a drag's pixels, kept on the display. */
+    private fun moveMini(dx: Float, dy: Float) = onMain {
+        val v = mini ?: return@onMain
+        val p = miniParams ?: return@onMain
+        val m = wm.currentWindowMetrics
+        val (nx, ny) = clampMini(p.x + dx.roundToInt(), p.y + dy.roundToInt(), v.width, v.height, displayArea())
+        if (p.x != nx || p.y != ny) {
+            p.x = nx
+            p.y = ny
+            update(v, p)
+        }
+    }
+
+    /** Remembers where and how wide the work view was left, when that differs from what is stored. */
+    private fun saveMiniPlacement() = onMain {
+        val v = mini ?: return@onMain
+        val p = miniParams ?: return@onMain
+        if (miniStore.placement.value == MiniPlacement(p.x, p.y, v.width)) return@onMain
+        miniStore.savePlacement(p.x, p.y, v.width)
+    }
+
+    /** Applies a remembered spot; skipped while the view is expanded across the screen. */
+    private fun applyMiniPlacement(place: MiniPlacement) = onMain {
+        val v = mini ?: return@onMain
+        val p = miniParams ?: return@onMain
+        if (miniExpanded || (p.x == place.x && p.y == place.y)) return@onMain
+        p.x = place.x
+        p.y = place.y
+        update(v, p)
+    }
+
+    /** Expanded spans the screen from its left edge; folded wraps its content back at the remembered spot. */
+    private fun applyMiniSize(expanded: Boolean) = onMain {
+        val v = mini ?: return@onMain
+        val p = miniParams ?: return@onMain
+        val width = if (expanded) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT
+        val x = if (expanded) 0 else miniStore.placement.value?.x ?: p.x
+        if (p.width != width || p.x != x) {
+            p.width = width
+            p.x = x
+            update(v, p)
+        }
+    }
+
+    private fun displayArea(): Bounds {
+        val b = wm.currentWindowMetrics.bounds
+        return Bounds(b.left, b.top, b.right, b.bottom)
+    }
+
+    /** Whether an agent gesture starts under the work view (then it stops taking touches for its duration). */
+    private fun isInMini(x: Int, y: Int): Boolean {
+        val v = mini ?: return false
+        if (v.visibility != View.VISIBLE) return false
+        if (miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)) return false
+        val loc = IntArray(2)
+        v.getLocationOnScreen(loc)
+        return hitMini(Bounds(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height), x, y)
     }
 
     fun hide() = onMain {
         if (!shown) return@onMain
         shown = false
         displayManager.unregisterDisplayListener(displayListener)
-        for (v in listOfNotNull(dock, border, blocker)) runCatching { wm.removeView(v) }
+        for (v in listOfNotNull(dock, border, blocker, mini)) runCatching { wm.removeView(v) }
         dock = null
         border = null
         blocker = null
+        mini = null
         blockerParams = null
         borderParams = null
         dockParams = null
+        miniParams = null
+        miniHideDepth = 0
+        shots.value = null
         inputFocusable = false
         voiceRequest?.let(VoiceBridge::interrupt)
         voiceRequest = null
@@ -271,24 +433,28 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     override suspend fun <T> passThrough(starts: List<Pair<Int, Int>>, block: suspend () -> T): T {
         if (!shown) return block()
         var hidesDock = false
+        var hidesMini = false
         var entered = false
         try {
             // Not cancellable: the increment and the finally below must stay balanced.
             withContext(NonCancellableMain) {
                 dropInputFocus()
                 hidesDock = starts.any { (x, y) -> isInDock(x, y) }
+                hidesMini = starts.any { (x, y) -> isInMini(x, y) }
                 passDepth++
                 if (hidesDock) dockHideDepth++
+                if (hidesMini) miniHideDepth++
                 entered = true
                 applyState()
             }
-            awaitBlockerApplied(alsoDock = hidesDock)
+            awaitBlockerApplied(alsoDock = hidesDock, alsoMini = hidesMini)
             return block()
         } finally {
             if (entered) {
                 withContext(NonCancellableMain) {
                     passDepth = (passDepth - 1).coerceAtLeast(0)
                     if (hidesDock) dockHideDepth = (dockHideDepth - 1).coerceAtLeast(0)
+                    if (hidesMini) miniHideDepth = (miniHideDepth - 1).coerceAtLeast(0)
                     applyState()
                 }
             }
@@ -305,7 +471,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 applyState()
             }
             // The dock and glow must be gone from the screen, not just marked hidden: wait for their next frame.
-            awaitFramesCommitted(listOfNotNull(dock, border))
+            awaitFramesCommitted(listOfNotNull(dock, border, mini))
             delay(APPLY_DELAY_MS)
             return block()
         } finally {
@@ -323,10 +489,10 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
      * out with them), then one more frame for input to follow. A fixed delay was not enough on a busy phone:
      * the gesture landed on the blocker and was lost while it reported success.
      */
-    private suspend fun awaitBlockerApplied(alsoDock: Boolean = false) {
+    private suspend fun awaitBlockerApplied(alsoDock: Boolean = false, alsoMini: Boolean = false) {
         // A tap under the dock (a bottom bar's Delete, a camera shutter) also waits for the dock to stop taking
         // touches; waiting for the blocker alone let the gesture land on the dock and vanish while reporting OK.
-        awaitFramesCommitted(listOfNotNull(blocker, dock.takeIf { alsoDock }))
+        awaitFramesCommitted(listOfNotNull(blocker, dock.takeIf { alsoDock }, mini.takeIf { alsoMini }))
         delay(APPLY_DELAY_MS)
     }
 
@@ -503,6 +669,14 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             v.alpha = if (captureDepth > 0 || dockHidden) 0f else 1f
             update(v, p)
         }
+        mini?.let { v ->
+            val p = miniParams ?: return@let
+            val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
+            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden)
+            // The same alpha rule: a hidden work view still commits frames, and a capture never sees it.
+            v.alpha = if (captureDepth > 0 || hidden) 0f else 1f
+            update(v, p)
+        }
     }
 
     private fun update(v: View, p: WindowManager.LayoutParams) {
@@ -521,6 +695,16 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         blocker?.let { v -> blockerParams?.let { update(v, it) } }
         border?.let { v -> borderParams?.let { update(v, it) } }
         dock?.let { v -> dockParams?.let { update(v, it) } }
+        mini?.let { v ->
+            miniParams?.let { p ->
+                val (nx, ny) = clampMini(p.x, p.y, v.width, v.height, displayArea())
+                if (nx != p.x || ny != p.y) {
+                    p.x = nx
+                    p.y = ny
+                }
+                update(v, p)
+            }
+        }
     }
 
     private fun fullScreenParams(touchable: Boolean): WindowManager.LayoutParams =

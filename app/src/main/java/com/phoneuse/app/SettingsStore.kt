@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.phoneuse.agent.AnswerLength
+import com.phoneuse.agent.ApprovalScope
 import com.phoneuse.agent.Personalization
+import com.phoneuse.risk.PermissionMode
 import com.phoneuse.security.KeystoreSecretBox
 import com.phoneuse.security.SecretBox
 import kotlinx.coroutines.Dispatchers
@@ -157,6 +159,14 @@ class SettingsStore internal constructor(
      * default. MONEY, SECURITY and DELETE always ask, and send_sms always asks, whatever this says.
      */
     val confirmSend: Flow<Boolean> = store.data.map { it[CONFIRM_SEND] ?: true }
+
+    /** Settings "권한 모드" (§3): 보수 (the cards of today), 자동 (reading, typing and setting changes go on) or full (all within the limits). */
+    val permissionMode: Flow<PermissionMode> = store.data.map { prefs ->
+        enumOf(prefs[PERMISSION_MODE], PermissionMode.CONSERVATIVE)
+    }
+
+    /** How far an approval in 자동 mode is remembered (§2): this task, while the app is open (default), or forever. */
+    val approvalScope: Flow<ApprovalScope> = store.data.map { prefs -> enumOf(prefs[APPROVAL_SCOPE], ApprovalScope.APP) }
 
     /**
      * Settings "AI 안전 검사": the acting model's own declaration of what a tap or typing will do counts on top of the
@@ -373,6 +383,14 @@ class SettingsStore internal constructor(
         store.edit { it[CONFIRM_SEND] = v }
     }
 
+    suspend fun setPermissionMode(v: PermissionMode) {
+        store.edit { it[PERMISSION_MODE] = v.name }
+    }
+
+    suspend fun setApprovalScope(v: ApprovalScope) {
+        store.edit { it[APPROVAL_SCOPE] = v.name }
+    }
+
     suspend fun setAssistAction(v: AssistAction) {
         store.edit { it[ASSIST_ACTION] = v.name }
     }
@@ -487,6 +505,8 @@ class SettingsStore internal constructor(
 
         private val RETENTION = intPreferencesKey("retention_days")
         private val CONFIRM_SEND = booleanPreferencesKey("confirm_send")
+        private val PERMISSION_MODE = stringPreferencesKey("permission_mode")
+        private val APPROVAL_SCOPE = stringPreferencesKey("approval_scope")
         private val RISK_JUDGE = booleanPreferencesKey("risk_judge")
         private val UNDERSTAND_NOTIFICATIONS = booleanPreferencesKey("understand_notifications")
         private val UNDERSTAND_NOTICE = booleanPreferencesKey("understand_notice_shown")

@@ -190,6 +190,8 @@ fun SettingsScreen(
     val modelAuto by settings.modelAuto.collectAsState(true)
     val retention by settings.retentionDays.collectAsState(0)
     val confirmSend by settings.confirmSend.collectAsState(true)
+    val permissionMode by settings.permissionMode.collectAsState(com.phoneuse.risk.PermissionMode.CONSERVATIVE)
+    val approvalScope by settings.approvalScope.collectAsState(com.phoneuse.agent.ApprovalScope.APP)
     val riskJudge by settings.riskJudge.collectAsState(true)
     val understand by settings.understandNotifications.collectAsState(true)
     val assistAction by settings.assistAction.collectAsState(SettingsStore.DEFAULT_ASSIST_ACTION)
@@ -291,8 +293,19 @@ fun SettingsScreen(
 
             Section(tr("Phone control", "폰 조작"))
             Group {
+                // The permission mode (§3) and how far an approval is remembered (§2) come first: they decide
+                // which of the locks below still ask.
+                ValueRow(
+                    tr("Permission mode", "권한 모드"), label(PERMISSION_LABELS, permissionMode),
+                    onClick = { choice = Choice.PERMISSION }, first = true,
+                )
+                ValueRow(
+                    tr("Approval memory", "승인 기억 범위"), label(SCOPE_LABELS, approvalScope),
+                    onClick = { choice = Choice.APPROVAL_SCOPE },
+                    sub = tr("In auto mode, what the user approved once is not asked again", "자동 모드에서 한 번 승인한 것은 다시 묻지 않아요"),
+                )
                 // Money, security and deletion are the user's always-confirm scope.
-                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"), first = true)
+                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"))
                 LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
                 LockRow(tr("Confirm before deleting", "삭제 전 확인"))
                 SwitchRow(
@@ -463,6 +476,20 @@ fun SettingsScreen(
                 tr("Screen content sent to the model", "모델에 보내는 화면 내용"), SCREEN_LABELS, screenContent, close,
                 note = tr("With ‘Text only’, no screenshots are sent, just the text and structure of the screen. Screens made only of images get harder to handle.", "‘글자만’이면 화면 캡처는 보내지 않고 화면의 글자와 구조만 보내요. 그림으로만 된 화면은 다루기 어려워져요."),
             ) { v -> scope.launch { settings.setScreenContent(v) } }
+            Choice.PERMISSION -> ChoiceDialog(
+                tr("Permission mode", "권한 모드"), PERMISSION_LABELS, permissionMode, close,
+                note = tr(
+                    "Careful: the cards of today. Auto: reading, typing, opening apps and setting changes go without a card; sending, paying, deleting and security steps still ask, and an approval you gave once for the same contact, app and action is not asked again. Full: everything goes within the send and money limits; past them the card returns, every action is logged, and Stop still stops.",
+                    "보수: 오늘의 카드 그대로. 자동: 읽기·타이핑·앱 열기·설정 변경은 묻지 않아요 — 보내기·결제·삭제·보안 단계는 여전히 묻고, 같은 연락처·앱·액션은 한 번 승인하면 다시 묻지 않아요. full: 전송·금액 한도 안이면 전부 자동 — 한도 밖이면 카드가 돌아와요. 모든 액션은 기록되고 중단은 그대로 가능해요.",
+                ),
+            ) { v -> scope.launch { settings.setPermissionMode(v) } }
+            Choice.APPROVAL_SCOPE -> ChoiceDialog(
+                tr("Approval memory", "승인 기억 범위"), SCOPE_LABELS, approvalScope, close,
+                note = tr(
+                    "In auto mode, how long an approval (the card’s ㅇㅇ) is remembered: this task, while the app is open, or forever. A tainted conversation asks again whatever the scope.",
+                    "자동 모드에서 승인(카드의 ㅇㅇ)을 어디까지 기억할까: 이번 작업, 앱 켜진 동안, 영구. 외부 내용을 읽은 대화는 범위와 상관없이 다시 물어요.",
+                ),
+            ) { v -> scope.launch { settings.setApprovalScope(v) } }
         }
     }
     shorten?.let { (days, count) ->

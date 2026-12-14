@@ -10,7 +10,9 @@ internal object ToolRegistry {
     fun modules(d: ToolDeps): List<ToolModule> {
         val phone = PhoneModule(
             d.phone, d.device, d.confirming, d.runTainted, d.historyTainted,
-            asks = d.gate, userAskedCall = d.userAskedCall, userAskedAlarm = d.userAskedAlarm, userAskedTimer = d.userAskedTimer,
+            // A call's card asks every time too, but through the policy gate: the approval memory and the mode
+            // reach it as well (an unclaimed SEND still always asks — see ConfirmPolicyGate).
+            asks = d.confirming, userAskedCall = d.userAskedCall, userAskedAlarm = d.userAskedAlarm, userAskedTimer = d.userAskedTimer,
         )
         return listOfNotNull(
             d.screen,
@@ -21,10 +23,10 @@ internal object ToolRegistry {
             RoutineModule(d.routines),
             // show_card measures a places card from this run's get_location fix.
             ReplyModule { phone.lastLocation },
-            MessagingModule(d.messaging, d.gate, d.userFixedSend, d.userAskedDelete),
+            MessagingModule(d.messaging, d.confirming, d.userFixedSend, d.userAskedDelete),
             PlanModule(),
             ControlsModule(d.phone?.controls),
-            PeopleModule(d.phone?.callLog, d.phone?.contactAdder, d.gate, d.userGaveContact),
+            PeopleModule(d.phone?.callLog, d.phone?.contactAdder, d.confirming, d.userGaveContact),
             StepNoteModule(),
             ConnectorModule(d.connectors, d.confirming),
         )

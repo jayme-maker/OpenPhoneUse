@@ -167,6 +167,8 @@ fun DockContent(
     handoffSize: IntSize? = null,
     collapsed: Boolean = false,
     onCollapse: (Boolean) -> Unit = {},
+    autoShow: Boolean = true,
+    onAutoShow: (Boolean) -> Unit = {},
 ) {
     val card = state.card
     if (card is DockCard.HandOff) {
@@ -277,6 +279,7 @@ fun DockContent(
                     Spacer(Modifier.width(4.dp))
                     Text(tr("Screen touch is locked while I work", "작업 중에는 화면 터치가 잠겨요"), fontSize = 11.5.sp, color = c.textSub)
                 }
+                AutoShowToggle(autoShow, onAutoShow, Modifier.fillMaxWidth().padding(horizontal = 4.dp))
             } else {
                 CardBody(card) { result -> onCardResult(card.id, result) }
                 input(if (card is DockCard.Ask) tr("You can type another answer", "다른 답을 써도 돼요") else tr("Tell me if you want it different", "다르게 하려면 말해 주세요"), true)
@@ -292,7 +295,7 @@ fun DockContent(
     }
 }
 
-private fun phaseLabel(phase: AgentPhase): String = when (phase) {
+internal fun phaseLabel(phase: AgentPhase): String = when (phase) {
     AgentPhase.THINKING -> tr("Thinking", "생각 중")
     AgentPhase.ACTING -> tr("Operating the phone", "폰 조작 중")
     AgentPhase.WAITING_USER -> tr("Waiting for your answer", "답을 기다리는 중")
@@ -373,7 +376,7 @@ private fun StatusHeader(phase: AgentPhase, onStop: () -> Unit, onCollapse: () -
 }
 
 @Composable
-private fun StopChip(onStop: () -> Unit) {
+internal fun StopChip(onStop: () -> Unit) {
     val c = pu
     Row(
         Modifier
@@ -392,7 +395,7 @@ private fun StopChip(onStop: () -> Unit) {
 
 /** A 9dp dot in the text colour with a soft blue halo that breathes while the agent works. */
 @Composable
-private fun StatusDot(live: Boolean) {
+internal fun StatusDot(live: Boolean) {
     val halo: Float = if (live) {
         val t = rememberInfiniteTransition(label = "dot")
         val a by t.animateFloat(0.10f, 0.26f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "halo")
@@ -407,9 +410,9 @@ private fun StatusDot(live: Boolean) {
 }
 
 @Composable
-private fun LogLines(state: AgentUiState) {
+internal fun LogLines(state: AgentUiState, max: Int = 3) {
     val c = pu
-    val lines = state.lines.takeLast(3)
+    val lines = state.lines.takeLast(max)
     if (lines.isEmpty()) return
     Column(Modifier.padding(horizontal = 4.dp)) {
         lines.forEachIndexed { i, line ->
@@ -501,6 +504,8 @@ private fun ColumnScope.CardBody(card: DockCard, onResult: (String) -> Unit) {
                     Modifier.weight(1f),
                     if (look.danger) ButtonKind.DANGER else ButtonKind.PRIMARY,
                 )
+                // The switch's third way (§2): the agent steps aside and the user types it in; the card returns.
+                PuButton(tr("Type it in", "직접입력"), { onResult(OverlayUserGate.CONFIRM_TAKEOVER) }, Modifier.weight(1f), ButtonKind.OUTLINE)
             }
         }
         is DockCard.Ask -> {

@@ -147,6 +147,8 @@ fun ChatCardView(card: ChatCard, onAnswer: (Long, String) -> Unit, modifier: Mod
                         Modifier.weight(1f),
                         if (look.danger) ButtonKind.DANGER else ButtonKind.PRIMARY,
                     )
+                    // The switch's third way (§2): the agent steps aside and the user types it in; the card returns.
+                    PuButton(tr("Type it in", "직접입력"), { onAnswer(card.id, ChatUserGate.CONFIRM_TAKEOVER) }, Modifier.weight(1f), ButtonKind.OUTLINE)
                 }
             }
         }
