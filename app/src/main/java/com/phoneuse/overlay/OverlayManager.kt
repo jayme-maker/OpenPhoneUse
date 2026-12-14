@@ -85,8 +85,9 @@ import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 /**
- * Five accessibility-overlay windows: touch blocker, border glow, the top strip (progress, card, toast), the
- * work view and the steer window. All window mutations happen on the main thread.
+ * Two accessibility-overlay windows (DESIGN §9, v0.20): the touch blocker and the bubble — a chat-style
+ * window that is a one-line chip collapsed and the full detail (card, thumbnail, logs, result blocks, steer
+ * input) expanded. The old strip/border/steer windows are gone; all mutations happen on the main thread.
  */
 class OverlayManager(private val service: PhoneUseAccessibilityService) : OverlayHooks, CardSink {
 
@@ -111,23 +112,16 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private val owner = OverlayLifecycleOwner()
 
     private var blocker: View? = null
-    private var border: ComposeView? = null
-    private var strip: ComposeView? = null
     private var blockerParams: WindowManager.LayoutParams? = null
-    private var borderParams: WindowManager.LayoutParams? = null
-    private var stripParams: WindowManager.LayoutParams? = null
 
     /** The work view (mini): a small translucent window over the others, see [addMiniView]. */
     private var mini: ComposeView? = null
     private var miniParams: WindowManager.LayoutParams? = null
 
     /**
-     * The steer window: the owner's one typing surface, under the strip and the only window that keeps focus.
-     * The agent's gestures never touch it — a tap starting on it or on its keyboard is cancelled — so the
-     * field and the IME survive the whole run. See [addSteerWindow].
+     * The typing surface folded into the bubble window: while [steerOpen] the bubble drops FLAG_NOT_FOCUSABLE
+     * so the IME rides it, and the agent's gestures starting on it are cancelled — the field survives the run.
      */
-    private var steer: ComposeView? = null
-    private var steerParams: WindowManager.LayoutParams? = null
     private var steerOpen by mutableStateOf(false)
 
     /** Where the work view was left, without the strip's height; [applyMiniOffset] adds that back. */
@@ -153,12 +147,9 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private var handoffAtBottom = false
     private var movedFrom: Bounds? = null
     private var handoffWindows = HandoffWindows()
-    private var handoffSize by mutableStateOf<IntSize?>(null)
 
     /** The strip's last (phase, card): the flags below are applied when either changes. */
-    private var stripKey: Pair<AgentPhase, DockCard?>? = null
     private var passDepth = 0
-    private var stripHideDepth = 0
     private var captureDepth = 0
 
     /** While the voice sheet is up for the card's 🎤: the strip hides and touches pass to it. */
@@ -199,86 +190,11 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         blocker = blockerView
         blockerParams = bp
 
-        val gp = fullScreenParams(touchable = false)
-        val borderView = composeView {
-            val s by state.collectAsState()
-            val marks by touches.collectAsState()
-            BorderGlow(s.phase)
-            TouchMarks(marks)
-        }
-        wm.addView(borderView, gp)
-        border = borderView
-        borderParams = gp
-
-        val sp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            STRIP_BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            // Placed under the status bar by hand ([positionStrip]); fitting insets would fight that.
-            fitInsetsTypes = 0
-            title = "PhoneUse strip"
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            @Suppress("DEPRECATION") // the replacement (setFitInsetsTypes) does not cover IME resizing on API 30
-            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-        }
-        val draft = PanelDraft(conversationId)
-        panelDraft = draft
-        val stripView = composeView {
-            val s by state.collectAsState()
-            val auto by miniStore.autoShow.collectAsState()
-            val handoff = s.card as? DockCard.HandOff
-            SideEffect { setHandoff(handoff?.id) }
-            // The strip's flags follow the run: its step line is up while the run is on and not in the user's hands.
-            SideEffect { val k = s.phase to s.card; if (k != stripKey) { stripKey = k; applyState() } }
-            StripContent(
-                state = s,
-                steerOpen = steerOpen,
-                onSteerToggle = { setSteer(it) },
-                onStop = { onStop() },
-                onCardResult = { id, result -> onCardResult(id, result) },
-                onMoveHandoff = {
-                    if (handoff != null && state.value.card == handoff) moveHandoff()
-                },
-                handoffSize = handoffSize,
-                autoShow = auto,
-                onAutoShow = { miniStore.setAutoShow(it) },
-                onBodyHeight = { h -> if (h != stripBodyHeight) { stripBodyHeight = h; applyMiniOffset() } },
-            )
-        }
-        wm.addView(stripView, sp)
-        strip = stripView
-        stripParams = sp
-        positionStrip()
-        stripView.addOnLayoutChangeListener { v, l, t, r, b, oldL, oldT, oldR, oldB ->
-            if (r - l != oldR - oldL || b - t != oldB - oldT) {
-                positionStrip()
-                positionHandoff()
-                applyMiniOffset()
-            }
-        }
+        panelDraft = PanelDraft(conversationId)
         addMiniView()
-        addSteerWindow(draft)
 
         displayManager.registerDisplayListener(displayListener, main)
         applyState()
-    }
-
-    /** Main thread. Puts the strip under the status bar; while the user drives, [positionHandoff] owns the spot. */
-    private fun positionStrip() = onMain {
-        val v = strip ?: return@onMain
-        val p = stripParams ?: return@onMain
-        if (handoffId != null) return@onMain
-        val density = service.resources.displayMetrics.density
-        val y = topInset() + (STRIP_MARGIN_DP * density).roundToInt()
-        if (p.y != y) {
-            p.y = y
-            update(v, p)
-        }
     }
 
     /** The display's top edge below the status bar and cutout, in display pixels. */
@@ -291,30 +207,11 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     }
 
     /**
-     * How tall the strip's own part is (step line and card), reported by [StripContent]; the toast hangs below.
-     * shortcut: it lands a frame after the strip draws, so the work view follows one frame late; read the height
-     * off the window instead if a visible jump ever shows.
-     */
-    private var stripBodyHeight = 0
-
-    /** Keeps the work view and the steer window below the strip, however tall the strip has become. */
-    private fun applyMiniOffset() = onMain {
-        mini?.let { v ->
-            val p = miniParams ?: return@let
-            val y = miniBaseY + stripBodyHeight
-            if (p.y != y) {
-                p.y = y
-                update(v, p)
-            }
-        }
-        positionSteer()
-    }
-
-    /**
      * The work view: one small translucent window over the others, showing the step, the card's switch bar,
      * a thumbnail of the last screen and the progress. Touch rule of the border layer: it takes touches only
      * inside its own bounds. Its header drags it anywhere on the display, and where it was left is remembered.
      */
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     private fun addMiniView() {
         val place = miniStore.placement.value
         val mp = WindowManager.LayoutParams(
@@ -327,8 +224,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = place?.x ?: 0
-            y = (place?.y ?: 0) + stripBodyHeight
-            title = "PhoneUse mini view"
+            y = (place?.y ?: 0)
+            title = "PhoneUse bubble"
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         miniExpanded = false
@@ -341,6 +238,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             val remembered by miniStore.placement.collectAsState()
             val shot by shots.collectAsState()
             val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
+            val handoff = s.card as? DockCard.HandOff
+            SideEffect { setHandoff(handoff?.id) }
             val density = LocalDensity.current
             val sizeLimit = remembered?.width?.takeIf { it > 0 }?.let { (it / density.density).dp } ?: MINI_MAX_WIDTH
             SideEffect { if (miniAutoShow != auto) { miniAutoShow = auto; applyState() } }
@@ -368,6 +267,72 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 onRetry = { label -> steerWithToast(tr("Try it again", "다시 시도해 줘") + ": $label") },
                 steerOpen = steerOpen,
                 onSteerToggle = { setSteer(it) },
+                onMoveHandoff = {
+                    if (handoff != null && state.value.card == handoff) moveHandoff()
+                },
+                steerContent = {
+                    // The typing surface, inside the expanded bubble (folded here with the bubble itself).
+                    val draft = panelDraft
+                    if (draft != null) {
+                        val steerFocus = remember { FocusRequester() }
+                        var wantKeyboard by remember { mutableStateOf(false) }
+                        var refused by remember(draft.value.text) { mutableStateOf(false) }
+                        val focusManager = LocalFocusManager.current
+                        val keyboard = LocalSoftwareKeyboardController.current
+                        LaunchedEffect(wantKeyboard) {
+                            if (wantKeyboard) {
+                                delay(120) // the field must hold focus before the IME attaches
+                                keyboard?.show()
+                                wantKeyboard = false
+                            }
+                        }
+                        LaunchedEffect(steerOpen) {
+                            if (steerOpen) {
+                                steerFocus.requestFocus()
+                                wantKeyboard = true
+                            } else {
+                                focusManager.clearFocus()
+                                keyboard?.hide()
+                            }
+                        }
+                        val clears by focusClears.collectAsState()
+                        LaunchedEffect(clears) { if (clears > 0 && steerOpen) focusManager.clearFocus() }
+                        val imeVisible = ComposeWindowInsets.isImeVisible
+                        var imeWasVisible by remember { mutableStateOf(false) }
+                        LaunchedEffect(imeVisible) {
+                            if (imeWasVisible && !imeVisible) focusManager.clearFocus()
+                            imeWasVisible = imeVisible
+                        }
+                        InputPill(
+                            draft = draft.value,
+                            onText = { draft.value = it },
+                            placeholder = steerPlaceholder(s.card),
+                            stopInPill = false,
+                            onSend = {
+                                val text = draft.value.text
+                                when {
+                                    text.isBlank() -> Unit
+                                    sendDock(s.card) -> {
+                                        setSteer(false)
+                                        state.update { it.withToast(ToastKind.GOOD, tr("Passed on", "전달됨") + ": " + text.take(20)) }
+                                    }
+                                    else -> refused = true
+                                }
+                            },
+                            onStop = { onStop() },
+                            onVoice = { startVoice(draft::appendSpeech) },
+                            focusRequester = steerFocus,
+                            onFocus = { focused -> if (focused) wantKeyboard = true },
+                        )
+                        if (refused) {
+                            Text(
+                                tr("Still here. Send again when the task finishes", "입력창에 남아 있어요. 작업이 끝나면 다시 보내 주세요"),
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                fontSize = 12.5.sp, color = pu.textSub,
+                            )
+                        }
+                    }
+                },
             )
         }
         view.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, orr, ob ->
@@ -383,132 +348,6 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         miniParams = mp
     }
 
-    /**
-     * The steer window: the owner's typing surface under the strip, opened by the ✎ and folded by its ✕ or a
-     * send. The one window without FLAG_NOT_FOCUSABLE — the IME rides it, and the agent's gestures pass it by
-     * or are cancelled on it ([passThrough]), so what is typed survives the whole run.
-     */
-    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-    private fun addSteerWindow(draft: PanelDraft) {
-        val sp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            STRIP_BASE_FLAGS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            // Placed under the strip by hand ([positionSteer]); fitting insets would fight that.
-            fitInsetsTypes = 0
-            title = "PhoneUse steer"
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            @Suppress("DEPRECATION") // the replacement (setFitInsetsTypes) does not cover IME resizing on API 30
-            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-        }
-        val view = composeView {
-            val s by state.collectAsState()
-            val open = steerOpen
-            val clears by focusClears.collectAsState()
-            val c = pu
-            val shape = RoundedCornerShape(16.dp)
-            val focusManager = LocalFocusManager.current
-            val keyboard = LocalSoftwareKeyboardController.current
-            val steerFocus = remember { FocusRequester() }
-            var wantKeyboard by remember { mutableStateOf(false) }
-            var refused by remember(draft.value.text) { mutableStateOf(false) }
-            LaunchedEffect(wantKeyboard) {
-                if (wantKeyboard) {
-                    delay(120) // the field must hold focus before the IME attaches
-                    keyboard?.show()
-                    wantKeyboard = false
-                }
-            }
-            // The window opens with the cursor and the keyboard; folding gives the phone its keys back.
-            LaunchedEffect(open) {
-                if (open) {
-                    steerFocus.requestFocus()
-                    wantKeyboard = true
-                } else {
-                    focusManager.clearFocus()
-                    keyboard?.hide()
-                }
-            }
-            // BACK and the run's global actions blur the field (see releaseInputFocus); a tap on the field resumes.
-            LaunchedEffect(clears) { if (clears > 0 && open) focusManager.clearFocus() }
-            // Back or IME dismissal leaves the field focused; drop focus so the phone gets its keys back.
-            val imeVisible = ComposeWindowInsets.isImeVisible
-            var imeWasVisible by remember { mutableStateOf(false) }
-            LaunchedEffect(imeVisible) {
-                if (imeWasVisible && !imeVisible) focusManager.clearFocus()
-                imeWasVisible = imeVisible
-            }
-            Column(
-                Modifier
-                    .widthIn(max = STRIP_MAX_WIDTH)
-                    .shadow(14.dp, shape, ambientColor = Color(0x2E14161A), spotColor = Color(0x2E14161A))
-                    .clip(shape)
-                    .background(c.surface)
-                    .border(1.dp, c.line, shape)
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                InputPill(
-                    draft = draft.value,
-                    onText = { draft.value = it },
-                    placeholder = steerPlaceholder(s.card),
-                    stopInPill = false,
-                    onSend = {
-                        val text = draft.value.text
-                        when {
-                            text.isBlank() -> Unit
-                            sendDock(s.card) -> {
-                                setSteer(false)
-                                state.update { it.withToast(ToastKind.GOOD, tr("Passed on", "전달됨") + ": " + text.take(20)) }
-                            }
-                            else -> refused = true
-                        }
-                    },
-                    onStop = { onStop() },
-                    onVoice = { startVoice(draft::appendSpeech) },
-                    focusRequester = steerFocus,
-                    onFocus = { focused -> if (focused) wantKeyboard = true },
-                )
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (refused) {
-                        Text(
-                            tr("Still here. Send again when the task finishes", "입력창에 남아 있어요. 작업이 끝나면 다시 보내 주세요"),
-                            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                            fontSize = 12.5.sp, color = c.textSub,
-                        )
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
-                    IconBtn(PuIcons.Close, tr("Close the input", "입력 접기"), { setSteer(false) }, Modifier.size(32.dp), tint = c.textSub, iconSize = 15.dp)
-                }
-            }
-        }
-        wm.addView(view, sp)
-        steer = view
-        steerParams = sp
-        positionSteer()
-    }
-
-    /** Main thread. Puts the steer window under the strip's body, wherever the strip sits. */
-    private fun positionSteer() = onMain {
-        val v = steer ?: return@onMain
-        val p = steerParams ?: return@onMain
-        val sp = stripParams ?: return@onMain
-        val y = sp.y + stripBodyHeight
-        if (p.y != y) {
-            p.y = y
-            update(v, p)
-        }
-    }
-
     /** The first spot with nothing remembered: the top-right corner, below the strip. */
     private fun placeMiniAtTopRight(v: View) {
         val p = miniParams ?: return
@@ -517,7 +356,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         val margin = (12 * service.resources.displayMetrics.density).roundToInt()
         p.x = (m.bounds.width() - insets.right - v.width - margin).coerceAtLeast(0)
         miniBaseY = topInset() + margin
-        p.y = miniBaseY + stripBodyHeight
+        p.y = miniBaseY
         update(v, p)
     }
 
@@ -529,7 +368,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         if (p.x != nx || p.y != ny) {
             p.x = nx
             p.y = ny
-            miniBaseY = ny - stripBodyHeight
+            miniBaseY = ny
             update(v, p)
         }
     }
@@ -538,7 +377,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private fun saveMiniPlacement() = onMain {
         val v = mini ?: return@onMain
         val p = miniParams ?: return@onMain
-        val base = MiniPlacement(p.x, p.y - stripBodyHeight, v.width)
+        val base = MiniPlacement(p.x, p.y, v.width)
         if (miniStore.placement.value == base) return@onMain
         miniStore.savePlacement(base.x, base.y, base.width)
     }
@@ -547,9 +386,9 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private fun applyMiniPlacement(place: MiniPlacement) = onMain {
         val v = mini ?: return@onMain
         val p = miniParams ?: return@onMain
-        if (miniExpanded || (p.x == place.x && p.y == place.y + stripBodyHeight)) return@onMain
+        if (miniExpanded || (p.x == place.x && p.y == place.y)) return@onMain
         p.x = place.x
-        p.y = place.y + stripBodyHeight
+        p.y = place.y
         miniBaseY = place.y
         update(v, p)
     }
@@ -582,13 +421,10 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         return hitMini(Bounds(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height), x, y)
     }
 
-    /** Whether an agent gesture starts under the steer window (then it is cancelled — the owner is typing there). */
+    /** Whether an agent gesture starts on the bubble while the owner types in it (then it is cancelled). */
     private fun isInSteer(x: Int, y: Int): Boolean {
-        val v = steer ?: return false
-        if (!steerOpen || v.visibility != View.VISIBLE) return false
-        val loc = IntArray(2)
-        v.getLocationOnScreen(loc)
-        return hitStrip(Bounds(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height), x, y)
+        if (!steerOpen) return false
+        return isInMini(x, y)
     }
 
     /** Whether a touch starts on the keyboard the steer window opened (then a tap would type into its draft). */
@@ -603,22 +439,13 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         if (!shown) return@onMain
         shown = false
         displayManager.unregisterDisplayListener(displayListener)
-        for (v in listOfNotNull(strip, border, blocker, mini, steer)) runCatching { wm.removeView(v) }
-        strip = null
-        border = null
+        for (v in listOfNotNull(blocker, mini)) runCatching { wm.removeView(v) }
         blocker = null
         mini = null
-        steer = null
         blockerParams = null
-        borderParams = null
-        stripParams = null
         miniParams = null
-        steerParams = null
         miniBaseY = 0
         miniHideDepth = 0
-        stripHideDepth = 0
-        stripBodyHeight = 0
-        stripKey = null
         shots.value = null
         steerOpen = false
         voiceRequest?.let(VoiceBridge::interrupt)
@@ -627,7 +454,6 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         panelDraft = null
         handoffId = null
         handoffWindows = HandoffWindows()
-        handoffSize = null
         owner.pause()
     }
 
@@ -684,7 +510,6 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     override suspend fun <T> passThrough(starts: List<Pair<Int, Int>>, block: suspend () -> T): T {
         if (!shown) return block()
-        var hidesStrip = false
         var hidesMini = false
         var cancels = false
         var entered = false
@@ -693,10 +518,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             withContext(NonCancellableMain) {
                 cancels = starts.any { (x, y) -> isInSteer(x, y) || inIme(y) }
                 if (!cancels) {
-                    hidesStrip = starts.any { (x, y) -> isInStrip(x, y) }
                     hidesMini = starts.any { (x, y) -> isInMini(x, y) }
                     passDepth++
-                    if (hidesStrip) stripHideDepth++
                     if (hidesMini) miniHideDepth++
                     entered = true
                     applyState()
@@ -706,13 +529,12 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             // instead of pressing the window's keys or typing into the draft. Callers unwrap dispatch's own
             // Boolean, so the stand-in says the gesture never landed.
             if (cancels) return skipped()
-            awaitBlockerApplied(alsoStrip = hidesStrip, alsoMini = hidesMini)
+            awaitBlockerApplied(alsoMini = hidesMini)
             return block()
         } finally {
             if (entered) {
                 withContext(NonCancellableMain) {
                     passDepth = (passDepth - 1).coerceAtLeast(0)
-                    if (hidesStrip) stripHideDepth = (stripHideDepth - 1).coerceAtLeast(0)
                     if (hidesMini) miniHideDepth = (miniHideDepth - 1).coerceAtLeast(0)
                     applyState()
                 }
@@ -729,8 +551,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 entered = true
                 applyState()
             }
-            // The strip and glow must be gone from the screen, not just marked hidden: wait for their next frame.
-            awaitFramesCommitted(listOfNotNull(strip, border, mini, steer.takeIf { steerOpen }))
+            // The bubble must be gone from the screen, not just marked hidden: wait for its next frame.
+            awaitFramesCommitted(listOfNotNull(mini))
             delay(APPLY_DELAY_MS)
             return block()
         } finally {
@@ -748,10 +570,10 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
      * out with them), then one more frame for input to follow. A fixed delay was not enough on a busy phone:
      * the gesture landed on the blocker and was lost while it reported success.
      */
-    private suspend fun awaitBlockerApplied(alsoStrip: Boolean = false, alsoMini: Boolean = false) {
-        // A tap under the strip (a top bar's back arrow) also waits for it to stop taking touches; waiting for
-        // the blocker alone let the gesture land on the strip and vanish while reporting OK.
-        awaitFramesCommitted(listOfNotNull(blocker, strip.takeIf { alsoStrip }, mini.takeIf { alsoMini }))
+    private suspend fun awaitBlockerApplied(alsoMini: Boolean = false) {
+        // A tap under the bubble (a top bar's back arrow) also waits for it to stop taking touches; waiting for
+        // the blocker alone let the gesture land on the bubble and vanish while reporting OK.
+        awaitFramesCommitted(listOfNotNull(blocker, mini.takeIf { alsoMini }))
         delay(APPLY_DELAY_MS)
     }
 
@@ -770,17 +592,11 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         }
     }
 
-    /** Touch marks the border layer draws (see [TouchMarks]); each removes itself after [TOUCH_MARK_MS]. */
-    val touches = MutableStateFlow<List<TouchMark>>(emptyList())
-    private var touchIds = 0L
-
     override fun showTouch(x: Int, y: Int, x2: Int?, y2: Int?, long: Boolean) {
         onMain {
             if (!shown) return@onMain
-            state.update { it.copy(touch = x to y) } // the thumbnail's dot keeps the last touch after the mark fades
-            val mark = TouchMark(++touchIds, x, y, x2, y2, long)
-            touches.value = touches.value + mark
-            main.postDelayed({ touches.value = touches.value - mark }, TOUCH_MARK_MS + if (long) 300 else 0)
+            // No fullscreen touch marks any more (the border layer is gone); the thumbnail's dot keeps the spot.
+            state.update { it.copy(touch = x to y) }
         }
     }
 
@@ -795,10 +611,14 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         focusClears.value++
     }
 
-    /** ✎ or the window's ✕: the window shows with the cursor and the IME; folding gives the phone its keys back. */
+    /** ✎ toggles the input inside the expanded bubble; opening it expands the bubble and drops its
+     *  NOT_FOCUSABLE flag (in [applyState]) so the IME rides this window. */
     private fun setSteer(open: Boolean) = onMain {
         steerOpen = open
-        if (open) positionSteer()
+        if (open) {
+            miniExpanded = true
+            applyMiniSize(true)
+        }
         applyState()
     }
 
@@ -815,28 +635,18 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         return shown && !closing && card == state.value.card && d.submit { text -> submitDockText(card, text, onCardResult) { t -> steerWithToast(t) } }
     }
 
-    /** Whether an agent gesture starts under the strip (then it stops taking touches for its duration). */
-    private fun isInStrip(x: Int, y: Int): Boolean {
-        val s = strip ?: return false
-        if (s.visibility != View.VISIBLE) return false
-        val loc = IntArray(2)
-        s.getLocationOnScreen(loc)
-        return hitStrip(Bounds(loc[0], loc[1], loc[0] + s.width, loc[1] + s.height), x, y)
-    }
-
     private fun setHandoff(id: Long?) {
         if (!shown || handoffId == id) return
         handoffId = id
         handoffAtBottom = false
         movedFrom = null
         handoffWindows = HandoffWindows()
-        handoffSize = null
         if (id != null) {
-            dropInputFocus() // the owner drives the phone now: the window's field gives the keys back
+            dropInputFocus() // the owner drives the phone now: the bubble's field gives the keys back
             service.refreshIgnoredWindows()
+            miniExpanded = true
+            applyMiniSize(true)
             positionHandoff()
-        } else {
-            positionStrip()
         }
         applyState()
     }
@@ -862,7 +672,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     }
 
     private fun moveHandoff() {
-        val v = strip ?: return
+        val v = mini ?: return
         val loc = IntArray(2)
         v.getLocationOnScreen(loc)
         // Even a control absent from the tree can be reached by vacating the current touch region.
@@ -871,8 +681,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     private fun positionHandoff(moveFrom: Bounds? = null) {
         if (handoffId == null) return
-        val v = strip ?: return
-        val p = stripParams ?: return
+        val v = mini ?: return
+        val p = miniParams ?: return
         val metrics = wm.currentWindowMetrics
         val display = metrics.bounds
         val insets = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -885,11 +695,6 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         val minHeight = (HANDOFF_BAR_COLLAPSED_DP * density).roundToInt()
         if (moveFrom != null) movedFrom = moveFrom
         val usable = handoffArea(area, ime, minHeight, movedFrom)
-        // Bound the expanded instructions as well. Move needs room to uncover the previous footprint.
-        handoffSize = IntSize(
-            (usable.right - usable.left).coerceAtLeast(0),
-            handoffBarMaxHeight(usable.bottom - usable.top, minHeight),
-        )
         if (moveFrom != null) {
             handoffAtBottom = moveFrom.centerY <= usable.centerY
         }
@@ -898,7 +703,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         val avoid = controls.targets + listOfNotNull(dialog, movedFrom)
         val containers = controls.containers + listOfNotNull(ime?.takeUnless { it.contains(usable) })
         val y = handoffBarTop(
-            usable, v.width, stripBodyHeight, avoid, handoffAtBottom, containers, clearance = (8 * density).roundToInt(),
+            usable, v.width, v.height, avoid, handoffAtBottom, containers, clearance = (8 * density).roundToInt(),
         ) - display.top
         val x = usable.centerX - display.centerX()
         if (p.x != x || p.y != y) {
@@ -917,34 +722,14 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, !touchable)
             update(v, p)
         }
-        // Hidden for a capture by alpha, not visibility: the view keeps drawing (an empty frame), so the frame
-        // commit that awaitFramesCommitted waits for comes promptly.
-        border?.alpha = if (captureDepth > 0) 0f else 1f
-        strip?.let { v ->
-            val p = stripParams ?: return@let
-            // The step line is up while the run is on; the card's buttons are always worth a touch.
-            val live = stripLive(state.value)
-            val hidden = stripHideDepth > 0 || (!live && state.value.card == null)
-            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden)
-            // Hidden by alpha, not visibility, like the border: it keeps drawing, so its frame commit comes promptly.
-            v.alpha = if (captureDepth > 0 || stripHideDepth > 0 || listening) 0f else 1f
-            update(v, p)
-        }
         mini?.let { v ->
             val p = miniParams ?: return@let
             val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
             p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden)
+            // While the owner types, the bubble is the one focusable window: the IME rides it (see [setSteer]).
+            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, !steerOpen)
             // The same alpha rule: a hidden work view still commits frames, and a capture never sees it.
             v.alpha = if (captureDepth > 0 || hidden) 0f else 1f
-            update(v, p)
-        }
-        steer?.let { v ->
-            val p = steerParams ?: return@let
-            // The one window that stays focusable: the IME rides it through the whole run. Gone or untouchable
-            // while folded; alpha-hid like the strip, so a capture never sees what the owner typed.
-            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, !steerOpen)
-            v.visibility = if (steerOpen) View.VISIBLE else View.GONE
-            v.alpha = if (captureDepth > 0) 0f else 1f
             update(v, p)
         }
     }
@@ -961,21 +746,17 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     /** Re-applies layout params after a display change (fold/unfold, rotation). */
     private fun relayout() {
-        positionStrip()
         positionHandoff()
         blocker?.let { v -> blockerParams?.let { update(v, it) } }
-        border?.let { v -> borderParams?.let { update(v, it) } }
-        strip?.let { v -> stripParams?.let { update(v, it) } }
         mini?.let { v ->
             miniParams?.let { p ->
                 val (nx, ny) = clampMini(p.x, miniBaseY, v.width, v.height, displayArea())
                 miniBaseY = ny
                 p.x = nx
-                p.y = ny + stripBodyHeight
+                p.y = ny
                 update(v, p)
             }
         }
-        positionSteer()
     }
 
     private fun fullScreenParams(touchable: Boolean): WindowManager.LayoutParams =
@@ -990,7 +771,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             PixelFormat.TRANSLUCENT,
         ).apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            title = if (touchable) "PhoneUse blocker" else "PhoneUse border"
+            title = "PhoneUse blocker"
         }
 
     private fun composeView(content: @androidx.compose.runtime.Composable () -> Unit): ComposeView =

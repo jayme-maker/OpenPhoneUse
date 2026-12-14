@@ -163,6 +163,9 @@ fun MiniView(
     onRetry: (String) -> Unit,
     steerOpen: Boolean,
     onSteerToggle: (Boolean) -> Unit,
+    onMoveHandoff: () -> Unit = {},
+    /** The steer input, drawn inside the expanded bubble (the typing surface lives in this one window now). */
+    steerContent: @Composable () -> Unit = {},
 ) {
     val c = pu
     val shape = RoundedCornerShape(16.dp)
@@ -180,8 +183,8 @@ fun MiniView(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // The header carries the drag; the X stops the run and folds the view away for the rest of it.
-        Row(
+        // The header carries the drag in the detail; the collapsed bubble drags by its chip instead.
+        if (expanded || folded) Row(
             Modifier
                 .fillMaxWidth()
                 .pointerInput(Unit) {
@@ -222,9 +225,33 @@ fun MiniView(
             }
             IconBtn(PuIcons.Close, tr("Stop and fold the work view", "중단하고 작업 뷰 접기"), onFold, Modifier.size(32.dp), tint = c.textSub, iconSize = 15.dp)
         }
-
         if (folded) {
-            SummaryBody(state, speed, onSpeed, onRetry)
+            ResultBlocksView(resultBlocks(state)) { key -> if (key == "retry") state.failed?.let(onRetry) }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                SpeedChip(speed, onSpeed)
+            }
+        } else if (!expanded) {
+            // Collapsed bubble (DESIGN §9): avatar + one line; a card still shows its buttons so a tap
+            // is never needed to answer it. Tap the chip (or the chevron) to expand to the detail.
+            BubbleChip(
+                state = state,
+                percent = percentText(state.step),
+                onTap = { onExpand(true) },
+                onDrag = onDrag,
+                onDragEnd = onDragEnd,
+            )
+            card?.let { MiniCard(it, onCardResult) }
+            if (card is DockCard.HandOff) {
+                Text(
+                    tr("Move the bubble", "버블 옮기기"),
+                    Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(c.accentSoft)
+                        .clickable(role = Role.Button) { onMoveHandoff() }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.accentText,
+                )
+            }
         } else {
             card?.let { MiniCard(it, onCardResult) }
             Row(
@@ -250,6 +277,18 @@ fun MiniView(
             }
             MiniProgress(state.step)
             if (expanded) {
+                if (steerOpen) steerContent()
+                if (card is DockCard.HandOff) {
+                    Text(
+                        tr("Move the bubble", "버블 옮기기"),
+                        Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(c.accentSoft)
+                            .clickable(role = Role.Button) { onMoveHandoff() }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.accentText,
+                    )
+                }
                 LogLines(state, 8)
                 AutoShowToggle(autoShow, onAutoShow, Modifier.fillMaxWidth())
             }
@@ -452,57 +491,5 @@ fun RetryChip(failed: String, onRetry: (String) -> Unit, modifier: Modifier = Mo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(tr("Retry", "다시 시도"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.danger)
-    }
-}
-
-/** What the run touched, once it has ended: the result line, the apps, what it sent and what can go back. */
-@Composable
-private fun SummaryBody(state: AgentUiState, speed: ControlSpeed, onSpeed: (ControlSpeed) -> Unit, onRetry: (String) -> Unit) {
-    val c = pu
-    val summary = state.summary
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        state.lines.lastOrNull()?.let {
-            Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = c.text, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
-        summary?.apps?.takeIf { it.isNotEmpty() }?.let { apps ->
-            val names = ArrayList<String>(apps.size)
-            for (pkg in apps) names.add(appLabel(pkg))
-            SummaryLine(tr("Apps", "만진 앱"), names.joinToString(" · "))
-        }
-        summary?.sent?.takeIf { it.isNotEmpty() }?.let {
-            SummaryLine(tr("Sent", "보낸 것"), it.joinToString(" · "))
-        }
-        summary?.undo?.takeIf { it.isNotEmpty() }?.let {
-            SummaryLine(tr("Undoable", "되돌리기"), it.joinToString(" · "))
-        }
-        Text(
-            tr("The dots and rings on the screen are where the agent touched", "화면의 점과 링은 에이전트가 만 자리예요"),
-            fontSize = 11.sp, lineHeight = 15.sp, color = c.textSub,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SpeedChip(speed, onSpeed)
-            state.failed?.let { RetryChip(it, onRetry) }
-        }
-    }
-}
-
-@Composable
-private fun SummaryLine(kicker: String, value: String) {
-    val c = pu
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(kicker, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = c.accentText, modifier = Modifier.widthIn(min = 48.dp))
-        Text(value, Modifier.weight(1f), fontSize = 12.5.sp, lineHeight = 17.sp, color = c.text2, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** The app's own name for [pkg], read once; the package's last part until it loads or fails. */
-@Composable
-private fun appLabel(pkg: String): String {
-    val context = LocalContext.current
-    return remember(pkg, context) {
-        runCatching { context.packageManager.getApplicationInfo(pkg, 0).loadLabel(context.packageManager).toString() }
-            .getOrNull()
-            ?.takeIf { it.isNotBlank() }
-            ?: prettyPackage(pkg)
     }
 }

@@ -97,3 +97,6 @@ internal fun handoffBarTop(
     }
     return edge
 }
+
+/** The collapsed handoff bubble's floor height, dp (moved from the deleted HandoffBar window). */
+internal const val HANDOFF_BAR_COLLAPSED_DP = 104

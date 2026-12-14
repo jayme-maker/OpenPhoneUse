@@ -42,17 +42,13 @@ data class AgentUiState(
     val failed: String? = null,
     /** Where the last touch landed, in screen pixels; the thumbnail's dot keeps it after the mark fades. */
     val touch: Pair<Int, Int>? = null,
-    /** The last thing worth announcing; the strip's toast shows it and fades it out (see [withToast]). */
+    /** The last thing worth announcing; the bubble's one line shows it (see [withToast], [bubbleLine]). */
     val toast: RunToast? = null,
 )
 
 /** Puts [text] on the toast with a fresh id, so an identical text still toasts again. */
 fun AgentUiState.withToast(kind: ToastKind, text: String): AgentUiState =
     copy(toast = RunToast(text, kind, (toast?.id ?: 0L) + 1L))
-
-/** The strip's progress line is up while the run is on and the user is not driving the phone themselves. */
-fun stripLive(state: AgentUiState): Boolean =
-    state.phase != AgentPhase.IDLE && state.card !is DockCard.HandOff
 
 /** Sends to the displayed question or running task. A refused submission stays in the composer. */
 fun submitDockText(
@@ -69,7 +65,7 @@ fun submitDockText(
 /** The ✎ beside Stop after a tap: it toggles the steer window, whatever card is up — its one field answers the card. */
 fun steerInputAfterTap(steerOpened: Boolean, card: DockCard?): Boolean = !steerOpened
 
-/** The steer window's one prompt: what the typed text will do — answer the card up, or steer the run. */
+/** The steer input's one prompt: what the typed text will do — answer the card up, or steer the run. */
 fun steerPlaceholder(card: DockCard?): String = when (card) {
     is DockCard.Ask -> tr("You can type another answer", "다른 답을 써도 돼요")
     null -> tr("Tell the run what to do now", "지금 할 일을 써 주세요")
