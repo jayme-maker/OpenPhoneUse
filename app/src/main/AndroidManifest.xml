@@ -73,7 +73,7 @@
             android:name=".ui.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale"
             android:exported="true"
-            android:theme="@style/Theme.PhoneUse"
+            android:theme="@style/Theme.Nungil"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -270,7 +270,7 @@
             android:exported="true"
             android:label="@string/widget_actions_label"
             android:taskAffinity=""
-            android:theme="@style/Theme.PhoneUse"
+            android:theme="@style/Theme.Nungil"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />

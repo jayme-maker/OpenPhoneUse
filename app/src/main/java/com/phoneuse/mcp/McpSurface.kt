@@ -49,7 +49,7 @@ class McpSurface(
                 buildJsonObject {
                     put("protocolVersion", McpClient.PROTOCOL_VERSION)
                     putJsonObject("capabilities") { putJsonObject("tools") {} }
-                    putJsonObject("serverInfo") { put("name", "OpenPhoneUse"); put("version", BuildConfig.VERSION_NAME) }
+                    putJsonObject("serverInfo") { put("name", "Nungil"); put("version", BuildConfig.VERSION_NAME) }
                 },
             )
             "tools/list" -> reply(id, buildJsonObject { putJsonArray("tools") { specs.forEach { add(item(it)) } } })

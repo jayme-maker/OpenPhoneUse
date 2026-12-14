@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" translatable="false">눈길</string>
     <string name="accessibility_service_description">눈길이 화면을 읽고 대신 조작합니다.</string>
     <!-- 홈 화면 위젯 -->
     <string name="widget_ask_label">물어보기 바</string>

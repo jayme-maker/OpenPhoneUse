@@ -95,7 +95,7 @@ internal class ReplyModule(private val lastLocation: () -> LatLng? = { null }) :
                             "boolean",
                             "True when the result IS the other app on screen - music/video playing, a call in progress, " +
                                 "or a request that was only to open or show that app, page or map. Otherwise leave it " +
-                                "unset, also after a game, a form or a photo: the app returns to the OpenPhoneUse chat " +
+                                "unset, also after a game, a form or a photo: the app returns to the Nungil chat " +
                                 "when you finish.",
                         ),
                     ),
