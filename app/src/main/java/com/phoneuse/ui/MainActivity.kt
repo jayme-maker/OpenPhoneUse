@@ -105,6 +105,7 @@ import com.phoneuse.ui.routines.RoutinesScreen
 import com.phoneuse.proactive.ProactiveSystem
 import com.phoneuse.ui.home.runNudgeAction
 import com.phoneuse.ui.settings.NudgeSettingsScreen
+import com.phoneuse.ui.theme.PlexMono
 import com.phoneuse.ui.theme.PhoneUseTheme
 import com.phoneuse.ui.theme.isDark
 import com.phoneuse.ui.theme.pu
@@ -858,6 +859,8 @@ private fun AppRoot(
             onEffort = { scope.launch { settings.setReasoningEffort(it) } },
             onDismiss = { sheetOpen = false },
             choices = modelChoices,
+            onManageUsage = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.phoneuse.auth.PlanConfig.MANAGE_USAGE_URL))) } },
+            mono = PlexMono,
         )
     }
     }

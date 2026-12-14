@@ -30,3 +30,8 @@
   DEFAULT_MODEL/MODEL_PRESETS/ReasoningEffort는 shared로(SettingsStore는 재참조). Lang.update(LocaleList)는 :app 확장.
 - 데스크톱 창: 제목 "PhoneUse", 다크=isSystemInDarkTheme(시스템 따름), 실물 화면=ModelSheet(모델 목록·세그먼트·스위치).
 - 스크린샷: shot 모드(ComposeScene 오프스크린 렌더) — 창 없이 PNG. SKIKO_RENDER_API=SOFTWARE로 실행(D3D12 어댑터 실패 회피).
+- **결과(B11b)**: shared/ 소스셋 — ModelSettings(상수·enum)·Lang/tr·Icons·Controls·Tokens(Tokens.kt·toScheme)·ModelSheet·modelDisplayName(ModelNames.kt) 이동, 패키지·임포트 유지.
+  - 와이어링: :desktop = `kotlin.sourceSets.configureEach`(main에 ../shared). :app = `tasks.withType<KotlinCompile>().source(rootDir/shared)` —
+    AGP 내장 코틀린은 소스셋 java 디렉터리를 안 읽음(`sourceSets["main"].java.srcDir`는 무시, 상대·절대 모두).
+  - 시트 파라미터: onManageUsage(인텐트 실행), mono(폰트 패밀리). SettingsStore는 ModelSettings 재참조. Lang.update(LocaleList)는 :app 확장(i18n/LangLocales.kt).
+  - 데스크톱 창: 제목 "PhoneUse", 다크=시스템, 실물 ModelSheet. shot = ImageComposeScene 오프스크린 → PNG(Enter 시 시트 정착 프레임).

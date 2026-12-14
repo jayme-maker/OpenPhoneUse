@@ -3,6 +3,7 @@ package com.phoneuse
 import android.app.Application
 import com.phoneuse.app.AppGraph
 import com.phoneuse.i18n.Lang
+import com.phoneuse.i18n.update
 import org.osmdroid.config.Configuration
 import java.io.File
 

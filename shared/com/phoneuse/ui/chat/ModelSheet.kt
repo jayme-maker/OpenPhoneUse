@@ -1,8 +1,6 @@
 package com.phoneuse.ui.chat
 
 import com.phoneuse.i18n.tr
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,20 +37,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.phoneuse.app.MODEL_PRESETS
+import com.phoneuse.app.ModelSettings
 import com.phoneuse.app.ReasoningEffort
-import com.phoneuse.app.SettingsStore
-import com.phoneuse.auth.PlanConfig
 import com.phoneuse.ui.theme.ButtonKind
-import com.phoneuse.ui.theme.PlexMono
 import com.phoneuse.ui.theme.PuButton
 import com.phoneuse.ui.theme.PuIcons
 import com.phoneuse.ui.theme.PuRadio
@@ -74,7 +70,7 @@ val REASONING_EFFORT_LABEL get() = tr("Reasoning effort", "추론 강도")
 data class ModelChoices(
     val presets: List<String> = MODEL_PRESETS,
     val listed: List<String> = emptyList(),
-    val defaultModel: String = SettingsStore.DEFAULT_MODEL,
+    val defaultModel: String = ModelSettings.DEFAULT_MODEL,
     val fastSupported: Boolean = true,
     val listError: String? = null,
     val planUsage: Boolean = false,
@@ -96,6 +92,10 @@ fun ModelSheet(
     choices: ModelChoices = ModelChoices(),
     auto: Boolean = false,
     onAuto: (() -> Unit)? = null,
+    /** Opens the plan's usage page; the Android intent stays outside the shared sheet. */
+    onManageUsage: () -> Unit = {},
+    /** The mono family for the custom id field: the app's PlexMono, the desktop's own. */
+    mono: FontFamily = FontFamily.Default,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -107,7 +107,7 @@ fun ModelSheet(
             Box(Modifier.padding(top = 10.dp, bottom = 10.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(pu.inputBorder))
         },
     ) {
-        ModelSettingsContent(model, fast, effort, onModel, onFast, onEffort, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 28.dp), choices, auto, onAuto)
+        ModelSettingsContent(model, fast, effort, onModel, onFast, onEffort, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 28.dp), choices, auto, onAuto, onManageUsage, mono)
     }
 }
 
@@ -123,9 +123,10 @@ fun ModelSettingsContent(
     choices: ModelChoices = ModelChoices(),
     auto: Boolean = false,
     onAuto: (() -> Unit)? = null,
+    onManageUsage: () -> Unit = {},
+    mono: FontFamily = FontFamily.Default,
 ) {
     val c = pu
-    val context = LocalContext.current
     val known = (choices.presets + choices.listed).distinct()
     var custom by remember { mutableStateOf(false) }
     var customText by remember { mutableStateOf(if (model in known) "" else model) }
@@ -136,9 +137,7 @@ fun ModelSettingsContent(
                 tr("Using ChatGPT plan · Manage usage", "ChatGPT 요금제 사용 중 · 사용량 관리"),
                 Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .clickable(role = Role.Button) {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PlanConfig.MANAGE_USAGE_URL))) }
-                    }
+                    .clickable(role = Role.Button) { onManageUsage() }
                     .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 8.dp),
                 fontSize = 12.5.sp,
                 color = c.textSub,
@@ -253,7 +252,7 @@ fun ModelSettingsContent(
                         customText,
                         { customText = it },
                         singleLine = true,
-                        textStyle = TextStyle(fontFamily = PlexMono, fontSize = 14.sp, color = c.text),
+                        textStyle = TextStyle(fontFamily = mono, fontSize = 14.sp, color = c.text),
                         cursorBrush = SolidColor(c.accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { save() }),

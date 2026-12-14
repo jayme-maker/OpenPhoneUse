@@ -1,6 +1,5 @@
 package com.phoneuse.i18n
 
-import android.os.LocaleList
 import java.util.Locale
 
 /**
@@ -13,12 +12,6 @@ import java.util.Locale
 object Lang {
     @Volatile
     var korean: Boolean = isKorean(Locale.getDefault())
-
-    /** Follows [locales]' first language; called at startup and when the configuration changes. */
-    fun update(locales: LocaleList) {
-        val locale = locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
-        korean = isKorean(locale)
-    }
 
     fun isKorean(locale: Locale): Boolean = locale.language == "ko"
 

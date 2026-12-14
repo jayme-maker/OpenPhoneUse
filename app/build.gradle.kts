@@ -70,6 +70,10 @@ android {
     }
 }
 
+// The shared sources (tokens, controls, icons, language, the model sheet) ride into :app's kotlin compiles;
+// AGP's built-in kotlin keeps its own directories, so the source set's java dirs never reach it.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach { source(File(rootDir, "shared")) }
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

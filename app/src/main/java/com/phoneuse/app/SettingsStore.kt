@@ -28,8 +28,6 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 /** The model provider; [COMPATIBLE] is any OpenAI-compatible server at a base URL (see [CompatibleEndpoints]). */
 enum class AuthMode { CHATGPT, API_KEY, CLAUDE, GROK, GEMINI, COMPATIBLE }
 
-enum class ReasoningEffort { LOW, MEDIUM, HIGH }
-
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** The side-button modes. TYPE is the stored name for "Talk right away". */
@@ -61,8 +59,6 @@ data class QuietHours(val on: Boolean = true, val startMin: Int = 23 * 60, val e
         else -> minuteOfDay >= startMin || minuteOfDay < endMin
     }
 }
-
-val MODEL_PRESETS = listOf("gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna", "gpt-5.6-terra")
 
 class SettingsStore internal constructor(
     private val store: DataStore<Preferences>,
@@ -452,7 +448,7 @@ class SettingsStore internal constructor(
     }
 
     companion object {
-        const val DEFAULT_MODEL = "gpt-6.2-sol"
+        const val DEFAULT_MODEL = ModelSettings.DEFAULT_MODEL
         const val DEFAULT_FAST_MODE = true
         /** "Ideas for this screen" until the user picks "Talk right away", which may open the microphone by itself. */
         val DEFAULT_ASSIST_ACTION: AssistAction = AssistAction.SUGGEST
