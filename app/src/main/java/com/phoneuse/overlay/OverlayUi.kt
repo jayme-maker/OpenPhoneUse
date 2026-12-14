@@ -47,6 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -170,8 +172,9 @@ fun hitStrip(area: Bounds?, x: Int, y: Int): Boolean = area?.containsPoint(x, y)
 
 /**
  * The strip along the top of the screen while the agent works — it took the bottom dock's place (#B13): the
- * run's step and Stop, the card's buttons and an input when the run needs something, and the toast under it.
- * The work screen below stays visible; only events announce themselves.
+ * run's step and Stop, the card's buttons and an input when the run needs something, a ✎ that opens the steer
+ * input any time the run is on, and the toast under it. The work screen below stays visible; only events
+ * announce themselves.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -196,6 +199,9 @@ fun StripContent(
     val c = pu
     var wantKeyboard by remember { mutableStateOf(false) }
     var sendRefused by remember(draft.text) { mutableStateOf(false) }
+    var steerOpened by remember { mutableStateOf(false) }
+    val steerFocus = remember { FocusRequester() }
+    val cardFocus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -220,6 +226,15 @@ fun StripContent(
         imeWasVisible = imeVisible
     }
 
+    // The steer input opens focused: its own field takes the cursor and the keyboard with it.
+    LaunchedEffect(steerOpened) {
+        if (steerOpened) {
+            onInputFocus(true)
+            steerFocus.requestFocus()
+            wantKeyboard = true
+        }
+    }
+
     // Text typed while a question card is open answers that card (with its id); otherwise it steers.
     fun send() {
         if (draft.text.isBlank()) return
@@ -228,14 +243,39 @@ fun StripContent(
             return
         }
         sendRefused = false
+        steerOpened = false
         focusManager.clearFocus()
+    }
+
+    // The ✎: with a card up, its tap feeds the card's own field; otherwise it toggles the steer input.
+    fun toggleSteer() {
+        focusManager.clearFocus()
+        steerOpened = steerInputAfterTap(steerOpened, card)
+        if (card != null) {
+            onInputFocus(true)
+            cardFocus.requestFocus()
+        }
     }
 
     Column(Modifier.widthIn(max = STRIP_MAX_WIDTH), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.onSizeChanged { onBodyHeight(it.height) }) {
             var opened by remember { mutableStateOf(false) }
-            if (stripLive(state)) StripBar(state, opened, { opened = !opened }, onStop)
+            if (stripLive(state)) StripBar(state, opened, { opened = !opened }, steerOpened && card == null, { toggleSteer() }, onStop)
             if (opened) AutoShowToggle(autoShow, onAutoShow, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))
+            if (steerOpened && card == null && stripLive(state)) InputPill(
+                draft = draft,
+                onText = onDraftChange,
+                placeholder = tr("Tell the run what to do now", "지금 할 일을 써 주세요"),
+                stopInPill = false,
+                onSend = { send() },
+                onStop = onStop,
+                onVoice = onVoice,
+                focusRequester = steerFocus,
+                onFocus = { focused ->
+                    onInputFocus(focused)
+                    if (focused) wantKeyboard = true
+                },
+            )
             if (card is DockCard.HandOff) {
                 HandoffBar(
                     card = card,
@@ -266,6 +306,7 @@ fun StripContent(
                         onSend = { send() },
                         onStop = onStop,
                         onVoice = onVoice,
+                        focusRequester = cardFocus,
                         onFocus = { focused ->
                             onInputFocus(focused)
                             if (focused) wantKeyboard = true
@@ -286,11 +327,12 @@ fun StripContent(
 }
 
 /**
- * The strip's one line: where the run is and Stop. Everything the run does since toasts below it. Tapping the
- * line opens the work view's switch, the one control the bottom dock used to carry.
+ * The strip's one line: where the run is, the ✎ that opens the steer input, and Stop. Everything the run does
+ * since toasts below it. Tapping the line opens the work view's switch, the one control the bottom dock used
+ * to carry.
  */
 @Composable
-private fun StripBar(state: AgentUiState, opened: Boolean, onToggle: () -> Unit, onStop: () -> Unit) {
+private fun StripBar(state: AgentUiState, opened: Boolean, onToggle: () -> Unit, steerOpen: Boolean, onSteerToggle: () -> Unit, onStop: () -> Unit) {
     val c = pu
     Row(
         Modifier
@@ -321,7 +363,29 @@ private fun StripBar(state: AgentUiState, opened: Boolean, onToggle: () -> Unit,
             tint = c.textSub,
             modifier = Modifier.size(16.dp),
         )
+        SteerGlyph(
+            steerOpen,
+            if (state.card != null && state.card !is DockCard.HandOff) tr("Answer the card", "카드 답 입력")
+            else tr("Steer the run", "끼어들기"),
+            onSteerToggle,
+        )
         StopChip(onStop)
+    }
+}
+
+/** The ✎ that opens the steer input; [label] says where a tap goes — the card's answer, or the run. */
+@Composable
+internal fun SteerGlyph(opened: Boolean, label: String, onToggle: () -> Unit) {
+    val c = pu
+    Box(
+        Modifier
+            .size(32.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onToggle)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("✎", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = if (opened) c.accentText else c.textSub)
     }
 }
 
@@ -440,7 +504,7 @@ internal fun LogLines(state: AgentUiState, max: Int = 3) {
 }
 
 @Composable
-private fun InputPill(
+internal fun InputPill(
     draft: TextFieldValue,
     onText: (TextFieldValue) -> Unit,
     placeholder: String,
@@ -449,6 +513,7 @@ private fun InputPill(
     onStop: () -> Unit,
     onFocus: (Boolean) -> Unit,
     onVoice: () -> Unit,
+    focusRequester: FocusRequester,
 ) {
     val c = pu
     val text = draft.text
@@ -468,6 +533,7 @@ private fun InputPill(
                 onValueChange = onText,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .focusRequester(focusRequester)
                     .onFocusChanged { onFocus(it.isFocused) }
                     .semantics { contentDescription = placeholder },
                 singleLine = true,

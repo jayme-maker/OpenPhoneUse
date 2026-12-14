@@ -50,4 +50,13 @@ class AgentUiStateTest {
         assertEquals(emptyList<Pair<Long, String>>(), answers)
         assertEquals(listOf("됐어", "그만", "더 빨리"), steers)
     }
+
+    @Test
+    fun theStripIconTogglesTheSteerInputOnlyWhileNoCardIsUp() {
+        assertEquals(true, steerInputAfterTap(false, null)) // ✎ opens the steer input
+        assertEquals(false, steerInputAfterTap(true, null)) // ✎ again folds it away
+        // With a card up, the tap feeds the card's own field — a second input never stacks over it.
+        assertEquals(false, steerInputAfterTap(true, DockCard.Ask("어느 쪽?", emptyList(), 2)))
+        assertEquals(false, steerInputAfterTap(false, DockCard.Confirm(RiskCategory.MONEY, "결제", 3)))
+    }
 }

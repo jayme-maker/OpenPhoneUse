@@ -66,6 +66,9 @@ fun submitDockText(
     return if (card is DockCard.Ask) answer(card.id, t) else steer(t)
 }
 
+/** The ✎ beside Stop after a tap: while no card is up it toggles the steer input; with one up, the tap feeds the card's own field. */
+fun steerInputAfterTap(steerOpened: Boolean, card: DockCard?): Boolean = card == null && !steerOpened
+
 fun RiskCategory.koreanName(): String = when (this) {
 
     RiskCategory.MONEY -> tr("Payment", "결제")

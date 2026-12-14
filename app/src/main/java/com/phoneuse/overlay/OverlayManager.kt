@@ -205,11 +205,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 onDraftChange = { draft.value = it },
                 focusClears = clears,
                 onStop = { onStop() },
-                onSubmit = { card ->
-                    shown && !closing && card == state.value.card && draft.submit { text ->
-                        submitDockText(card, text, onCardResult, onSteer)
-                    }
-                },
+                onSubmit = { card -> sendDock(card) },
                 onCardResult = { id, result -> onCardResult(id, result) },
                 onInputFocus = { setInputFocusable(it) },
                 onVoice = { startVoice(draft::appendSpeech) },
@@ -233,7 +229,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 applyMiniOffset()
             }
         }
-        addMiniView()
+        addMiniView(draft)
 
         displayManager.registerDisplayListener(displayListener, main)
         applyState()
@@ -284,7 +280,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
      * a thumbnail of the last screen and the progress. Touch rule of the border layer: it takes touches only
      * inside its own bounds. Its header drags it anywhere on the display, and where it was left is remembered.
      */
-    private fun addMiniView() {
+    private fun addMiniView(draft: PanelDraft) {
         val place = miniStore.placement.value
         val mp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -310,6 +306,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             val remembered by miniStore.placement.collectAsState()
             val shot by shots.collectAsState()
             val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
+            val clears by focusClears.collectAsState()
             val density = LocalDensity.current
             val sizeLimit = remembered?.width?.takeIf { it > 0 }?.let { (it / density.density).dp } ?: MINI_MAX_WIDTH
             SideEffect { if (miniAutoShow != auto) { miniAutoShow = auto; applyState() } }
@@ -334,7 +331,13 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 onAutoShow = { miniStore.setAutoShow(it) },
                 speed = speed,
                 onSpeed = { v -> writeScope.launch { settings.setControlSpeed(v) } },
-                onRetry = { label -> onSteer(tr("Try it again", "다시 시도해 줘") + ": $label") },
+                onRetry = { label -> steerWithToast(tr("Try it again", "다시 시도해 줘") + ": $label") },
+                draft = draft.value,
+                onDraftChange = { draft.value = it },
+                onSubmit = { card -> sendDock(card) },
+                onInputFocus = { setInputFocusable(it) },
+                onVoice = { startVoice(draft::appendSpeech) },
+                focusClears = clears,
             )
         }
         view.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, orr, ob ->
@@ -614,6 +617,19 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         return true
     }
 
+    /** The steer path with its confirmation toast; the strip's input, the work view's and the retry chip all go through it. */
+    private fun steerWithToast(text: String): Boolean {
+        val ok = onSteer(text)
+        if (ok) state.update { it.withToast(ToastKind.GOOD, tr("Passed on", "전달됨") + ": " + text.take(20)) }
+        return ok
+    }
+
+    /** One send for both inputs: the shared draft answers the displayed card or steers the run. */
+    private fun sendDock(card: DockCard?): Boolean {
+        val d = panelDraft ?: return false
+        return shown && !closing && card == state.value.card && d.submit { text -> submitDockText(card, text, onCardResult) { t -> steerWithToast(t) } }
+    }
+
     /** Whether an agent gesture starts under the strip (then it stops taking touches for its duration). */
     private fun isInStrip(x: Int, y: Int): Boolean {
         val s = strip ?: return false
@@ -739,6 +755,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         }
         mini?.let { v ->
             val p = miniParams ?: return@let
+            // The work view's ✎ input opens the IME like the strip's: both windows share the one focusable flag.
+            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, !inputFocusable)
             val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
             p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden)
             // The same alpha rule: a hidden work view still commits frames, and a capture never sees it.
