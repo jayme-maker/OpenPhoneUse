@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,16 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -43,14 +36,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -72,7 +62,6 @@ import com.phoneuse.ui.theme.PuButton
 import com.phoneuse.ui.theme.PuIcons
 import com.phoneuse.ui.theme.PuSwitch
 import com.phoneuse.ui.theme.pu
-import kotlinx.coroutines.delay
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import kotlin.math.roundToInt
@@ -151,7 +140,7 @@ fun prettyPackage(pkg: String): String = pkg.substringAfterLast('.')
  * The work view the owner sees while the agent works: one small translucent window over everything else.
  * The header drags (and folds with the X), the body shows the card's three-button bar when one is up,
  * a thumbnail of the last screen, the step line and the progress; tapping the body opens the detail. The ✎
- * beside the chevron opens the steer input, so the run can be redirected from here too. When the run ends
+ * beside the chevron opens the steer window, so the run can be redirected from here too. When the run ends
  * it folds into the summary of what it touched.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -172,46 +161,14 @@ fun MiniView(
     speed: ControlSpeed,
     onSpeed: (ControlSpeed) -> Unit,
     onRetry: (String) -> Unit,
-    draft: TextFieldValue,
-    onDraftChange: (TextFieldValue) -> Unit,
-    onSubmit: (DockCard?) -> Boolean,
-    onInputFocus: (Boolean) -> Unit,
-    onVoice: () -> Unit,
-    focusClears: Int,
+    steerOpen: Boolean,
+    onSteerToggle: (Boolean) -> Unit,
 ) {
     val c = pu
     val shape = RoundedCornerShape(16.dp)
     val card = state.card
     val border = if (card is DockCard.Confirm) card.category.look(c).border else c.line
     val folded = state.phase == AgentPhase.IDLE
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    var steerOpened by remember { mutableStateOf(false) }
-    var wantKeyboard by remember { mutableStateOf(false) }
-    val steerFocus = remember { FocusRequester() }
-
-    LaunchedEffect(wantKeyboard) {
-        if (wantKeyboard) {
-            delay(120) // the window must become focusable before the IME attaches
-            keyboard?.show()
-            wantKeyboard = false
-        }
-    }
-    LaunchedEffect(steerOpened) {
-        if (steerOpened) {
-            onInputFocus(true)
-            steerFocus.requestFocus()
-            wantKeyboard = true
-        }
-    }
-    // Back or IME dismissal leaves the text field focused; drop focus so the window gives the phone its keys back.
-    val imeVisible = WindowInsets.isImeVisible
-    var imeWasVisible by remember { mutableStateOf(false) }
-    LaunchedEffect(imeVisible) {
-        if (imeWasVisible && !imeVisible) focusManager.clearFocus()
-        imeWasVisible = imeVisible
-    }
-    LaunchedEffect(focusClears) { if (focusClears > 0) focusManager.clearFocus() }
 
     Column(
         Modifier
@@ -299,10 +256,7 @@ fun MiniView(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StopChip(onStop)
                 Spacer(Modifier.weight(1f))
-                SteerGlyph(steerOpened, tr("Steer the run", "끼어들기")) {
-                    focusManager.clearFocus()
-                    steerOpened = !steerOpened
-                }
+                SteerGlyph(steerOpen, tr("Steer the run", "끼어들기")) { onSteerToggle(!steerOpen) }
                 IconBtn(
                     if (expanded) PuIcons.ChevronDown else PuIcons.ChevronUp,
                     if (expanded) tr("Fold the work view", "작업 뷰 접기") else tr("Open the work detail", "작업 상세 펼치기"),
@@ -310,20 +264,6 @@ fun MiniView(
                     Modifier.size(32.dp), tint = c.textSub, iconSize = 15.dp,
                 )
             }
-            if (steerOpened) InputPill(
-                draft = draft,
-                onText = onDraftChange,
-                placeholder = tr("Tell the run what to do now", "지금 할 일을 써 주세요"),
-                stopInPill = false,
-                onSend = { if (onSubmit(state.card)) { steerOpened = false; focusManager.clearFocus() } },
-                onStop = onStop,
-                onVoice = onVoice,
-                focusRequester = steerFocus,
-                onFocus = { focused ->
-                    onInputFocus(focused)
-                    if (focused) wantKeyboard = true
-                },
-            )
         }
     }
 }

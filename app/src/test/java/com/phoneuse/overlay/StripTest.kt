@@ -37,6 +37,16 @@ class StripTest {
     }
 
     @Test
+    fun aTouchOnTheSteerKeyboardIsCancelledWhileTheWindowIsUp() {
+        // The keyboard's band across the screen's bottom: a tap there would press keys into the owner's draft.
+        assertTrue(inImeBand(steerOpen = true, y = 1600, bottom = 2400, imeHeight = 800))
+        assertTrue(inImeBand(steerOpen = true, y = 2400, bottom = 2400, imeHeight = 800))
+        assertFalse(inImeBand(steerOpen = true, y = 1599, bottom = 2400, imeHeight = 800))
+        assertFalse(inImeBand(steerOpen = false, y = 2000, bottom = 2400, imeHeight = 800))
+        assertFalse(inImeBand(steerOpen = true, y = 2000, bottom = 2400, imeHeight = 0)) // keyboard closed
+    }
+
+    @Test
     fun aFreshIdSoTheSameTextToastsAgain() {
         val first = AgentUiState().withToast(ToastKind.WORK, "탭: 설정")
         val same = first.withToast(ToastKind.WORK, "탭: 설정")

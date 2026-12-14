@@ -114,3 +114,9 @@
 - B15 남긴 코드의 테스트: 내 백그라운드 빌드가 16분 후 FAILED — 실패 6건은 **전부 B15 몫(AgentLoop·StepDescription·ToolSpecsPin)**, overlay(내 몫 B16)는 전부 초록.
 - AgentLoopTest XML이 22:08 것(내 수정 전) — 내 빌드가 XML 갱신 못 하고 끝났을 수도. 확정 재검증 필요.
 - B16아: B15 몫 실패 6건은 클코가 고친다 — 너는 overlay만 확정하고 계속 진행해도 됨. 내가 B15 고치는 동안 그레들 락 조심(내 빌드 끝나고).
+
+## B24 메모 (2026-12-15) — B18 이어받기 마무리
+- steer 창(B18 코드 그대로 검증): 스트립·미니뷰의 인라인 입력 제거 → 별도 `PhoneUse steer` 창(유일하게 focusable, 스트립 아래 y=strip하단). ✎가 카드 유무 무관 토글(`steerInputAfterTap`), placeholder는 카드별(`steerPlaceholder`), 전송 성공 시 GOOD 토스트 "전달됨: …", 거부 시 창에 남고 안내 줄. 에이전트 제스처는 steer 창/IME 밴드에서 시작하면 취소(`inImeBand`+`isInSteer`).
+- 증거(에뮬레이터 s3/emulator-5554): `DEBUG_OVERLAY show`(ACTING) → 스트립 Rect(229,157-851,274) · ✎탭 → steer HAS_DRAWN y=274·IME shown → 텍스트 입력 → `docs/media/b24/steer-open.png` · ✎ 재탭 → NO_SURFACE → `steer-closed.png`. `DEBUG_RUN`은 started=true였으나 에뮬레이터에서 모델 진행이 없어 창이 뜨지 않음 — steer 동작은 동일 오버레이 경로(show)로 확인.
+- 눈길 브랜딩: README 4개 + strings(en app_name=Nungil·ko 설명 눈길) + RunSteps 문구. 남은 OpenPhoneUse는 저장소 URL/APK 이름뿐.
+- `testDebugUnitTest` BUILD SUCCESSFUL (7m41s).

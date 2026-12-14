@@ -66,8 +66,15 @@ fun submitDockText(
     return if (card is DockCard.Ask) answer(card.id, t) else steer(t)
 }
 
-/** The ✎ beside Stop after a tap: while no card is up it toggles the steer input; with one up, the tap feeds the card's own field. */
-fun steerInputAfterTap(steerOpened: Boolean, card: DockCard?): Boolean = card == null && !steerOpened
+/** The ✎ beside Stop after a tap: it toggles the steer window, whatever card is up — its one field answers the card. */
+fun steerInputAfterTap(steerOpened: Boolean, card: DockCard?): Boolean = !steerOpened
+
+/** The steer window's one prompt: what the typed text will do — answer the card up, or steer the run. */
+fun steerPlaceholder(card: DockCard?): String = when (card) {
+    is DockCard.Ask -> tr("You can type another answer", "다른 답을 써도 돼요")
+    null -> tr("Tell the run what to do now", "지금 할 일을 써 주세요")
+    else -> tr("Tell me if you want it different", "다르게 하려면 말해 주세요")
+}
 
 fun RiskCategory.koreanName(): String = when (this) {
 

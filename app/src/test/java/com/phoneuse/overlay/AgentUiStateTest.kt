@@ -52,11 +52,11 @@ class AgentUiStateTest {
     }
 
     @Test
-    fun theStripIconTogglesTheSteerInputOnlyWhileNoCardIsUp() {
-        assertEquals(true, steerInputAfterTap(false, null)) // ✎ opens the steer input
+    fun thePencilTogglesTheSteerWindowWhateverTheCard() {
+        assertEquals(true, steerInputAfterTap(false, null)) // ✎ opens the window
         assertEquals(false, steerInputAfterTap(true, null)) // ✎ again folds it away
-        // With a card up, the tap feeds the card's own field — a second input never stacks over it.
-        assertEquals(false, steerInputAfterTap(true, DockCard.Ask("어느 쪽?", emptyList(), 2)))
-        assertEquals(false, steerInputAfterTap(false, DockCard.Confirm(RiskCategory.MONEY, "결제", 3)))
+        // The card up or not: the window's one field answers whatever card is displayed.
+        assertEquals(true, steerInputAfterTap(false, DockCard.Ask("어느 쪽?", emptyList(), 2)))
+        assertEquals(false, steerInputAfterTap(true, DockCard.Confirm(RiskCategory.MONEY, "결제", 3)))
     }
 }

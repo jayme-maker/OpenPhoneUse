@@ -20,11 +20,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,12 +58,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -171,23 +165,26 @@ fun toastMark(kind: ToastKind): String = when (kind) {
 fun hitStrip(area: Bounds?, x: Int, y: Int): Boolean = area?.containsPoint(x, y) == true
 
 /**
+ * Whether a touch at [y] starts on the keyboard the steer window opened — its band across the screen's bottom.
+ * A tap there presses keys, so while the window is up the agent's gesture starting in it is cancelled.
+ */
+internal fun inImeBand(steerOpen: Boolean, y: Int, bottom: Int, imeHeight: Int): Boolean =
+    steerOpen && imeHeight > 0 && y >= bottom - imeHeight
+
+/**
  * The strip along the top of the screen while the agent works — it took the bottom dock's place (#B13): the
- * run's step and Stop, the card's buttons and an input when the run needs something, a ✎ that opens the steer
- * input any time the run is on, and the toast under it. The work screen below stays visible; only events
- * announce themselves.
+ * run's step and Stop, the card's buttons, a ✎ that opens the steer window any time the run is on, and the
+ * toast under it. The work screen below stays visible; only events announce themselves. The strip carries no
+ * text field of its own: typing lives in the steer window, the one window the agent's gestures leave alone.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StripContent(
     state: AgentUiState,
-    draft: TextFieldValue,
-    onDraftChange: (TextFieldValue) -> Unit,
-    focusClears: Int,
+    steerOpen: Boolean,
+    onSteerToggle: (Boolean) -> Unit,
     onStop: () -> Unit,
-    onSubmit: (DockCard?) -> Boolean,
     onCardResult: (id: Long, result: String) -> Unit,
-    onInputFocus: (Boolean) -> Unit,
-    onVoice: () -> Unit = {},
     onMoveHandoff: () -> Unit = {},
     handoffSize: IntSize? = null,
     autoShow: Boolean = true,
@@ -197,85 +194,16 @@ fun StripContent(
 ) {
     val card = state.card
     val c = pu
-    var wantKeyboard by remember { mutableStateOf(false) }
-    var sendRefused by remember(draft.text) { mutableStateOf(false) }
-    var steerOpened by remember { mutableStateOf(false) }
-    val steerFocus = remember { FocusRequester() }
-    val cardFocus = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
 
-    LaunchedEffect(wantKeyboard) {
-        if (wantKeyboard) {
-            delay(120) // the window must become focusable before the IME can attach
-            keyboard?.show()
-            wantKeyboard = false
-        }
-    }
-
-    // The overlay asks for this before gestures and system keys so they reach the app, not the dock.
-    LaunchedEffect(focusClears) {
-        if (focusClears > 0) focusManager.clearFocus()
-    }
-
-    // Back or IME dismissal leaves the text field focused; drop focus so the dock gives the window focus back.
-    val imeVisible = WindowInsets.isImeVisible
-    var imeWasVisible by remember { mutableStateOf(false) }
-    LaunchedEffect(imeVisible) {
-        if (imeWasVisible && !imeVisible) focusManager.clearFocus()
-        imeWasVisible = imeVisible
-    }
-
-    // The steer input opens focused: its own field takes the cursor and the keyboard with it.
-    LaunchedEffect(steerOpened) {
-        if (steerOpened) {
-            onInputFocus(true)
-            steerFocus.requestFocus()
-            wantKeyboard = true
-        }
-    }
-
-    // Text typed while a question card is open answers that card (with its id); otherwise it steers.
-    fun send() {
-        if (draft.text.isBlank()) return
-        if (!onSubmit(state.card)) {
-            sendRefused = true
-            return
-        }
-        sendRefused = false
-        steerOpened = false
-        focusManager.clearFocus()
-    }
-
-    // The ✎: with a card up, its tap feeds the card's own field; otherwise it toggles the steer input.
     fun toggleSteer() {
-        focusManager.clearFocus()
-        steerOpened = steerInputAfterTap(steerOpened, card)
-        if (card != null) {
-            onInputFocus(true)
-            cardFocus.requestFocus()
-        }
+        onSteerToggle(steerInputAfterTap(steerOpen, card))
     }
 
     Column(Modifier.widthIn(max = STRIP_MAX_WIDTH), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.onSizeChanged { onBodyHeight(it.height) }) {
             var opened by remember { mutableStateOf(false) }
-            if (stripLive(state)) StripBar(state, opened, { opened = !opened }, steerOpened && card == null, { toggleSteer() }, onStop)
+            if (stripLive(state)) StripBar(state, opened, { opened = !opened }, steerOpen, { toggleSteer() }, onStop)
             if (opened) AutoShowToggle(autoShow, onAutoShow, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))
-            if (steerOpened && card == null && stripLive(state)) InputPill(
-                draft = draft,
-                onText = onDraftChange,
-                placeholder = tr("Tell the run what to do now", "지금 할 일을 써 주세요"),
-                stopInPill = false,
-                onSend = { send() },
-                onStop = onStop,
-                onVoice = onVoice,
-                focusRequester = steerFocus,
-                onFocus = { focused ->
-                    onInputFocus(focused)
-                    if (focused) wantKeyboard = true
-                },
-            )
             if (card is DockCard.HandOff) {
                 HandoffBar(
                     card = card,
@@ -297,28 +225,6 @@ fun StripContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     CardBody(card) { result -> onCardResult(card.id, result) }
-                    InputPill(
-                        draft = draft,
-                        onText = onDraftChange,
-                        placeholder = if (card is DockCard.Ask) tr("You can type another answer", "다른 답을 써도 돼요")
-                        else tr("Tell me if you want it different", "다르게 하려면 말해 주세요"),
-                        stopInPill = true,
-                        onSend = { send() },
-                        onStop = onStop,
-                        onVoice = onVoice,
-                        focusRequester = cardFocus,
-                        onFocus = { focused ->
-                            onInputFocus(focused)
-                            if (focused) wantKeyboard = true
-                        },
-                    )
-                    if (sendRefused) {
-                        Text(
-                            tr("Still here. Send again when the task finishes", "입력창에 남아 있어요. 작업이 끝나면 다시 보내 주세요"),
-                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            fontSize = 13.sp, color = c.textSub,
-                        )
-                    }
                 }
             }
         }
