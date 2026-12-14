@@ -116,4 +116,51 @@ class RefResolutionTest {
         assertEquals("INVALID_ARGS", code(r))
         assertFalse(dev.calls.any { it.startsWith("tap(") })
     }
+
+    private fun checkbox(y: Int, path: Int = y) = UiNode(
+        windowId = 0, path = listOf(path), className = "android.widget.CheckBox", text = null,
+        contentDescription = null, hint = null, viewId = null,
+        bounds = Bounds(100, y, 148, y + 48), clickable = true, checkable = true,
+    )
+
+    private fun label(text: String, y: Int) = UiNode(
+        windowId = 0, path = listOf(y), className = "android.widget.TextView", text = text,
+        contentDescription = null, hint = null, viewId = null,
+        bounds = Bounds(160, y, 900, y + 48),
+    )
+
+    /** The MIUI dialog pattern: the checkbox's label is the TextView beside it, so the checkbox reads blank. */
+    private fun dialog(checkboxAt: Int, vararg labels: String) = ScreenSnapshot(
+        "com.miui.securitycontainer", 1080, 2400,
+        listOf(checkbox(checkboxAt)) + labels.mapIndexed { i, l -> label(l, 420 + i * 80) },
+    )
+
+    @Test fun aBlankLabelCheckBoxResolvesByItsPlace() = runTest {
+        val screen = dialog(300, "동의합니다")
+        val dev = FakeDeviceController(listOf(screen, screen))
+        val ex = ToolExecutor(dev, FakeUserGate())
+        ex.execute(call("get_screen", "{}"), null)
+        val r = ex.execute(call("tap", """{"ref":"@s1:e1"}"""), null)
+        assertEquals("true", envelope(r)["ok"]?.jsonPrimitive?.content)
+        assertTrue(dev.calls.toString(), dev.calls.any { it == "tap(124,324)" }) // the checkbox, where it stood
+    }
+
+    @Test fun aCheckBoxThatMovedIsStaleByItsPlace() = runTest {
+        val dev = FakeDeviceController(listOf(dialog(300, "동의합니다"), dialog(500, "동의합니다")))
+        val ex = ToolExecutor(dev, FakeUserGate())
+        ex.execute(call("get_screen", "{}"), null)
+        val r = ex.execute(call("tap", """{"ref":"@s1:e1"}"""), null)
+        assertEquals("STALE_REF", code(r))
+        assertFalse(dev.calls.any { it.startsWith("tap(") || it.startsWith("click(") })
+    }
+
+    @Test fun twoBlankCheckboxesUnderOneSpotAreAmbiguous() = runTest {
+        val screen = ScreenSnapshot("com.app", 1080, 2400, listOf(checkbox(300), checkbox(300, path = 9)))
+        val dev = FakeDeviceController(listOf(screen, screen))
+        val ex = ToolExecutor(dev, FakeUserGate())
+        ex.execute(call("get_screen", "{}"), null)
+        val r = ex.execute(call("tap", """{"ref":"@s1:e1"}"""), null)
+        assertEquals("AMBIGUOUS_TARGET", code(r))
+        assertFalse(dev.calls.any { it.startsWith("tap(") || it.startsWith("click(") })
+    }
 }

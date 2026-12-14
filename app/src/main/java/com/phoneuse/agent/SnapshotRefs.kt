@@ -9,8 +9,8 @@ import kotlinx.serialization.json.putJsonObject
 /*
  * The snapshot-refs discipline of agent-desktop (Apache-2.0, vercel-labs), reproduced in Kotlin: a screen read
  * gets an id, its lines get qualified refs (@s1:e3), and an action on a ref re-identifies the element by its
- * capture proof (window, class, label) or refuses before it touches the screen. Values and bounds are never
- * identity. The envelope (ok/command/data|error with a disposition) is additive: the prose the model already
+ * capture proof (window, class, label — or place, when the label is blank) or refuses before it touches the
+ * screen. Values and bounds are never identity: bounds name a blank label's place, not what it holds. The envelope (ok/command/data|error with a disposition) is additive: the prose the model already
  * reads stays below it.
  */
 
@@ -41,11 +41,15 @@ internal class RefRefused(
 internal object Refs {
     private val PATTERN = Regex("""@s(\d+):e(\d+)""")
 
-    /** The capture proof of element [index]: window, class and label. A blank label proves nothing. */
+    /**
+     * The capture proof of element [index]: window, class and label. A blank label proves nothing by itself, so
+     * its place is its proof: window, class and bounds — the same place and class are the same element. (A MIUI
+     * dialog's checkbox carries its label in the TextView beside it and reads blank here.)
+     */
     fun keyOf(index: Int, screen: CompressedScreen): Triple<Int, String?, String>? {
         val node = screen.elements[index] ?: return null
         val label = screen.fullLabels[index]?.trim()
-        if (label.isNullOrEmpty()) return null
+        if (label.isNullOrEmpty()) return Triple(node.windowId, node.className, "§" + node.bounds.toString())
         return Triple(node.windowId, node.className, label)
     }
 
@@ -130,7 +134,7 @@ internal object Refs {
     private fun lineMap(s: CompressedScreen): Map<Int, String> =
         s.refText.lines().mapNotNull { l -> lineIndex(l)?.let { it to l } }.toMap()
 
-    /** A blank label proves nothing, so its position is its identity: the same index on both sides is the same element. */
+    /** The guard for an element [keyOf] cannot place — none today, since a blank label now proves by its bounds. */
     private fun posKey(i: Int): Triple<Int, String?, String> = Triple(-1 - i, null, "")
 
     /**

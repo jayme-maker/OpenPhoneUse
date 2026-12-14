@@ -1,8 +1,10 @@
 package com.phoneuse.mcp
 
 import com.phoneuse.i18n.tr
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -13,9 +15,11 @@ import kotlinx.serialization.json.putJsonObject
 import java.io.BufferedReader
 import java.io.IOException
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The wire under [McpSurface], streamable HTTP on 127.0.0.1: every POST is one JSON-RPC message answered with
@@ -32,16 +36,57 @@ class McpHttp(private val surface: McpSurface, private val port: Int) {
     /** Binds 127.0.0.1:[port]; port 0 picks a free port. [serve] follows (it opens only when unset). */
     fun open() {
         if (socket != null) return
-        socket = ServerSocket(port, BACKLOG, InetAddress.getByName("127.0.0.1"))
+        socket = bind()
+    }
+
+    /**
+     * Binds like [open], but a taken port is usually this process's own earlier server whose stop never reached
+     * it: every socket this process still holds on the port is closed, and the bind is retried [ATTEMPTS] times,
+     * [RETRY_MS] apart. What still fails belongs to another process — thrown, for the caller to say so.
+     */
+    suspend fun openWithRetry(): ServerSocket {
+        if (socket != null) return socket!!
+        var last: IOException? = null
+        for (attempt in 0 until ATTEMPTS) {
+            try {
+                val s = bind()
+                socket = s
+                return s
+            } catch (e: IOException) {
+                last = e
+                closeOurs()
+                if (attempt < ATTEMPTS - 1) delay(RETRY_MS)
+            }
+        }
+        throw last ?: IOException("port $port stayed taken")
+    }
+
+    /** SO_REUSEADDR (a port a dying server left in TIME_WAIT does not refuse), tracked so [closeOurs] can find it. */
+    private fun bind(): ServerSocket {
+        val s = ServerSocket()
+        s.reuseAddress = true
+        s.bind(InetSocketAddress(InetAddress.getByName(LOOPBACK), port), BACKLOG)
+        bound.add(s)
+        serving = this
+        return s
+    }
+
+    /** Closes every socket this process still holds on the port — its own zombie servers. */
+    private fun closeOurs() {
+        for (s in bound.filter { it.localPort == port }) {
+            bound.remove(s)
+            runCatching { s.close() }
+        }
     }
 
     fun close() {
-        socket?.close()
+        socket?.let { s -> bound.remove(s); s.close() }
         socket = null
+        if (serving === this) serving = null
     }
 
-    /** Answers requests until [close] or cancellation; the reads and writes run on the IO dispatcher. */
-    suspend fun serve() = withContext(Dispatchers.IO) {
+    /** Answers requests until [close] or cancellation; the reads and writes run on [ctx]. */
+    suspend fun serve(ctx: CoroutineDispatcher = Dispatchers.IO) = withContext(ctx) {
         open()
         val server = socket ?: return@withContext
         while (true) {
@@ -135,10 +180,45 @@ class McpHttp(private val surface: McpSurface, private val port: Int) {
         /** The port the service serves on unless DEBUG_MCP names another (--ei port). */
         const val DEFAULT_PORT = 9000
 
+        /** The server this process opened last: a fresh serve keeps a healthy one instead of restarting it. */
+        @Volatile
+        var serving: McpHttp? = null
+            private set
+
+        /** Every socket this process bound, so a retry can tell its own zombie from another process's. */
+        private val bound = CopyOnWriteArrayList<ServerSocket>()
+
+        /**
+         * Whether something on [port] answers a tools/list POST within [ms] with a 200 — the server there is
+         * live, so a serve keeps it instead of fighting for the port. A zombie socket (LISTEN, no answer) times
+         * out: false.
+         */
+        suspend fun healthy(port: Int = DEFAULT_PORT, ms: Int = HEALTH_MS): Boolean = withContext(Dispatchers.IO) {
+            val body = """{"jsonrpc":"2.0","id":0,"method":"tools/list","params":{}}"""
+            try {
+                Socket().use { c ->
+                    c.soTimeout = ms
+                    c.connect(InetSocketAddress(InetAddress.getByName(LOOPBACK), port), ms)
+                    c.getOutputStream().write(
+                        ("POST /mcp HTTP/1.1\r\nHost: $LOOPBACK:$port\r\nContent-Type: application/json\r\n" +
+                            "Content-Length: ${body.length}\r\nConnection: close\r\n\r\n$body").toByteArray(Charsets.ISO_8859_1),
+                    )
+                    c.getOutputStream().flush()
+                    c.getInputStream().bufferedReader(Charsets.ISO_8859_1).readLine()?.startsWith("HTTP/1.1 200") == true
+                }
+            } catch (e: IOException) {
+                false
+            }
+        }
+
         private val json = Json { ignoreUnknownKeys = true }
+        private const val LOOPBACK = "127.0.0.1"
         private const val BACKLOG = 1
         private const val POLL_MS = 250
         private const val READ_TIMEOUT_MS = 10_000
+        private const val ATTEMPTS = 3
+        private const val RETRY_MS = 1_000L
+        private const val HEALTH_MS = 2_000
 
         /** Largest request body read; a bigger one is refused without buffering (a message runs to tens of KB). */
         private const val MAX_BODY_BYTES = 2 * 1024 * 1024

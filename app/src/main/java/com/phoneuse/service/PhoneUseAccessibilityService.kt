@@ -36,9 +36,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executors
 
 class PhoneUseAccessibilityService : AccessibilityService() {
 
@@ -173,6 +175,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
     }
 
     private fun clear() {
+        // The port closes with the service: an unbound serve that keeps its socket LISTENs and starves the next.
+        stopMcp()
         overlay?.destroy()
         overlay = null
         controller.overlay = null
@@ -256,6 +260,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             }
             ACTION_STOP -> {
                 com.phoneuse.app.AppGraph.runner.stop()
+                releaseCard()
                 Log.d(TAG, "DEBUG_STOP")
                 return
             }
@@ -336,6 +341,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
      * delete or a password field still goes through the card — served over HTTP on [port] until DEBUG_MCP_STOP
      * or the settings switch turns it off. The receiver is debug-only and DUMP-guarded: only adb turns the
      * phone into an MCP server by broadcast; the settings switch moves the same flag (see [SurfaceSwitch]).
+     * A port that already answers tools/list is kept as it is — a serve restarts only over a zombie socket.
      * Serving writes the flag at the end — on when it serves, off when it refuses, so the switch reads truth.
      * The executor takes its shots under the settings' screen-content flag, like the model's own run, and every
      * served call is measured to logcat (`MCP_MEASURE`: the served text's size and lines, the image's state).
@@ -361,6 +367,14 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         // The served read keeps the app's own windows: the served agent sees the whole screen, not the status bar.
         val served = servedDevice(controller) { controller.snapshotServed() }
         return scope.launch {
+            // The port may already carry a live server — this process's earlier serve, or one the system kept:
+            // a tools/list answered means it serves, so keep it; only a zombie socket is fought for the port.
+            if (McpHttp.healthy(port)) {
+                mcp = McpHttp.serving
+                setSurface(true)
+                Log.d(TAG, "DEBUG_MCP: port $port already serves (tools/list answered) — keeping the server there")
+                return@launch
+            }
             // The served screen follows the settings "모델에 보내는 화면 내용" like the model's own run:
             // text-only keeps the shots out of the served content too — and the served get_screen's
             // screenshot:true asks for one the same way the model's own does.
@@ -379,9 +393,9 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                 port,
             )
             try {
-                http.open()
+                http.openWithRetry()
             } catch (e: IOException) {
-                Log.w(TAG, "DEBUG_MCP: port $port is taken", e)
+                Log.w(TAG, "DEBUG_MCP: port $port stayed taken — a server outside this process holds it", e)
                 mcpRestore?.invoke()
                 mcpRestore = null
                 setSurface(false)
@@ -390,7 +404,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             mcp = http
             mcpJob = scope.launch {
                 try {
-                    http.serve()
+                    http.serve(serveCtx)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -400,6 +414,17 @@ class PhoneUseAccessibilityService : AccessibilityService() {
             setSurface(true)
             Log.d(TAG, "DEBUG_MCP: serving on port ${http.localPort} (tools ${McpSurface.TOOLS.joinToString()})")
         }
+    }
+
+    /**
+     * Answers the card that is up — a run's confirm, an ask, a hand-off, or the debug gate's — with 취소, so the
+     * lock the card holds on the overlay ("refused while a run or a card uses the overlay") goes with the stop.
+     * One whose gate is already gone is cleared straight off the strip.
+     */
+    private fun releaseCard() {
+        val o = overlay ?: return
+        val card = o.state.value.card ?: return
+        if (!o.onCardResult(card.id, OverlayUserGate.CONFIRM_NO)) o.state.update { it.copy(card = null) }
     }
 
     /** Turns the surface off: the serve loop stops, the port closes, and the overlay's callbacks go back. */
@@ -520,6 +545,11 @@ class PhoneUseAccessibilityService : AccessibilityService() {
 
         /** Times a connection came up (onServiceConnected on any instance); a change means a fresh token. */
         val connections = java.util.concurrent.atomic.AtomicInteger(0)
+
+        /** The serve loop's thread: one per process, non-daemon — it lives with the process, and the serve ends it. */
+        private val serveExec =
+            Executors.newSingleThreadExecutor { r -> Thread(r, "mcp-serve").apply { isDaemon = false } }
+        private val serveCtx = serveExec.asCoroutineDispatcher()
 
         @Volatile
         var instance: PhoneUseAccessibilityService? = null
