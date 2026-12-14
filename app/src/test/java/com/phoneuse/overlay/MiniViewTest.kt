@@ -1,5 +1,6 @@
 package com.phoneuse.overlay
 
+import com.phoneuse.app.ControlSpeed
 import com.phoneuse.screen.Bounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,5 +89,25 @@ class MiniViewTest {
     fun packagesReadAsTheirLastPartUntilTheLabelLoads() {
         assertEquals("talk", prettyPackage("com.kakao.talk"))
         assertEquals("chrome", prettyPackage("chrome"))
+    }
+
+    @Test
+    fun speedChipWalksTheSpeedsInOrder() {
+        assertEquals(ControlSpeed.NORMAL, nextSpeed(ControlSpeed.FAST))
+        assertEquals(ControlSpeed.SLOW, nextSpeed(ControlSpeed.NORMAL))
+        assertEquals(ControlSpeed.FAST, nextSpeed(ControlSpeed.SLOW))
+    }
+
+    @Test
+    fun touchInThumbCropsTheScreenIntoTheBox() {
+        // 1080x2400 screen into the 72x92 box: crop scale 72/1080, the extra height centred away.
+        val p = touchInThumb(540f, 1200f, 1080f, 2400f, 72f, 92f)!!
+        assertEquals(36f, p.first, 0.01f)
+        assertEquals(46f, p.second, 0.01f)
+        // The top of a tall screen lands above the box, clipped away by it.
+        val top = touchInThumb(540f, 0f, 1080f, 2400f, 72f, 92f)!!
+        assertEquals(36f, top.first, 0.01f)
+        assertEquals(-34f, top.second, 0.01f)
+        assertNull(touchInThumb(1f, 1f, 0f, 2400f, 72f, 92f))
     }
 }

@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -31,7 +33,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -41,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.phoneuse.app.ControlSpeed
 import com.phoneuse.files.ImageDownscaler
 import com.phoneuse.i18n.tr
 import com.phoneuse.screen.Bounds
@@ -49,6 +54,7 @@ import com.phoneuse.ui.chat.ConfirmDetails
 import com.phoneuse.ui.chat.OptionButtons
 import com.phoneuse.ui.chat.confirmCopy
 import com.phoneuse.ui.chat.look
+import com.phoneuse.ui.settings.SPEED_LABELS
 import com.phoneuse.ui.theme.ButtonKind
 import com.phoneuse.ui.theme.IconBtn
 import com.phoneuse.ui.theme.MonoStyle
@@ -150,6 +156,9 @@ fun MiniView(
     onCardResult: (Long, String) -> Unit,
     autoShow: Boolean,
     onAutoShow: (Boolean) -> Unit,
+    speed: ControlSpeed,
+    onSpeed: (ControlSpeed) -> Unit,
+    onRetry: (String) -> Unit,
 ) {
     val c = pu
     val shape = RoundedCornerShape(16.dp)
@@ -211,7 +220,7 @@ fun MiniView(
         }
 
         if (folded) {
-            SummaryBody(state)
+            SummaryBody(state, speed, onSpeed, onRetry)
         } else {
             card?.let { MiniCard(it, onCardResult) }
             Row(
@@ -222,7 +231,7 @@ fun MiniView(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                MiniThumbnail(shot)
+                MiniThumbnail(shot, state.touch)
                 Column(Modifier.weight(1f)) {
                     Text(tr("This step", "현재 단계"), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = c.accentText)
                     Text(
@@ -333,9 +342,11 @@ fun MiniProgress(step: StepInfo?) {
 
 /** The last screen the agent saw, downscaled from the run's own screenshot pipeline; a plain frame without it. */
 @Composable
-fun MiniThumbnail(shot: ByteArray?, modifier: Modifier = Modifier) {
+fun MiniThumbnail(shot: ByteArray?, touch: Pair<Int, Int>? = null, modifier: Modifier = Modifier) {
     val c = pu
     val image: ImageBitmap? = remember(shot) { shot?.let { thumbBitmap(it, THUMB_PX) }?.asImageBitmap() }
+    val density = LocalDensity.current
+    val config = LocalConfiguration.current
     Box(
         modifier
             .size(width = 72.dp, height = 92.dp)
@@ -348,6 +359,21 @@ fun MiniThumbnail(shot: ByteArray?, modifier: Modifier = Modifier) {
             Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().fillMaxHeight())
         } else {
             Icon(PuIcons.Photo, null, tint = c.textSub, modifier = Modifier.size(20.dp))
+        }
+        // Where the last touch landed, mapped through the crop: a blue dot with a white rim.
+        touch?.let { (tx, ty) ->
+            touchInThumb(tx / density.density, ty / density.density, config.screenWidthDp.toFloat(), config.screenHeightDp.toFloat(), 72f, 92f)
+                ?.let { (ox, oy) ->
+                    Box(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .offset(ox.dp, oy.dp)
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(c.accent)
+                            .border(1.2.dp, Color.White, CircleShape),
+                    )
+                }
         }
     }
 }
@@ -379,9 +405,54 @@ fun AutoShowToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modi
     }
 }
 
+/** The chip's tap walks the speeds in order: fast, normal, slow, and around again. */
+fun nextSpeed(speed: ControlSpeed): ControlSpeed = ControlSpeed.entries[(speed.ordinal + 1) % ControlSpeed.entries.size]
+
+/** Where a screen touch lands inside the thumbnail's box under ContentScale.Crop; null with nothing to map. */
+fun touchInThumb(x: Float, y: Float, screenW: Float, screenH: Float, boxW: Float, boxH: Float): Pair<Float, Float>? {
+    if (screenW <= 0f || screenH <= 0f || boxW <= 0f || boxH <= 0f) return null
+    val scale = maxOf(boxW / screenW, boxH / screenH)
+    return (x * scale - (screenW * scale - boxW) / 2f) to (y * scale - (screenH * scale - boxH) / 2f)
+}
+
+/** The run's control speed in the folded summary: the chip shows where it sits and a tap walks it on. */
+@Composable
+fun SpeedChip(speed: ControlSpeed, onSpeed: (ControlSpeed) -> Unit, modifier: Modifier = Modifier) {
+    val c = pu
+    val label = SPEED_LABELS.first { it.first == speed }.second
+    Row(
+        modifier
+            .height(28.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.accentSoft)
+            .clickable(role = Role.Button, onClickLabel = tr("Change the control speed", "조작 속도 바꾸기")) { onSpeed(nextSpeed(speed)) }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(tr("Speed", "속도") + " · " + label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.accentText)
+    }
+}
+
+/** The failed run's step, offered again: a tap sends "다시 시도해 줘: <step>" back down the steer path. */
+@Composable
+fun RetryChip(failed: String, onRetry: (String) -> Unit, modifier: Modifier = Modifier) {
+    val c = pu
+    Row(
+        modifier
+            .height(28.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.dangerSoft)
+            .clickable(role = Role.Button, onClickLabel = tr("Run the failed step again", "실패한 단계 다시 시도")) { onRetry(failed) }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(tr("Retry", "다시 시도"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.danger)
+    }
+}
+
 /** What the run touched, once it has ended: the result line, the apps, what it sent and what can go back. */
 @Composable
-private fun SummaryBody(state: AgentUiState) {
+private fun SummaryBody(state: AgentUiState, speed: ControlSpeed, onSpeed: (ControlSpeed) -> Unit, onRetry: (String) -> Unit) {
     val c = pu
     val summary = state.summary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -398,6 +469,14 @@ private fun SummaryBody(state: AgentUiState) {
         }
         summary?.undo?.takeIf { it.isNotEmpty() }?.let {
             SummaryLine(tr("Undoable", "되돌리기"), it.joinToString(" · "))
+        }
+        Text(
+            tr("The dots and rings on the screen are where the agent touched", "화면의 점과 링은 에이전트가 만 자리예요"),
+            fontSize = 11.sp, lineHeight = 15.sp, color = c.textSub,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SpeedChip(speed, onSpeed)
+            state.failed?.let { RetryChip(it, onRetry) }
         }
     }
 }

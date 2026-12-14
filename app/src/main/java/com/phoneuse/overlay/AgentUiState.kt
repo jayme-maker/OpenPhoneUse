@@ -25,6 +25,10 @@ data class AgentUiState(
     val summary: RunSummary? = null,
     /** §5-a watch mode: a sensitive app is in front and the run is watched step by step (set by the gate). */
     val watching: Boolean = false,
+    /** The step — or the message without one — of the run that last failed; the retry chip offers it again. */
+    val failed: String? = null,
+    /** Where the last touch landed, in screen pixels; the thumbnail's dot keeps it after the mark fades. */
+    val touch: Pair<Int, Int>? = null,
 )
 
 /** Sends to the displayed question or running task. A refused submission stays in the composer. */

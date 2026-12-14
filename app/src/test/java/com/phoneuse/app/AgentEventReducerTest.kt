@@ -67,6 +67,14 @@ class AgentEventReducerTest {
         assertEquals("중단됨", s.lines.last())
     }
 
+    @Test fun failureLeavesTheStepForTheRetryChip() {
+        val withStep = start.copy(step = StepInfo(3, 7, "카톡 켜기"))
+        assertEquals("카톡 켜기", reduce(withStep, AgentEvent.Failed("앗")).failed)
+        assertEquals("앗", reduce(start, AgentEvent.Failed("앗")).failed)
+        assertNull(reduce(withStep.copy(failed = "카톡 켜기"), AgentEvent.Thinking).failed)
+        assertNull(reduce(withStep.copy(failed = "카톡 켜기"), AgentEvent.Acting("탭")).failed)
+    }
+
     @Test fun actingNamesTheStep() {
         val s = reduce(start, AgentEvent.Acting("탭: 설정", 2))
         assertEquals(StepInfo(2, null, "탭: 설정"), s.step)

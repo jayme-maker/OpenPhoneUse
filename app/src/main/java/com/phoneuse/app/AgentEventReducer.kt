@@ -20,14 +20,14 @@ private fun withUndo(state: AgentUiState, entry: String): AgentUiState =
 
 /** Maps one loop event onto the overlay state. Cancellation is not an event; the runner handles it. */
 fun reduce(state: AgentUiState, event: AgentEvent): AgentUiState = when (event) {
-    AgentEvent.Thinking -> state.copy(phase = AgentPhase.THINKING)
-    is AgentEvent.Acting -> withLine(state.copy(phase = AgentPhase.ACTING), event.description).copy(
+    AgentEvent.Thinking -> state.copy(phase = AgentPhase.THINKING, failed = null)
+    is AgentEvent.Acting -> withLine(state.copy(phase = AgentPhase.ACTING, failed = null), event.description).copy(
         step = StepInfo(event.stepId ?: state.step?.step, state.step?.total, event.description),
     )
     is AgentEvent.PlanUpdated -> {
         val items = event.plan.items
         val current = items.indexOfFirst { it.status == PlanStatus.IN_PROGRESS }
-        withLine(state.copy(phase = AgentPhase.ACTING), event.plan.heading).copy(
+        withLine(state.copy(phase = AgentPhase.ACTING, failed = null), event.plan.heading).copy(
             step = StepInfo(
                 if (current >= 0) current + 1 else state.step?.step,
                 items.size,
@@ -54,6 +54,6 @@ fun reduce(state: AgentUiState, event: AgentEvent): AgentUiState = when (event) 
     AgentEvent.TextReset -> state
     AgentEvent.DeviceUse -> state
     is AgentEvent.Finished -> withLine(state.copy(phase = AgentPhase.IDLE, card = null), tr("Done: ${event.summary}", "완료: ${event.summary}"))
-    is AgentEvent.Failed -> withLine(state.copy(phase = AgentPhase.IDLE, card = null), tr("Failed: ${event.message}", "실패: ${event.message}"))
+    is AgentEvent.Failed -> withLine(state.copy(phase = AgentPhase.IDLE, card = null, failed = state.step?.label?.takeIf { it.isNotBlank() } ?: event.message), tr("Failed: ${event.message}", "실패: ${event.message}"))
     AgentEvent.Cancelled -> withLine(state.copy(phase = AgentPhase.IDLE, card = null), tr("Stopped", "중단됨"))
 }

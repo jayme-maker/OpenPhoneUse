@@ -27,21 +27,28 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.phoneuse.app.AppGraph
+import com.phoneuse.app.ControlSpeed
 import com.phoneuse.app.MiniPlacement
 import com.phoneuse.app.MiniViewStore
+import com.phoneuse.app.Source
 import com.phoneuse.app.ThemeMode
 import com.phoneuse.assist.AssistVoiceActivity
 import com.phoneuse.assist.VoiceBridge
+import com.phoneuse.i18n.tr
 import com.phoneuse.screen.Bounds
 import com.phoneuse.service.OverlayHooks
 import com.phoneuse.service.PhoneUseAccessibilityService
 import com.phoneuse.ui.chat.PanelDraft
 import com.phoneuse.ui.theme.PhoneUseTheme
 import com.phoneuse.ui.theme.isDark
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -91,6 +98,10 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private var miniFolded by mutableStateOf(false)
     private var miniExpanded by mutableStateOf(false)
     private val miniStore = MiniViewStore.get(service)
+
+    /** The runs' shared settings; the work view's speed chip writes through [writeScope]. */
+    private val settings = AppGraph.settings
+    private val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** The latest shot for the work view's thumbnail, taken through the run's own screenshot pipeline. */
     val shots = MutableStateFlow<ByteArray?>(null)
@@ -246,6 +257,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             val auto by miniStore.autoShow.collectAsState()
             val remembered by miniStore.placement.collectAsState()
             val shot by shots.collectAsState()
+            val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
             val density = LocalDensity.current
             val sizeLimit = remembered?.width?.takeIf { it > 0 }?.let { (it / density.density).dp } ?: MINI_MAX_WIDTH
             SideEffect { if (miniAutoShow != auto) { miniAutoShow = auto; applyState() } }
@@ -268,6 +280,9 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 onCardResult = { id, result -> onCardResult(id, result) },
                 autoShow = auto,
                 onAutoShow = { miniStore.setAutoShow(it) },
+                speed = speed,
+                onSpeed = { v -> writeScope.launch { settings.setControlSpeed(v) } },
+                onRetry = { label -> onSteer(tr("Try it again", "다시 시도해 줘") + ": $label") },
             )
         }
         view.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, orr, ob ->
@@ -518,6 +533,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     override fun showTouch(x: Int, y: Int, x2: Int?, y2: Int?, long: Boolean) {
         onMain {
             if (!shown) return@onMain
+            state.update { it.copy(touch = x to y) } // the thumbnail's dot keeps the last touch after the mark fades
             val mark = TouchMark(++touchIds, x, y, x2, y2, long)
             touches.value = touches.value + mark
             main.postDelayed({ touches.value = touches.value - mark }, TOUCH_MARK_MS + if (long) 300 else 0)
