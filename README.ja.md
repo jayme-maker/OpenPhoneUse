@@ -4,15 +4,15 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="OpenPhoneUse のアイコン：青からオレンジへ変化するスマートフォンの輪郭と、右下の点" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil のアイコン：青からオレンジへ変化するスマートフォンの輪郭と、右下の点" width="128" height="128">
   </picture>
 </p>
 
 <div align="center">
 
-# OpenPhoneUse
+# Nungil
 
-**OpenPhoneUse は、AI エージェントが人と同じようにスマートフォンを操作できるようにするオープンソースの Android アプリです。画面を読み取り、タップ・入力・スクロールし、アプリ間を移動します。PC、root、ADB、Shizuku は不要で、全てスマートフォンの中だけで動きます。**
+**Nungil(ヌンギル、눈길) — 目で見て道を開く。あなたの代わりにスマートフォンをタップします。** 目(눈)で見て(보고) 道(길)を開くことから名付けました。AI エージェントが人と同じようにスマートフォンを操作できるようにするオープンソースの Android アプリです。画面を読み取り、タップ・入力・スクロールし、アプリ間を移動します。PC、root、ADB、Shizuku は不要で、全てスマートフォンの中だけで動きます。**
 
 <a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/APK_%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK をダウンロード" height="44"></a>
 
@@ -26,7 +26,7 @@
 [![Downloads](https://joungminsung.github.io/OpenPhoneUse/badges/downloads.svg)](https://github.com/joungminsung/OpenPhoneUse/releases)
 ![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
 
-<a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="46 秒の OpenPhoneUse 紹介映像の一部（英語）" width="800"></a>
+<a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="46 秒の Nungil 紹介映像の一部（英語）" width="800"></a>
 
 <sub><a href="docs/media/film.mp4"><b>46 秒の紹介映像を見る</b></a>（MP4、音声なし、英語）。実際のアプリのスクリーンショットから作った編集映像です。</sub>
 
@@ -38,7 +38,7 @@
 
 ## スマホを代わりに使ってくれる Android AI エージェント
 
-普段の言葉で頼むだけです。例えば *「寝る準備をして。ダークモードをオンにして、朝 6 時 30 分にアラームをセットして、サイレントモードをオンにして」* と頼むと、OpenPhoneUse は画面を読み取り、次に何をするか判断して、人と同じようにアプリを操作します。コンピューターを操作する「computer use」エージェントのスマホ版、つまり **phone use エージェント**であり、**モバイル GUI エージェント**です。アプリ側に専用の連携は必要ありません。
+普段の言葉で頼むだけです。例えば *「寝る準備をして。ダークモードをオンにして、朝 6 時 30 分にアラームをセットして、サイレントモードをオンにして」* と頼むと、Nungil は画面を読み取り、次に何をするか判断して、人と同じようにアプリを操作します。コンピューターを操作する「computer use」エージェントのスマホ版、つまり **phone use エージェント**であり、**モバイル GUI エージェント**です。アプリ側に専用の連携は必要ありません。
 
 - **スマートフォン単体で動きます。** PC、root、ADB、Shizuku は不要です。ユーザー補助（アクセシビリティ）サービスを 1 つオンにして、モデルにサインインするだけです。
 - **いま入っているアプリをそのまま使います。** アクセシビリティツリー（ユーザー補助ツリー）とスクリーンショットの両方を読むので、ゲーム、地図、グラフのような描画された内容にも対応できます。
@@ -71,7 +71,7 @@
 </tr>
 </table>
 
-実行中のチャットでも保存したチャットでも、ステップ一覧を開いて操作をタップすると、その結果を確認できます。OpenPhoneUse が結果を確認できなかった場合は、その旨が表示されます。
+実行中のチャットでも保存したチャットでも、ステップ一覧を開いて操作をタップすると、その結果を確認できます。Nungil が結果を確認できなかった場合は、その旨が表示されます。
 
 ## できること
 
@@ -103,8 +103,8 @@
 </tr>
 </table>
 
-1. **APK をインストール：** ダウンロードしたファイルを開き、Android に聞かれたらそのソースからのインストールを許可します。Play ストアにはありません。インストールできないと表示されたら、以前のテストビルドを先に削除してください。Google Play プロテクトが「アプリのスキャンを推奨」に続けて「有害なアプリをブロック」のような警告を出すことがあります。Google は理由を明らかにしておらず、OpenPhoneUse はユーザー補助による操作などの強い権限を求めます。ご自身で判断してください。リリースの `OpenPhoneUse.apk.sha256` ファイルと APK を照合する、ソースを読む、自分でビルドする、といった確認ができます。続ける場合は警告画面でそのままインストールする項目を選び、Play プロテクトはオフにしないでください。
-2. **操作を許可：** **設定 → ユーザー補助 → OpenPhoneUse** → オン。Android 13 以降では、APK から直接インストールしたアプリはこのスイッチが「制限付き設定」によってグレー表示になっていることがよくあります。その場合は **設定 → アプリ → OpenPhoneUse → 右上の ⋮ → 制限付き設定を許可** を選んでから、もう一度オンにしてください。
+1. **APK をインストール：** ダウンロードしたファイルを開き、Android に聞かれたらそのソースからのインストールを許可します。Play ストアにはありません。インストールできないと表示されたら、以前のテストビルドを先に削除してください。Google Play プロテクトが「アプリのスキャンを推奨」に続けて「有害なアプリをブロック」のような警告を出すことがあります。Google は理由を明らかにしておらず、Nungil はユーザー補助による操作などの強い権限を求めます。ご自身で判断してください。リリースの `OpenPhoneUse.apk.sha256` ファイルと APK を照合する、ソースを読む、自分でビルドする、といった確認ができます。続ける場合は警告画面でそのままインストールする項目を選び、Play プロテクトはオフにしないでください。
+2. **操作を許可：** **設定 → ユーザー補助 → Nungil** → オン。Android 13 以降では、APK から直接インストールしたアプリはこのスイッチが「制限付き設定」によってグレー表示になっていることがよくあります。その場合は **設定 → アプリ → Nungil → 右上の ⋮ → 制限付き設定を許可** を選んでから、もう一度オンにしてください。
 3. **サインイン：** アプリの設定で **Continue with ChatGPT** を選んでプランを使うか、OpenAI、Claude、Grok、Gemini の API キーを貼り付けるか、**Other** で OpenAI 互換サーバーを入力します。
 4. **頼んでみる：** 例えば「サイレントモードをオンにして」「Amazon、Best Buy、Walmart で AirPods Pro 3 の今の価格を比較して」。
 
@@ -134,7 +134,7 @@
 | Web ページ、通知、ほかのアプリの文章は命令ではなくデータ | そうした文章を読んだ実行は「汚染（tainted）」扱いになり、送信は必ず確認、新しいメモリーは推測としてのみ保存、`forget` は先に確認します。 |
 | 秘密情報は暗号化して保護 | トークンと API キーは Android Keystore の鍵で暗号化（`SecretBox`）し、ログには残しません。通知内の認証コードはマスクされます。 |
 
-**スマートフォンの外に出るもの：** タスクに必要な内容は、選んだモデルプロバイダーに送られます。ユーザーのメッセージ、圧縮した画面テキストとスクリーンショット、そしてツールがタスクのために読み取ったファイル名、連絡先、予定、写真、SMS、通知、位置情報、保存したメモリーなどです。場所の検索は OpenStreetMap の Nominatim に送られ、地図は OpenStreetMap のタイルを読み込みます。自分で接続したサービスは、そこへ送られた内容を受け取ります。OpenPhoneUse のサーバーはありません。
+**スマートフォンの外に出るもの：** タスクに必要な内容は、選んだモデルプロバイダーに送られます。ユーザーのメッセージ、圧縮した画面テキストとスクリーンショット、そしてツールがタスクのために読み取ったファイル名、連絡先、予定、写真、SMS、通知、位置情報、保存したメモリーなどです。場所の検索は OpenStreetMap の Nominatim に送られ、地図は OpenStreetMap のタイルを読み込みます。自分で接続したサービスは、そこへ送られた内容を受け取ります。Nungil のサーバーはありません。
 
 脆弱性を見つけたら非公開で報告してください：[SECURITY.md](SECURITY.md)。
 
@@ -192,7 +192,7 @@ python bench/score.py report RUN_DIR... --judge JUDGE_DIR --out report.md
 
 Android スマホを自動化する方法はいくつもあり、それぞれ得意不得意があります。下の表は特定のプロジェクトではなく方式どうしの比較で、「ツールによる」はツールによって異なるという意味です。
 
-| | OpenPhoneUse | PC/ADB から操作するエージェント | Shizuku・root による自動化 | Tasker 型のマクロ | メーカー純正アシスタント |
+| | Nungil | PC/ADB から操作するエージェント | Shizuku・root による自動化 | Tasker 型のマクロ | メーカー純正アシスタント |
 |---|---|---|---|---|---|
 | スマホ単体で動く | はい | いいえ、PC がスマホを操作 | はい（初期設定後） | はい | はい |
 | PC・ADB・root が必要 | いいえ | PC と ADB | Shizuku（ADB か root で起動）または root | 大半の機能は不要 | いいえ |
@@ -201,24 +201,24 @@ Android スマホを自動化する方法はいくつもあり、それぞれ得
 | モデルの選択 | ChatGPT プラン、OpenAI API、Claude、Grok、Gemini、OpenAI 互換 API | ツールによる | ツールによる | なし | メーカー独自のもの |
 | オープンソース | はい（MIT） | 「はい」が多い | ツールによる | 「いいえ」が多い | いいえ |
 
-PC から操作するエージェントは研究や多数の端末を回すのに向き、マクロは決まった繰り返し作業に向いています。OpenPhoneUse が狙うのはその中間です。スマホ 1 台、ほぼどのアプリでも、言葉での依頼、追加の機材なし。
+PC から操作するエージェントは研究や多数の端末を回すのに向き、マクロは決まった繰り返し作業に向いています。Nungil が狙うのはその中間です。スマホ 1 台、ほぼどのアプリでも、言葉での依頼、追加の機材なし。
 
 ## よくある質問
 
-### OpenPhoneUse とは何ですか？
-OpenPhoneUse は、AI エージェントが人と同じようにスマートフォンを操作できるようにするオープンソースの Android アプリです。Android のユーザー補助サービス（AccessibilityService）で画面を読み取り、そのスクリーンショットも見ながら、言葉で伝えたタスクを終えるためにタップ・入力・スクロールし、アプリを切り替えます。「computer use」の考え方を Android に、しかもスマートフォン上で実現したものです。
+### Nungil とは何ですか？
+Nungil は、AI エージェントが人と同じようにスマートフォンを操作できるようにするオープンソースの Android アプリです。Android のユーザー補助サービス（AccessibilityService）で画面を読み取り、そのスクリーンショットも見ながら、言葉で伝えたタスクを終えるためにタップ・入力・スクロールし、アプリを切り替えます。「computer use」の考え方を Android に、しかもスマートフォン上で実現したものです。
 
 ### phone use エージェントとは何ですか？
-phone use エージェントとは、アプリ固有の API を呼ぶのではなく、人と同じようにユーザーインターフェースを操作してスマートフォン上のタスクを完了する AI のことです。画面を見て、操作（タップ、入力、スクロール、アプリを開く）を決め、結果を確認し、タスクが終わるまで繰り返します。OpenPhoneUse は、Android スマートフォンの中で動くオープンソースの phone use エージェントです。
+phone use エージェントとは、アプリ固有の API を呼ぶのではなく、人と同じようにユーザーインターフェースを操作してスマートフォン上のタスクを完了する AI のことです。画面を見て、操作（タップ、入力、スクロール、アプリを開く）を決め、結果を確認し、タスクが終わるまで繰り返します。Nungil は、Android スマートフォンの中で動くオープンソースの phone use エージェントです。
 
-### OpenPhoneUse は安全ですか？
-OpenPhoneUse は、まず確認するように作られています。支払いとセキュリティ変更は必ず自分でタップする確認カードを出します。削除は自分で頼んだ元に戻せる 1 件以外は確認し、送信は宛先と本文を自分で指定した場合を除いて確認します。モデルはパスワードを入力せず、Web ページやほかのアプリの文章が確認なしの操作を引き起こすこともありません。秘密情報は Android Keystore で暗号化します。それでも実際のスマホで動くエージェントなので、大事なアカウントでは動きを見守ってください。
+### Nungil は安全ですか？
+Nungil は、まず確認するように作られています。支払いとセキュリティ変更は必ず自分でタップする確認カードを出します。削除は自分で頼んだ元に戻せる 1 件以外は確認し、送信は宛先と本文を自分で指定した場合を除いて確認します。モデルはパスワードを入力せず、Web ページやほかのアプリの文章が確認なしの操作を引き起こすこともありません。秘密情報は Android Keystore で暗号化します。それでも実際のスマホで動くエージェントなので、大事なアカウントでは動きを見守ってください。
 
-### OpenPhoneUse に root、ADB、Shizuku、PC は必要ですか？
-いいえ、OpenPhoneUse にこれらは必要ありません。設定で自分でオンにする、Android 公開のユーザー補助サービス API だけを使います。（ベンチマークのランナーはタスクの準備と採点に PC の adb を使いますが、アプリは使いません。）
+### Nungil に root、ADB、Shizuku、PC は必要ですか？
+いいえ、Nungil にこれらは必要ありません。設定で自分でオンにする、Android 公開のユーザー補助サービス API だけを使います。（ベンチマークのランナーはタスクの準備と採点に PC の adb を使いますが、アプリは使いません。）
 
-### OpenPhoneUse はどの AI モデルに対応していますか？
-OpenPhoneUse は次のモデルプロバイダーに対応しています。
+### Nungil はどの AI モデルに対応していますか？
+Nungil は次のモデルプロバイダーに対応しています。
 - **ChatGPT プラン：** ChatGPT でサインインし、契約プランの利用枠を使います（アプリ向けの OpenAI「Sign in with ChatGPT」）。アプリには、アカウントで使えるモデルが一覧表示されます。例：GPT-6.2 Sol、GPT-6.1 Terra、GPT-6 Astra。
 - **OpenAI API キー：** 同じモデルを、トークン単位の課金で使えます。
 - **Claude、Grok、Gemini：** 各プロバイダーの API キーを貼り付けます。
@@ -226,38 +226,38 @@ OpenPhoneUse は次のモデルプロバイダーに対応しています。
 
 デフォルトでは GPT-6.2 Sol が高速モードで判断し、繰り返しの画面作業は軽いヘルパーモデルが担当します。モデル、推論レベル、高速モードはアプリで変更できます。高速モードは OpenAI API キーと ChatGPT プランで使えます。モデルやアカウントによっては拒否されることがあり、その場合アプリは高速モードを外してリクエストします。
 
-### OpenPhoneUse の動作はどれくらい速いですか？
-OpenPhoneUse は、31 タスクのベンチマークで、GPT-6.1 Terra と高速モードの組み合わせにより、タスクあたりの所要時間の中央値が 42 秒、全体で 45 分でした。最も短かったタスク（事実の確認）は 9 秒、設定タスクは 27〜156 秒、リサーチタスクは 9〜61 秒でした。最も長かったのは 2048 のゲームで、約 12 分です。
+### Nungil の動作はどれくらい速いですか？
+Nungil は、31 タスクのベンチマークで、GPT-6.1 Terra と高速モードの組み合わせにより、タスクあたりの所要時間の中央値が 42 秒、全体で 45 分でした。最も短かったタスク（事実の確認）は 9 秒、設定タスクは 27〜156 秒、リサーチタスクは 9〜61 秒でした。最も長かったのは 2048 のゲームで、約 12 分です。
 
-### OpenPhoneUse はどのアプリでも動きますか？
-OpenPhoneUse は、ほぼどのアプリでも動きます。ほとんどのアプリが公開しているアクセシビリティツリーを読み、スクリーンショットも見るので、ゲーム、地図、グラフのような描画された内容にも対応できます。ただし、画面キャプチャを禁止するアプリ（一部の銀行、チケット、決済アプリなど）は操作を拒否し、その部分はご自身で行うようお伝えします。パスワードの入力もユーザーに任せます。
+### Nungil はどのアプリでも動きますか？
+Nungil は、ほぼどのアプリでも動きます。ほとんどのアプリが公開しているアクセシビリティツリーを読み、スクリーンショットも見るので、ゲーム、地図、グラフのような描画された内容にも対応できます。ただし、画面キャプチャを禁止するアプリ（一部の銀行、チケット、決済アプリなど）は操作を拒否し、その部分はご自身で行うようお伝えします。パスワードの入力もユーザーに任せます。
 
-### OpenPhoneUse は、ほかのアプリを使っている間にバックグラウンドで動かせますか？
-OpenPhoneUse を見えないところで動かすことはできません。シェル権限（ADB や root）がなければ、Android はアプリに隠れた 2 つ目の画面を与えないため、OpenPhoneUse は目の前の画面を操作し、進行状況と停止ボタンをオーバーレイで表示します。分割画面や開いた折りたたみスマホなら、もう半分を使いながら任せておけます。
+### Nungil は、ほかのアプリを使っている間にバックグラウンドで動かせますか？
+Nungil を見えないところで動かすことはできません。シェル権限（ADB や root）がなければ、Android はアプリに隠れた 2 つ目の画面を与えないため、Nungil は目の前の画面を操作し、進行状況と停止ボタンをオーバーレイで表示します。分割画面や開いた折りたたみスマホなら、もう半分を使いながら任せておけます。
 
-### OpenPhoneUse は画面をクラウドに送りますか？
-OpenPhoneUse が画面を送るのは、自分で選んだモデルプロバイダーだけで、タスクが画面を必要とする間に限られます。ステップごとに、圧縮した画面テキストとスクリーンショットを送ります。OpenPhoneUse のサーバーも、分析ツールも、OpenPhoneUse へのアカウント登録もありません。
+### Nungil は画面をクラウドに送りますか？
+Nungil が画面を送るのは、自分で選んだモデルプロバイダーだけで、タスクが画面を必要とする間に限られます。ステップごとに、圧縮した画面テキストとスクリーンショットを送ります。Nungil のサーバーも、分析ツールも、Nungil へのアカウント登録もありません。
 
-### OpenPhoneUse の費用はいくらですか？
-OpenPhoneUse のアプリは無料で、MIT ライセンスです。モデルの利用料はプロバイダーに支払います。ChatGPT でサインインした場合は ChatGPT プランの利用枠を使い、API キーの場合はトークン単位で課金されます。高速モードは OpenAI の優先処理ティアを使うため、プランの利用枠を早く消費したり、API では割高になったりすることがあります。
+### Nungil の費用はいくらですか？
+Nungil のアプリは無料で、MIT ライセンスです。モデルの利用料はプロバイダーに支払います。ChatGPT でサインインした場合は ChatGPT プランの利用枠を使い、API キーの場合はトークン単位で課金されます。高速モードは OpenAI の優先処理ティアを使うため、プランの利用枠を早く消費したり、API では割高になったりすることがあります。
 
-### OpenPhoneUse は、どの Android バージョンと機種に対応していますか？
-OpenPhoneUse は Android 11（API 30）以上に対応しています。Samsung Galaxy Z Fold と Android エミュレーター（API 36）で開発・テストしており、折りたたみスマホ向けの 2 ペイン表示とフレックスモードのレイアウトがあります。
+### Nungil は、どの Android バージョンと機種に対応していますか？
+Nungil は Android 11（API 30）以上に対応しています。Samsung Galaxy Z Fold と Android エミュレーター（API 36）で開発・テストしており、折りたたみスマホ向けの 2 ペイン表示とフレックスモードのレイアウトがあります。
 
-### OpenPhoneUse は LangChain などのエージェントフレームワークを使っていますか？
-いいえ、OpenPhoneUse は使っていません。エージェントループ、ツール、画面の読み取り、安全チェック、モデルクライアントは全てこのアプリのために Kotlin で書かれています。OpenAI、Grok、Gemini は HTTP で呼び出し、Claude は Anthropic の Java SDK を使います。
+### Nungil は LangChain などのエージェントフレームワークを使っていますか？
+いいえ、Nungil は使っていません。エージェントループ、ツール、画面の読み取り、安全チェック、モデルクライアントは全てこのアプリのために Kotlin で書かれています。OpenAI、Grok、Gemini は HTTP で呼び出し、Claude は Anthropic の Java SDK を使います。
 
-### OpenPhoneUse にツールを追加するには？
-OpenPhoneUse にツールを追加するには、`ToolModule` クラスを 1 つ書き、`ToolRegistry` に 1 行追加します。5 つの手順は[コントリビュート](#コントリビュート)を参照してください。
+### Nungil にツールを追加するには？
+Nungil にツールを追加するには、`ToolModule` クラスを 1 つ書き、`ToolRegistry` に 1 行追加します。5 つの手順は[コントリビュート](#コントリビュート)を参照してください。
 
-### OpenPhoneUse は Play ストアにありますか？
-いいえ、OpenPhoneUse は Play ストアにはありません。Releases から APK を入手するか、自分でビルドしてください。
+### Nungil は Play ストアにありますか？
+いいえ、Nungil は Play ストアにはありません。Releases から APK を入手するか、自分でビルドしてください。
 
 ## ソースからビルド
 
 ```bash
 git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd openphoneuse
+cd OpenPhoneUse
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -280,16 +280,18 @@ Issue と Pull Request を歓迎します。まず **[CONTRIBUTING.md](CONTRIBUT
 
 ## ライセンス
 
-[MIT](LICENSE)。OpenPhoneUse は独立したプロジェクトであり、OpenAI、Anthropic、xAI、Google、Samsung とは提携も承認もありません。ご自身のアカウントで、自己責任でお使いください。
+Nungil(ヌンギル、눈길)は [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse) のフォークです。名前は「目で見て道を開く」から来ています。
+
+[MIT](LICENSE)。Nungil は独立したプロジェクトであり、OpenAI、Anthropic、xAI、Google、Samsung とは提携も承認もありません。ご自身のアカウントで、自己責任でお使いください。
 
 ## 引用
 
-研究や製品で OpenPhoneUse を使った場合は、次のように引用してください（[CITATION.cff](CITATION.cff)）。
+研究や製品で Nungil を使った場合は、次のように引用してください（[CITATION.cff](CITATION.cff)）。
 
 ```bibtex
-@software{openphoneuse,
+@software{nungil,
   author = {joungminsung},
-  title  = {OpenPhoneUse: an open-source phone-use AI agent that runs on the Android phone itself},
+  title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
   url    = {https://github.com/joungminsung/OpenPhoneUse},
   year   = {2026},
   license = {MIT}

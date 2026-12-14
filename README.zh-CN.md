@@ -4,15 +4,15 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="OpenPhoneUse 图标：蓝橙渐变的手机轮廓，右下角带有一个圆点" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil 图标：蓝橙渐变的手机轮廓，右下角带有一个圆点" width="128" height="128">
   </picture>
 </p>
 
 <div align="center">
 
-# OpenPhoneUse
+# Nungil
 
-**OpenPhoneUse 是一款开源 Android 应用，让 AI 像人一样操作你的手机。它能读取屏幕、点击、输入、滚动，还能在不同应用之间切换。整个操作过程都在手机上完成，无需电脑、root、ADB 或 Shizuku。**
+**Nungil（눈길）— 用眼睛看路，替你把路打开。替你按手机。** 名字取自韩语「用眼看路」。Nungil 是一款开源 Android 应用，让 AI 像人一样操作你的手机。它能读取屏幕、点击、输入、滚动，还能在不同应用之间切换。整个操作过程都在手机上完成，无需电脑、root、ADB 或 Shizuku。**
 
 <a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="下载 APK" height="44"></a>
 
@@ -27,7 +27,7 @@
 ![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
 
 
-<a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="OpenPhoneUse 46 秒演示短片的片段（英文）" width="800"></a>
+<a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="Nungil 46 秒演示短片的片段（英文）" width="800"></a>
 
 <sub><a href="docs/media/film.mp4"><b>观看 46 秒短片</b></a>（MP4、无声、英文）。短片由应用的真实截图剪辑制作。</sub>
 
@@ -39,7 +39,7 @@
 
 ## 替你操作手机的 Android AI 智能体
 
-只需自然说出你的需求。例如：*“帮我做好睡前准备：开启深色模式、设置一个早上 6:30 的闹钟，再打开勿扰模式。”* OpenPhoneUse 会读取当前屏幕、判断下一步操作，并像人一样使用手机上的应用。它是一种**用于操作手机的 AI 智能体（phone-use agent）**，相当于将电脑操作智能体（computer-use agent）应用到手机上的**移动端 GUI 智能体**，不需要各个应用专门开发适配接口。
+只需自然说出你的需求。例如：*“帮我做好睡前准备：开启深色模式、设置一个早上 6:30 的闹钟，再打开勿扰模式。”* Nungil 会读取当前屏幕、判断下一步操作，并像人一样使用手机上的应用。它是一种**用于操作手机的 AI 智能体（phone-use agent）**，相当于将电脑操作智能体（computer-use agent）应用到手机上的**移动端 GUI 智能体**，不需要各个应用专门开发适配接口。
 
 - **一部手机就能运行。** 无需电脑、root、ADB 或 Shizuku。开启无障碍服务，并登录模型服务即可。
 - **直接操作已经安装的应用。** 它结合无障碍节点树和屏幕截图识别界面，游戏、地图、图表等绘制内容也能处理。
@@ -72,7 +72,7 @@
 </tr>
 </table>
 
-在正在进行或已保存的对话中，展开步骤列表并点按某项操作，即可查看操作结果。如果 OpenPhoneUse 无法确认结果，详情中会说明。
+在正在进行或已保存的对话中，展开步骤列表并点按某项操作，即可查看操作结果。如果 Nungil 无法确认结果，详情中会说明。
 
 ## 能做什么
 
@@ -91,7 +91,7 @@
 | **游戏**             | “玩井字棋，选择最高难度，尽量别输” · “玩 2048，直到合成一个 256 方块”                                            |
 | **安全操作**           | “删除 6:15 的闹钟”（不弹出确认卡片） · “删除所有闹钟”（始终需要确认） · “给 010-5555-0101 发短信：会议取消了”                |
 
-除直接操作应用外，OpenPhoneUse 还内置日历、闹钟、提醒、通知、照片、文件、位置和路线等工具。电话、短信和联系人相关操作通过手机自带的电话、信息和联系人应用完成，因此 APK 不会申请短信、电话或联系人权限。此外，它还支持记忆、例行任务（如“到公司后自动静音”）、Gmail 和 Google 日历连接器、远程 MCP 服务器，以及折叠屏双栏布局。
+除直接操作应用外，Nungil 还内置日历、闹钟、提醒、通知、照片、文件、位置和路线等工具。电话、短信和联系人相关操作通过手机自带的电话、信息和联系人应用完成，因此 APK 不会申请短信、电话或联系人权限。此外，它还支持记忆、例行任务（如“到公司后自动静音”）、Gmail 和 Google 日历连接器、远程 MCP 服务器，以及折叠屏双栏布局。
 
 在支持双指手势的应用中，智能体可以用双指捏合或张开来缩放，调整指间距来旋转小物体，也可以保持指间距不变，向同一方向滑动双指来平移画布或调整 3D 地图的倾角。
 
@@ -111,8 +111,8 @@
 </tr>
 </table>
 
-1. **安装 APK：** 打开下载的文件，并在 Android 提示时点击允许从该来源安装。应用尚未上架 Google Play 商店。如果出现“应用未安装”提示，请先卸载旧的测试版本。Google Play 保护机制可能先提示“建议扫描应用”，随后提示“已拦截有害应用”。Google 未说明具体原因；OpenPhoneUse 需要无障碍控制等较高权限。请自行判断是否继续安装：可以用发布页的 `OpenPhoneUse.apk.sha256` 文件核对 APK、阅读源代码，或自行构建。如果决定继续，请在警告页面选择仍要安装，并保持 Play 保护机制开启。
-2. **开启无障碍服务：** 前往 **设置 → 无障碍 → OpenPhoneUse**，然后开启。在 Android 13 及更高版本上，直接安装的 APK 可能因“受限制的设置”而无法开启此开关（显示为灰色）。这时请前往 **设置 → 应用 → OpenPhoneUse → 右上角 ⋮ → 允许受限制的设置**，再返回开启无障碍服务。
+1. **安装 APK：** 打开下载的文件，并在 Android 提示时点击允许从该来源安装。应用尚未上架 Google Play 商店。如果出现“应用未安装”提示，请先卸载旧的测试版本。Google Play 保护机制可能先提示“建议扫描应用”，随后提示“已拦截有害应用”。Google 未说明具体原因；Nungil 需要无障碍控制等较高权限。请自行判断是否继续安装：可以用发布页的 `OpenPhoneUse.apk.sha256` 文件核对 APK、阅读源代码，或自行构建。如果决定继续，请在警告页面选择仍要安装，并保持 Play 保护机制开启。
+2. **开启无障碍服务：** 前往 **设置 → 无障碍 → Nungil**，然后开启。在 Android 13 及更高版本上，直接安装的 APK 可能因“受限制的设置”而无法开启此开关（显示为灰色）。这时请前往 **设置 → 应用 → Nungil → 右上角 ⋮ → 允许受限制的设置**，再返回开启无障碍服务。
 3. **登录模型服务：** 在应用设置中选择 **Continue with ChatGPT**，使用你的 ChatGPT 套餐；也可以填写 OpenAI、Claude、Grok 或 Gemini 的 API 密钥，或在 **Other** 中配置兼容 OpenAI API 的服务器。
 4. **提出一个请求：** 例如“开启勿扰模式”，或“比较 Amazon、Best Buy 和 Walmart 上 AirPods Pro 3 的当前价格”。
 
@@ -142,7 +142,7 @@
 | 网页、通知和其他应用中的文字只是数据，不是指令    | 读取这类文字后，当前任务会被标记为“受污染”（tainted）：发送操作一律需要确认；新记忆只能作为推测保存；执行 `forget` 前也必须确认。                                           |
 | 敏感信息加密保存                   | 令牌和 API 密钥使用 Android Keystore 密钥加密（`SecretBox`），不会写入日志；通知中的验证码也会被遮蔽。                                                 |
 
-**哪些数据会离开手机：** 为完成任务，应用会把必要内容发送给你选择的模型提供商，包括你的消息、压缩后的屏幕文本和截图，以及工具读取的数据（例如文件名、联系人、日程、照片、短信、通知、位置或已保存的记忆）。地点搜索会请求 OpenStreetMap 的 Nominatim 服务，地图会加载 OpenStreetMap 瓦片。你主动连接的服务也会接收发送给它们的数据。OpenPhoneUse 没有自己的服务器。
+**哪些数据会离开手机：** 为完成任务，应用会把必要内容发送给你选择的模型提供商，包括你的消息、压缩后的屏幕文本和截图，以及工具读取的数据（例如文件名、联系人、日程、照片、短信、通知、位置或已保存的记忆）。地点搜索会请求 OpenStreetMap 的 Nominatim 服务，地图会加载 OpenStreetMap 瓦片。你主动连接的服务也会接收发送给它们的数据。Nungil 没有自己的服务器。
 
 如果发现安全漏洞，请通过 [SECURITY.md](SECURITY.md) 中的方式私下报告。
 
@@ -202,7 +202,7 @@ python bench/score.py report RUN_DIR... --judge JUDGE_DIR --out report.md
 
 Android 手机自动化有多种实现方式，各有取舍。下表比较的是技术路线，而不是具体项目；“视工具而定”表示实际能力取决于所使用的工具。
 
-|                   | OpenPhoneUse                                             | 电脑/ADB 驱动的智能体 | Shizuku 或 root 自动化                 | Tasker 类宏   | 厂商自带助手     |
+|                   | Nungil                                             | 电脑/ADB 驱动的智能体 | Shizuku 或 root 自动化                 | Tasker 类宏   | 厂商自带助手     |
 | ----------------- | -------------------------------------------------------- | ------------- | ---------------------------------- | ----------- | ---------- |
 | 仅靠手机即可运行          | 是                                                        | 否，由电脑操控手机     | 是（完成设置后）                           | 是           | 是          |
 | 是否需要电脑、ADB 或 root | 否                                                        | 需要电脑和 ADB     | 需要 Shizuku（通过 ADB 或 root 启动）或 root | 大多数操作不需要    | 否          |
@@ -211,29 +211,29 @@ Android 手机自动化有多种实现方式，各有取舍。下表比较的是
 | 可选模型              | ChatGPT 套餐、OpenAI API、Claude、Grok、Gemini、兼容 OpenAI 的 API | 视工具而定         | 视工具而定                              | 无           | 厂商自有模型     |
 | 是否开源              | 是（MIT）                                                   | 多数开源          | 视工具而定                              | 多数不开源       | 否          |
 
-电脑驱动的智能体适合调研和批量操作多台设备，宏适合固定、重复的任务。OpenPhoneUse 面向介于两者之间的需求：只需一部手机，使用自然语言，就能操作几乎任何应用，无需额外硬件。
+电脑驱动的智能体适合调研和批量操作多台设备，宏适合固定、重复的任务。Nungil 面向介于两者之间的需求：只需一部手机，使用自然语言，就能操作几乎任何应用，无需额外硬件。
 
 ## 常见问题
 
-### OpenPhoneUse 是什么？
+### Nungil 是什么？
 
-OpenPhoneUse 是一款开源 Android 应用，可以让 AI 智能体像人一样操作手机。它通过 Android 无障碍服务（AccessibilityService）读取界面，并结合屏幕截图执行点击、输入、滚动和切换应用等操作，完成你用自然语言描述的任务。这相当于把电脑操作智能体（computer-use agent）的思路应用到 Android 手机上，整个操作过程直接在手机上完成。
+Nungil 是一款开源 Android 应用，可以让 AI 智能体像人一样操作手机。它通过 Android 无障碍服务（AccessibilityService）读取界面，并结合屏幕截图执行点击、输入、滚动和切换应用等操作，完成你用自然语言描述的任务。这相当于把电脑操作智能体（computer-use agent）的思路应用到 Android 手机上，整个操作过程直接在手机上完成。
 
 ### 什么是手机操作 AI 智能体？
 
-手机操作 AI 智能体（phone-use agent）通过操作手机界面完成任务，而不是调用各个应用专门提供的 API。它像人一样观察屏幕、决定下一步要点击、输入、滚动还是打开应用，再检查执行结果，不断重复直到任务完成。OpenPhoneUse 就是一款直接在 Android 手机上运行的开源手机操作 AI 智能体。
+手机操作 AI 智能体（phone-use agent）通过操作手机界面完成任务，而不是调用各个应用专门提供的 API。它像人一样观察屏幕、决定下一步要点击、输入、滚动还是打开应用，再检查执行结果，不断重复直到任务完成。Nungil 就是一款直接在 Android 手机上运行的开源手机操作 AI 智能体。
 
-### OpenPhoneUse 安全吗？
+### Nungil 安全吗？
 
-OpenPhoneUse 的安全设计以“先确认、再执行”为原则：付款及更改安全设置前一定弹出确认卡片；删除操作只有在你明确要求删除某一项且可以恢复时才可跳过确认；发送操作只有在你明确指定收件人和内容时才可跳过确认。模型不会替你输入密码，网页或其他应用中的文字也不能触发未经确认的操作。敏感信息使用 Android Keystore 加密。不过，它毕竟会在真实手机上执行操作，涉及重要账户时仍应留意执行过程。
+Nungil 的安全设计以“先确认、再执行”为原则：付款及更改安全设置前一定弹出确认卡片；删除操作只有在你明确要求删除某一项且可以恢复时才可跳过确认；发送操作只有在你明确指定收件人和内容时才可跳过确认。模型不会替你输入密码，网页或其他应用中的文字也不能触发未经确认的操作。敏感信息使用 Android Keystore 加密。不过，它毕竟会在真实手机上执行操作，涉及重要账户时仍应留意执行过程。
 
 ### 需要 root、ADB、Shizuku 或电脑吗？
 
-不需要。OpenPhoneUse 只使用 Android 公开的无障碍服务 API，你需要自行在系统设置中开启。（基准测试运行器会使用电脑上的 adb 来准备和评分，但应用本身不需要。）
+不需要。Nungil 只使用 Android 公开的无障碍服务 API，你需要自行在系统设置中开启。（基准测试运行器会使用电脑上的 adb 来准备和评分，但应用本身不需要。）
 
 ### 支持哪些 AI 模型？
 
-OpenPhoneUse 支持 ChatGPT 套餐、OpenAI API、Claude、Grok、Gemini，以及兼容 OpenAI API 的其他服务。
+Nungil 支持 ChatGPT 套餐、OpenAI API、Claude、Grok、Gemini，以及兼容 OpenAI API 的其他服务。
 
 - **ChatGPT 套餐：** 通过 ChatGPT 登录并使用套餐额度（OpenAI 面向应用提供的“Sign in with ChatGPT”功能）。应用会列出你的账户可用的模型，例如 GPT-6.2 Sol、GPT-6.1 Terra 和 GPT-6 Astra。
 - **OpenAI API 密钥：** 支持相同的模型，按 token 用量计费。
@@ -248,23 +248,23 @@ OpenPhoneUse 支持 ChatGPT 套餐、OpenAI API、Claude、Grok、Gemini，以�
 
 ### 在任何应用里都能用吗？
 
-几乎所有应用都能使用。它会读取大多数应用提供的无障碍节点树，并结合屏幕截图识别界面，因此也能处理游戏、地图和图表等绘制内容。部分银行、票务和支付应用会禁止截屏；遇到这类应用，OpenPhoneUse 会拒绝操作，并提示你自行完成。密码输入也会交还给你。
+几乎所有应用都能使用。它会读取大多数应用提供的无障碍节点树，并结合屏幕截图识别界面，因此也能处理游戏、地图和图表等绘制内容。部分银行、票务和支付应用会禁止截屏；遇到这类应用，Nungil 会拒绝操作，并提示你自行完成。密码输入也会交还给你。
 
 ### 我用其他应用时，它能在后台运行吗？
 
-不能在后台完全隐形地运行。没有 shell 权限（ADB 或 root）时，Android 不会给普通应用提供独立的隐藏屏幕，因此 OpenPhoneUse 操作的仍是你当前看到的屏幕，并通过悬浮层显示进度和停止按钮。使用分屏模式或展开的折叠屏时，你可以继续使用另一半屏幕。
+不能在后台完全隐形地运行。没有 shell 权限（ADB 或 root）时，Android 不会给普通应用提供独立的隐藏屏幕，因此 Nungil 操作的仍是你当前看到的屏幕，并通过悬浮层显示进度和停止按钮。使用分屏模式或展开的折叠屏时，你可以继续使用另一半屏幕。
 
 ### 它会把我的屏幕发到云端吗？
 
-只有任务需要读取屏幕时，OpenPhoneUse 才会向你选择的模型提供商发送压缩后的屏幕文本和截图。OpenPhoneUse 没有自己的服务器，不会收集使用分析统计数据，也不需要在项目方注册账号。
+只有任务需要读取屏幕时，Nungil 才会向你选择的模型提供商发送压缩后的屏幕文本和截图。Nungil 没有自己的服务器，不会收集使用分析统计数据，也不需要在项目方注册账号。
 
 ### 要花多少钱？
 
-OpenPhoneUse 应用本身免费，采用 MIT 许可证。模型使用费用由你选择的提供商收取：通过 ChatGPT 登录会消耗套餐额度，使用 API 密钥则按 token 用量计费。快速模式使用 OpenAI 的优先处理层级，因此会更快消耗套餐额度，或在 API 计费模式下产生更高费用。
+Nungil 应用本身免费，采用 MIT 许可证。模型使用费用由你选择的提供商收取：通过 ChatGPT 登录会消耗套餐额度，使用 API 密钥则按 token 用量计费。快速模式使用 OpenAI 的优先处理层级，因此会更快消耗套餐额度，或在 API 计费模式下产生更高费用。
 
 ### 支持哪些 Android 版本和机型？
 
-支持 Android 11（API 30）及以上版本。OpenPhoneUse 在三星 Galaxy Z Fold 和 Android 模拟器（API 36）上开发和测试，并为折叠屏提供双栏布局和 Flex 模式布局。
+支持 Android 11（API 30）及以上版本。Nungil 在三星 Galaxy Z Fold 和 Android 模拟器（API 36）上开发和测试，并为折叠屏提供双栏布局和 Flex 模式布局。
 
 ### 使用 LangChain 或其他智能体框架吗？
 
@@ -276,13 +276,13 @@ OpenPhoneUse 应用本身免费，采用 MIT 许可证。模型使用费用由�
 
 ### 能在 Play 商店下载吗？
 
-暂时不能。OpenPhoneUse 尚未上架 Google Play 商店，请从 Releases 页面下载 APK，或自行从源码构建。
+暂时不能。Nungil 尚未上架 Google Play 商店，请从 Releases 页面下载 APK，或自行从源码构建。
 
 ## 从源码构建
 
 ```bash
 git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd openphoneuse
+cd OpenPhoneUse
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -305,16 +305,18 @@ cd openphoneuse
 
 ## 许可证
 
-[MIT](LICENSE)。OpenPhoneUse 是独立项目，与 OpenAI、Anthropic、xAI、Google 或 Samsung 均无关联，也未获得这些公司的认可。请使用自己的账号，并自行承担使用风险。
+Nungil（눈길）是 [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse) 的分支。名字取自「用眼看路，为你开路」。
+
+[MIT](LICENSE)。Nungil 是独立项目，与 OpenAI、Anthropic、xAI、Google 或 Samsung 均无关联，也未获得这些公司的认可。请使用自己的账号，并自行承担使用风险。
 
 ## 引用
 
-如果你在研究或产品中使用 OpenPhoneUse，请按以下格式引用（参见 [CITATION.cff](CITATION.cff)）：
+如果你在研究或产品中使用 Nungil，请按以下格式引用（参见 [CITATION.cff](CITATION.cff)）：
 
 ```bibtex
-@software{openphoneuse,
+@software{nungil,
   author = {joungminsung},
-  title  = {OpenPhoneUse: an open-source phone-use AI agent that runs on the Android phone itself},
+  title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
   url    = {https://github.com/joungminsung/OpenPhoneUse},
   year   = {2026},
   license = {MIT}

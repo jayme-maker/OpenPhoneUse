@@ -4,15 +4,15 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="OpenPhoneUse 아이콘: 파랑에서 주황으로 이어지는 폰 윤곽선과 오른쪽 아래의 점" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil 아이콘: 파랑에서 주황으로 이어지는 폰 윤곽선과 오른쪽 아래의 점" width="128" height="128">
   </picture>
 </p>
 
 <div align="center">
 
-# OpenPhoneUse
+# Nungil
 
-**OpenPhoneUse는 AI 에이전트가 사람처럼 휴대폰을 조작하게 해 주는 오픈소스 안드로이드 앱입니다. 화면을 읽고, 누르고, 입력하고, 스크롤하고, 앱 사이를 오가며, 이 모든 일을 PC·루트·ADB·Shizuku 없이 폰 안에서만 처리합니다.**
+**눈길(Nungil) — 눈으로 보고 길을 열다. 폰을 대신 눌러 드립니다.** 눈길은 AI 에이전트가 사람처럼 휴대폰을 조작하게 해 주는 오픈소스 안드로이드 앱입니다. 화면을 읽고, 누르고, 입력하고, 스크롤하고, 앱 사이를 오가며, 이 모든 일을 PC·루트·ADB·Shizuku 없이 폰 안에서만 처리합니다.**
 
 <a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/APK_%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK 내려받기" height="44"></a>
 
@@ -26,7 +26,7 @@
 [![Downloads](https://joungminsung.github.io/OpenPhoneUse/badges/downloads.svg)](https://github.com/joungminsung/OpenPhoneUse/releases)
 ![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
 
-<a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="46초 OpenPhoneUse 영상의 일부 (영어)" width="800"></a>
+<a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="46초 Nungil 영상의 일부 (영어)" width="800"></a>
 
 <sub><a href="docs/media/film.mp4"><b>46초 영상 보기</b></a> (MP4, 소리 없음, 영어). 실제 앱 스크린샷으로 만든 편집 영상입니다.</sub>
 
@@ -38,7 +38,7 @@
 
 ## 내 폰을 대신 써 주는 안드로이드 AI 에이전트
 
-평소 말하듯 시키면 됩니다. 예를 들어 "잘 준비해 줘: 다크 모드 켜고, 아침 6시 30분 알람 맞추고, 방해 금지 모드 켜 줘"라고 하면, OpenPhoneUse가 화면을 읽고 무엇을 할지 정한 뒤 사람처럼 앱을 다룹니다. 컴퓨터를 대신 다루는 "computer use" 에이전트의 휴대폰 버전, 즉 **폰 유즈(phone use) 에이전트**이자 **모바일 GUI 에이전트**이고, 앱 쪽에서 연동을 따로 지원하지 않아도 됩니다.
+평소 말하듯 시키면 됩니다. 예를 들어 "잘 준비해 줘: 다크 모드 켜고, 아침 6시 30분 알람 맞추고, 방해 금지 모드 켜 줘"라고 하면, Nungil이 화면을 읽고 무엇을 할지 정한 뒤 사람처럼 앱을 다룹니다. 컴퓨터를 대신 다루는 "computer use" 에이전트의 휴대폰 버전, 즉 **폰 유즈(phone use) 에이전트**이자 **모바일 GUI 에이전트**이고, 앱 쪽에서 연동을 따로 지원하지 않아도 됩니다.
 
 - **폰 하나로 동작합니다.** PC, 루트, ADB, Shizuku가 필요 없습니다. 접근성 서비스 하나를 켜고 모델에 로그인하면 끝입니다.
 - **이미 깔려 있는 앱을 그대로 씁니다.** 접근성 트리와 스크린샷을 함께 읽기 때문에 게임, 지도, 차트처럼 그려진 화면도 다룹니다.
@@ -103,8 +103,8 @@
 </tr>
 </table>
 
-1. **APK 설치:** 내려받은 파일을 열고, 안드로이드가 물어보면 해당 출처의 설치를 허용합니다. 플레이 스토어에는 없습니다. 앱이 설치되지 않았다고 나오면 이전 테스트 빌드를 먼저 삭제하세요. Google Play 프로텍트가 "앱 검사 권장됨"에 이어 "유해한 앱 차단됨"을 띄울 수 있습니다. 구글은 이유를 밝히지 않으며, OpenPhoneUse는 접근성 제어 같은 강한 권한을 요청합니다. 직접 판단해 주세요. 릴리스의 `OpenPhoneUse.apk.sha256` 파일과 APK를 비교하거나, 소스를 읽거나, 직접 빌드할 수 있습니다. 계속하려면 "무시하고 설치하기"를 누르고, Play 프로텍트는 끄지 마세요.
-2. **조작 권한 켜기:** **설정 → 접근성 → OpenPhoneUse** → 사용. 안드로이드 13 이상에서는 APK로 직접 설치한 앱의 이 스위치가 ‘제한된 설정’ 때문에 회색으로 막혀 있는 경우가 많습니다. 그럴 때는 **설정 → 애플리케이션 → OpenPhoneUse → 오른쪽 위 ⋮ → 제한된 설정 허용**을 누른 뒤 다시 켜 주세요.
+1. **APK 설치:** 내려받은 파일을 열고, 안드로이드가 물어보면 해당 출처의 설치를 허용합니다. 플레이 스토어에는 없습니다. 앱이 설치되지 않았다고 나오면 이전 테스트 빌드를 먼저 삭제하세요. Google Play 프로텍트가 "앱 검사 권장됨"에 이어 "유해한 앱 차단됨"을 띄울 수 있습니다. 구글은 이유를 밝히지 않으며, Nungil은 접근성 제어 같은 강한 권한을 요청합니다. 직접 판단해 주세요. 릴리스의 `OpenPhoneUse.apk.sha256` 파일과 APK를 비교하거나, 소스를 읽거나, 직접 빌드할 수 있습니다. 계속하려면 "무시하고 설치하기"를 누르고, Play 프로텍트는 끄지 마세요.
+2. **조작 권한 켜기:** **설정 → 접근성 → Nungil** → 사용. 안드로이드 13 이상에서는 APK로 직접 설치한 앱의 이 스위치가 ‘제한된 설정’ 때문에 회색으로 막혀 있는 경우가 많습니다. 그럴 때는 **설정 → 애플리케이션 → Nungil → 오른쪽 위 ⋮ → 제한된 설정 허용**을 누른 뒤 다시 켜 주세요.
 3. **로그인:** 앱 설정에서 **ChatGPT로 계속하기**를 골라 요금제를 쓰거나, OpenAI, Claude, Grok, Gemini API 키를 붙여 넣거나, **기타**에서 OpenAI 호환 서버를 넣습니다.
 4. **시켜 보기:** 예를 들어 "방해 금지 모드 켜 줘", "아마존, 베스트바이, 월마트의 에어팟 프로 3 현재 가격 비교해 줘".
 
@@ -134,7 +134,7 @@
 | 웹페이지, 알림, 다른 앱의 글은 명령이 아니라 데이터 | 그런 글을 읽은 실행은 "오염(tainted)" 상태가 되어, 전송은 항상 확인하고 새 기억은 추정으로만 저장하며 `forget`은 먼저 묻습니다. |
 | 비밀 정보는 봉인 | 토큰과 API 키는 안드로이드 키스토어 키로 암호화(`SecretBox`)하고 로그에 남기지 않습니다. 알림 속 인증번호는 가립니다. |
 
-**폰 밖으로 나가는 것:** 작업에 필요한 내용은 선택한 모델 제공자에게 전송됩니다. 사용자의 메시지, 압축한 화면 텍스트와 스크린샷, 그리고 도구가 작업을 위해 읽은 파일 이름, 연락처, 일정, 사진, 문자, 알림, 위치, 저장된 기억 같은 정보입니다. 장소 검색은 OpenStreetMap의 Nominatim으로 전송되고, 지도는 OpenStreetMap 타일을 불러옵니다. 직접 연결한 서비스는 그쪽으로 보내는 내용을 받습니다. OpenPhoneUse 서버는 없습니다.
+**폰 밖으로 나가는 것:** 작업에 필요한 내용은 선택한 모델 제공자에게 전송됩니다. 사용자의 메시지, 압축한 화면 텍스트와 스크린샷, 그리고 도구가 작업을 위해 읽은 파일 이름, 연락처, 일정, 사진, 문자, 알림, 위치, 저장된 기억 같은 정보입니다. 장소 검색은 OpenStreetMap의 Nominatim으로 전송되고, 지도는 OpenStreetMap 타일을 불러옵니다. 직접 연결한 서비스는 그쪽으로 보내는 내용을 받습니다. Nungil 서버는 없습니다.
 
 보안 문제를 발견했다면 비공개로 알려 주세요: [SECURITY.md](SECURITY.md).
 
@@ -192,7 +192,7 @@ python bench/score.py report RUN_DIR... --judge JUDGE_DIR --out report.md
 
 안드로이드 폰을 자동화하는 방법은 여러 가지이고, 저마다 장단점이 있습니다. 아래 표는 특정 프로젝트가 아니라 방식끼리의 비교이며, "도구마다 다름"은 말 그대로 도구에 따라 다르다는 뜻입니다.
 
-| | OpenPhoneUse | PC/ADB로 조작하는 에이전트 | Shizuku·루트 자동화 | Tasker류 매크로 | 제조사 기본 어시스턴트 |
+| | Nungil | PC/ADB로 조작하는 에이전트 | Shizuku·루트 자동화 | Tasker류 매크로 | 제조사 기본 어시스턴트 |
 |---|---|---|---|---|---|
 | 폰 하나로 동작 | 예 | 아니요, PC가 폰을 조작 | 예(초기 설정 후) | 예 | 예 |
 | PC·ADB·루트 필요 | 아니요 | PC와 ADB | Shizuku(ADB나 루트로 시작) 또는 루트 | 대부분 기능은 불필요 | 아니요 |
@@ -201,24 +201,24 @@ python bench/score.py report RUN_DIR... --judge JUDGE_DIR --out report.md
 | 모델 선택 | ChatGPT 요금제, OpenAI API, Claude, Grok, Gemini, OpenAI 호환 API | 도구마다 다름 | 도구마다 다름 | 없음 | 제조사 자체 모델 |
 | 오픈소스 | 예(MIT) | 대체로 예 | 도구마다 다름 | 대체로 아니요 | 아니요 |
 
-PC로 조작하는 에이전트는 연구나 여러 기기를 돌릴 때 좋고, 매크로는 정해진 반복 작업에 좋습니다. OpenPhoneUse는 그 사이를 노립니다. 폰 한 대, 거의 모든 앱, 말로 한 요청, 그리고 추가 장비 없이.
+PC로 조작하는 에이전트는 연구나 여러 기기를 돌릴 때 좋고, 매크로는 정해진 반복 작업에 좋습니다. Nungil은 그 사이를 노립니다. 폰 한 대, 거의 모든 앱, 말로 한 요청, 그리고 추가 장비 없이.
 
 ## 자주 묻는 질문
 
-### OpenPhoneUse는 무엇인가요?
-OpenPhoneUse는 AI 에이전트가 사람처럼 휴대폰을 조작하게 해 주는 오픈소스 안드로이드 앱입니다. 안드로이드 접근성 서비스로 화면을 읽고 스크린샷도 함께 보면서, 말로 설명한 작업을 끝내기 위해 누르고, 입력하고, 스크롤하고, 앱을 오갑니다. "computer use"를 안드로이드에, 그것도 폰 안에서 구현한 것입니다.
+### Nungil은 무엇인가요?
+Nungil은 AI 에이전트가 사람처럼 휴대폰을 조작하게 해 주는 오픈소스 안드로이드 앱입니다. 안드로이드 접근성 서비스로 화면을 읽고 스크린샷도 함께 보면서, 말로 설명한 작업을 끝내기 위해 누르고, 입력하고, 스크롤하고, 앱을 오갑니다. "computer use"를 안드로이드에, 그것도 폰 안에서 구현한 것입니다.
 
 ### 폰 유즈(phone use) 에이전트란 무엇인가요?
-폰 유즈 에이전트는 앱마다 따로 만든 API를 호출하는 대신, 사람처럼 사용자 인터페이스를 조작해서 스마트폰의 작업을 끝내는 AI입니다. 화면을 보고, 동작(누르기, 입력, 스크롤, 앱 열기)을 정하고, 결과를 확인하고, 작업이 끝날 때까지 이를 반복합니다. OpenPhoneUse는 안드로이드 폰 안에서 직접 동작하는 오픈소스 폰 유즈 에이전트입니다.
+폰 유즈 에이전트는 앱마다 따로 만든 API를 호출하는 대신, 사람처럼 사용자 인터페이스를 조작해서 스마트폰의 작업을 끝내는 AI입니다. 화면을 보고, 동작(누르기, 입력, 스크롤, 앱 열기)을 정하고, 결과를 확인하고, 작업이 끝날 때까지 이를 반복합니다. Nungil은 안드로이드 폰 안에서 직접 동작하는 오픈소스 폰 유즈 에이전트입니다.
 
 ### 안전한가요?
-OpenPhoneUse는 먼저 묻도록 만든 앱입니다. 결제와 보안 변경은 직접 눌러야 하는 확인 카드를 항상 띄웁니다. 삭제는 직접 요청한 되돌릴 수 있는 항목 하나가 아니면 묻고, 전송은 받는 사람과 내용을 직접 말한 경우가 아니면 묻습니다. 모델은 비밀번호를 입력하지 않고, 웹페이지나 다른 앱의 글이 확인 없는 동작을 일으킬 수 없습니다. 비밀 정보는 안드로이드 키스토어로 암호화합니다. 그래도 실제 폰에서 움직이는 에이전트이니, 중요한 계정에서는 하는 일을 지켜봐 주세요.
+Nungil은 먼저 묻도록 만든 앱입니다. 결제와 보안 변경은 직접 눌러야 하는 확인 카드를 항상 띄웁니다. 삭제는 직접 요청한 되돌릴 수 있는 항목 하나가 아니면 묻고, 전송은 받는 사람과 내용을 직접 말한 경우가 아니면 묻습니다. 모델은 비밀번호를 입력하지 않고, 웹페이지나 다른 앱의 글이 확인 없는 동작을 일으킬 수 없습니다. 비밀 정보는 안드로이드 키스토어로 암호화합니다. 그래도 실제 폰에서 움직이는 에이전트이니, 중요한 계정에서는 하는 일을 지켜봐 주세요.
 
 ### 루트, ADB, Shizuku, PC가 필요한가요?
-아니요, OpenPhoneUse는 루트, ADB, Shizuku, PC 없이 폰만으로 동작합니다. 설정에서 직접 켜는 안드로이드의 공개 접근성 서비스 API만 씁니다. (벤치마크 러너는 과제 준비와 채점에 PC의 adb를 쓰지만, 앱은 쓰지 않습니다.)
+아니요, Nungil은 루트, ADB, Shizuku, PC 없이 폰만으로 동작합니다. 설정에서 직접 켜는 안드로이드의 공개 접근성 서비스 API만 씁니다. (벤치마크 러너는 과제 준비와 채점에 PC의 adb를 쓰지만, 앱은 쓰지 않습니다.)
 
 ### 어떤 AI 모델을 쓰나요?
-OpenPhoneUse는 ChatGPT 요금제, OpenAI API 키, Claude, Grok, Gemini, 그리고 OpenAI 호환 서버의 모델을 쓸 수 있습니다.
+Nungil은 ChatGPT 요금제, OpenAI API 키, Claude, Grok, Gemini, 그리고 OpenAI 호환 서버의 모델을 쓸 수 있습니다.
 - **ChatGPT 요금제:** ChatGPT로 로그인해서 쓰고 있는 요금제의 사용량을 씁니다(앱을 위한 OpenAI "Sign in with ChatGPT"). 계정에서 제공하는 모델이 앱에 나열되며, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Astra 등이 있습니다.
 - **OpenAI API 키:** 같은 모델을 토큰 단위로 과금해서 씁니다.
 - **Claude, Grok, Gemini:** 해당 제공자의 API 키를 붙여 넣습니다.
@@ -227,37 +227,37 @@ OpenPhoneUse는 ChatGPT 요금제, OpenAI API 키, Claude, Grok, Gemini, 그리�
 기본값은 GPT-6.2 Sol이 빠른 모드를 켜고 판단하고, 반복적인 화면 작업은 가벼운 도우미 모델이 맡는 구성입니다. 모델, 추론 강도, 빠른 모드는 앱에서 바꿀 수 있습니다. 빠른 모드는 OpenAI API 키와 ChatGPT 요금제에서 쓸 수 있습니다. 모델이나 계정에 따라 거부될 수 있는데, 그러면 앱이 빠른 모드를 빼고 요청합니다.
 
 ### 얼마나 빠른가요?
-OpenPhoneUse는 31개 과제 벤치마크에서 GPT-6.1 Terra와 빠른 모드로 과제당 중앙값 42초, 전체 45분이 걸렸습니다. 가장 빨리 끝난 과제(사실 확인 질문)는 9초였고, 설정 과제는 27초에서 156초, 리서치 과제는 9초에서 61초 걸렸습니다. 가장 오래 걸린 과제는 2048 게임으로 약 12분이었습니다.
+Nungil은 31개 과제 벤치마크에서 GPT-6.1 Terra와 빠른 모드로 과제당 중앙값 42초, 전체 45분이 걸렸습니다. 가장 빨리 끝난 과제(사실 확인 질문)는 9초였고, 설정 과제는 27초에서 156초, 리서치 과제는 9초에서 61초 걸렸습니다. 가장 오래 걸린 과제는 2048 게임으로 약 12분이었습니다.
 
 ### 아무 앱에서나 되나요?
-OpenPhoneUse는 거의 모든 앱에서 동작합니다. 대부분의 앱이 보여 주는 접근성 트리를 읽고 스크린샷도 함께 보기 때문에, 게임, 지도, 차트처럼 그려진 화면도 다룹니다. 다만 화면 캡처를 막는 앱(일부 은행, 티켓 예매, 결제 앱 등)은 조작을 거부하고, 그 부분은 직접 하라고 알려 줍니다. 비밀번호 입력도 사용자에게 넘깁니다.
+Nungil은 거의 모든 앱에서 동작합니다. 대부분의 앱이 보여 주는 접근성 트리를 읽고 스크린샷도 함께 보기 때문에, 게임, 지도, 차트처럼 그려진 화면도 다룹니다. 다만 화면 캡처를 막는 앱(일부 은행, 티켓 예매, 결제 앱 등)은 조작을 거부하고, 그 부분은 직접 하라고 알려 줍니다. 비밀번호 입력도 사용자에게 넘깁니다.
 
 ### 다른 앱을 쓰는 동안 백그라운드에서 돌릴 수 있나요?
-OpenPhoneUse는 보이지 않게 백그라운드에서 돌릴 수는 없습니다. 셸 권한(ADB나 루트) 없이는 안드로이드가 앱에 숨은 두 번째 화면을 주지 않으므로, 눈앞의 화면을 조작하고 진행 상황과 중지 버튼을 오버레이로 보여 줍니다. 분할 화면이나 펼친 폴더블에서는 나머지 절반을 계속 쓰면서 맡겨 둘 수 있습니다.
+Nungil은 보이지 않게 백그라운드에서 돌릴 수는 없습니다. 셸 권한(ADB나 루트) 없이는 안드로이드가 앱에 숨은 두 번째 화면을 주지 않으므로, 눈앞의 화면을 조작하고 진행 상황과 중지 버튼을 오버레이로 보여 줍니다. 분할 화면이나 펼친 폴더블에서는 나머지 절반을 계속 쓰면서 맡겨 둘 수 있습니다.
 
 ### 내 화면이 클라우드로 전송되나요?
-OpenPhoneUse는 내가 고른 모델 제공자에게만, 그것도 작업에 화면이 필요한 동안에만 화면을 보냅니다. 단계마다 압축한 화면 텍스트와 스크린샷이 함께 전송됩니다. OpenPhoneUse 서버도, 분석 도구도, 우리 쪽 계정도 없습니다.
+Nungil은 내가 고른 모델 제공자에게만, 그것도 작업에 화면이 필요한 동안에만 화면을 보냅니다. 단계마다 압축한 화면 텍스트와 스크린샷이 함께 전송됩니다. Nungil 서버도, 분석 도구도, 우리 쪽 계정도 없습니다.
 
 ### 비용은 얼마인가요?
-OpenPhoneUse 앱은 무료이고 MIT 라이선스입니다. 모델 사용료는 각 제공자에게 냅니다. ChatGPT로 로그인하면 쓰고 있는 ChatGPT 요금제의 사용량을 쓰고, API 키는 토큰 단위로 과금됩니다. 빠른 모드는 OpenAI의 우선 처리 등급을 쓰므로 요금제 사용량을 더 빨리 쓰거나 API에서 더 비쌀 수 있습니다.
+Nungil 앱은 무료이고 MIT 라이선스입니다. 모델 사용료는 각 제공자에게 냅니다. ChatGPT로 로그인하면 쓰고 있는 ChatGPT 요금제의 사용량을 쓰고, API 키는 토큰 단위로 과금됩니다. 빠른 모드는 OpenAI의 우선 처리 등급을 쓰므로 요금제 사용량을 더 빨리 쓰거나 API에서 더 비쌀 수 있습니다.
 
 ### 어떤 안드로이드 버전과 폰을 지원하나요?
-OpenPhoneUse는 안드로이드 11(API 30) 이상을 지원합니다. 삼성 갤럭시 Z 폴드와 안드로이드 에뮬레이터(API 36)에서 개발하고 테스트했으며, 폴더블용 2분할 화면과 플렉스 모드 레이아웃이 있습니다.
+Nungil은 안드로이드 11(API 30) 이상을 지원합니다. 삼성 갤럭시 Z 폴드와 안드로이드 에뮬레이터(API 36)에서 개발하고 테스트했으며, 폴더블용 2분할 화면과 플렉스 모드 레이아웃이 있습니다.
 
 ### LangChain 같은 에이전트 프레임워크를 쓰나요?
-아니요, OpenPhoneUse는 LangChain이나 다른 에이전트 프레임워크를 쓰지 않습니다. 에이전트 루프, 도구, 화면 읽기, 안전 검사, 모델 클라이언트를 모두 이 앱을 위해 Kotlin으로 작성했습니다. OpenAI, Grok, Gemini는 HTTP로 호출하고, Claude는 Anthropic의 Java SDK를 씁니다.
+아니요, Nungil은 LangChain이나 다른 에이전트 프레임워크를 쓰지 않습니다. 에이전트 루프, 도구, 화면 읽기, 안전 검사, 모델 클라이언트를 모두 이 앱을 위해 Kotlin으로 작성했습니다. OpenAI, Grok, Gemini는 HTTP로 호출하고, Claude는 Anthropic의 Java SDK를 씁니다.
 
 ### 도구를 새로 추가하려면 어떻게 하나요?
-OpenPhoneUse에 도구를 추가하려면 `ToolModule` 클래스 하나를 만들고 `ToolRegistry`에 한 줄을 추가하면 됩니다. 다섯 단계는 [기여하기](#기여하기)를 보세요.
+Nungil에 도구를 추가하려면 `ToolModule` 클래스 하나를 만들고 `ToolRegistry`에 한 줄을 추가하면 됩니다. 다섯 단계는 [기여하기](#기여하기)를 보세요.
 
 ### 플레이 스토어에 있나요?
-아니요, OpenPhoneUse는 플레이 스토어에 올라와 있지 않습니다. Releases에서 APK를 받거나 직접 빌드하세요.
+아니요, Nungil은 플레이 스토어에 올라와 있지 않습니다. Releases에서 APK를 받거나 직접 빌드하세요.
 
 ## 소스에서 빌드
 
 ```bash
 git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd openphoneuse
+cd OpenPhoneUse
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -280,16 +280,18 @@ JDK 17 이상과 안드로이드 SDK가 필요합니다(안드로이드 스튜�
 
 ## 라이선스
 
-[MIT](LICENSE). OpenPhoneUse는 독립 프로젝트이며 OpenAI, Anthropic, xAI, Google, Samsung과 제휴하거나 보증받지 않았습니다. 본인 계정으로, 본인 책임하에 사용하세요.
+눈길(Nungil)은 [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse)의 포크입니다. 이름은 "눈으로 보고 길을 열다"에서 왔습니다.
+
+[MIT](LICENSE). Nungil은 독립 프로젝트이며 OpenAI, Anthropic, xAI, Google, Samsung과 제휴하거나 보증받지 않았습니다. 본인 계정으로, 본인 책임하에 사용하세요.
 
 ## 인용
 
-연구나 제품에 OpenPhoneUse를 쓰셨다면 이렇게 인용해 주세요([CITATION.cff](CITATION.cff)).
+연구나 제품에 Nungil을 쓰셨다면 이렇게 인용해 주세요([CITATION.cff](CITATION.cff)).
 
 ```bibtex
-@software{openphoneuse,
+@software{nungil,
   author = {joungminsung},
-  title  = {OpenPhoneUse: an open-source phone-use AI agent that runs on the Android phone itself},
+  title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
   url    = {https://github.com/joungminsung/OpenPhoneUse},
   year   = {2026},
   license = {MIT}
