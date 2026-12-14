@@ -1,11 +1,12 @@
 # DESIGN-MOBILE-FIRST — 눈길 통합 기획서
 
 - 상태: **통합 기획(2026-12-15)** — B14·B21·B23 자료를 한 문서로 흡수. 기존 `DESIGN-CLICKPHONE.md`의 오버레이·권한·하네스 대입을 계승하되, 한국어 행동 규약과 클릭 해체 결과를 정본으로 삼는다.
-- 자료: `docs/media/b21/korean-ux-guide.md`(한국어 UX) · `docs/media/b21/TEARDOWN.md`(클릭 해체) · `docs/media/b21/comparison.md`(대응표) · `docs/media/b14/agentlas-analysis.md`+`comparison.md`(Agentlas 비교) · `DESIGN-CLICKPHONE.md`(기존 설계안)
+- 자료: `docs/media/b21/korean-ux-guide.md`(한국어 UX) · `docs/media/b21/TEARDOWN.md`(클릭 해체) · `docs/media/b21/comparison.md`(대응표) · `docs/media/b14/agentlas-analysis.md`+`comparison.md`(Agentlas 비교) · `DESIGN-CLICKPHONE.md`(기존 설계안) · `docs/media/b6/`+`bench/run.py`(브라우저 실측·DevTools 리셋) §3.4 추가(2026-12-15)
 
 ## 1. 비전 — 폰이 주 무대
 
 - 눈길(Nungil)은 **모바일 우선 에이전트**다. 데스크톱은 부속이 아니라, 폰 위에서 일어나는 일을 보고·요약하고·승인받는 것이 본체다.
+- **포지셔닝: 클릭·피클류 모바일 에이전트 중 브라우저 유즈 특화** (2026-12-15 오너 정리). 경쟁 앱들이 앱 조작 일반론으로 넓히는 동안, 눈길은 폰 브라우저(로그인 세션이 그대로 있는 Chrome)에서의 검색·탐색·구매 확인을 기술적 강점으로 삼는다 — 상세는 §3.4.
 - 에이전트가 폰을 만지는 동안 사용자는 폰을 그대로 쓴다. 화면을 뺏지 않는 반투명 오버레이(투명도 65 고정), 작업 미니 뷰, 터치 마크가 그 전제다 (`DESIGN-CLICKPHONE.md` §2 계승).
 - 모바일 조작 방식(접근성 서비스 + 스냅샷 레프)은 유지한다. 바꿀 것은 **관찰의 정확도, 확인의 속도, 말의 간결함**이다.
 - 판단 기준 하나: **1초 안에 확인하고 결정할 수 있는가.** 이 문서의 모든 절은 이 기준으로 우선순위를 정한다.
@@ -75,6 +76,42 @@
 
 권한은 하네스(앱)가 집행한다. ① 민감 앱 watch mode(같은 3버튼 바) ② takeover 직접입력(`handToUser`+taint, 비밀 필드 탐지 시 바 자동 노출) ③ 배치 스텝별 확인 ④ 권한 모드×도구 allowlist(자동 모드 허용: tap·type_text·scroll·swipe·two_finger·open_app·open_uri·wait) ⑤ 로컬 규칙 감시(한도 초과 시 카드 복귀+알려줌, 이상 반복 시 일시정지). 인젝션 분류기는 비용이 커서 보류.
 
+### 3.4 브라우저 유즈 특화 — 차별점 설계
+
+**포지셔닝 한 줄:** 앱 조작 일반론은 경쟁 앱에 맡기고, 눈길은 "사용자 폰의 브라우저에서, 로그인된 세션 그대로" 일하는 쪽을 판다. 모델 서버 측 `web_search`(`model/WebSearch.kt`, Claude/OpenAI 기본 제공)는 누구나 쓰는 것이고 차별점이 아니다 — 차별점은 폰 안 Chrome을 직접 여는 것이다.
+
+#### 현황 (코드·벤치 실측, 2026-12-15)
+
+| 능력 | 현재 구현 | 근거 |
+|---|---|---|
+| URL·딥링크 열기 | `open_uri` 도구. https/intent:/`android.settings.*`를 `ACTION_VIEW`로 시작 | `ScreenToolSpecs.kt:191`, `AccessibilityDeviceController.kt:565` |
+| 열기 안전장치 | 자기 패키지 화면·자기 `content://` 거부, intent의 selector·clipData·`FLAG_GRANT_*` 제거 | `service/OpenUriPolicy.kt:9` |
+| 페이지 내 조작 | 전용 도구 없음. 일반 화면 도구(tap·`type_text`·scroll·swipe·`press_key back`) + 접근성 레프가 WebView 노드를 읽음 | b6 `chrome-wikipedia/trace.txt` (WebView 제목·링크 노드가 레프로 노출) |
+| 검색어→검색 | 전용 도구 없음. 모델이 URL을 지어내거나 주소창에 타이핑해 우회 | b6 chrome-wikipedia step 8·14 (주소창 타이핑 → Google 검색 경유) |
+| 탭 열기·전환·닫기 | **앱에 없음.** 있는 유일한 탭 관리는 벤치 호스트 전용: PC에서 `adb forward tcp:9222 localabstract:chrome_devtools_remote`로 DevTools 소켓을 열어 전 탭 닫기·사이트 상태 초기화 | `bench/run.py:55,61` |
+| 프롬프트 규칙 | "사용자가 앱/사이트를 지목하면 그 화면에서 답을 구하라"는 규칙은 이미 있음 | `AgentPrompt.kt:114` |
+
+벤치 실측(`docs/media/b6/report.md`) — 브라우저 작업은 **통과하되 비효율적**이다:
+
+- `chrome-wikipedia` **pass\***: 690.5초·173스텝·93모델 턴. `open_uri` 직행이 확인 불명확하게 끝나 Chrome을 열고, 주소창 타이핑→검색 결과 경유→기사 내 무수한 스크롤 끝에 Chrome의 "페이지 내 찾기"로 F20을 찾았다. 완주 능력은 증명됐고, 속도는 아니다.
+- `wiki-deep-read`·`shopping-compare` **pass\***: 기사 읽기·가격 비교는 되지만 상당수는 서버 `web_search` 쪽 길로 갔다.
+- `web-to-alarm` **fail**: 답(일몰 17:14→알람 16:44)은 맞았으나 판정은 fail — 브라우저 경유 과제(웹→앱 잇기)가 아직 안정적이지 않다는 뜻으로 읽는다. "이미 통과한 시나리오"로 인용하지 않는다.
+
+#### 경쟁 앱 비교 (자료 범위 내)
+
+- 클릭 해체(`docs/media/b21/TEARDOWN.md`+`comparison.md`)의 10기법과 Agentlas 분석(`docs/media/b14/agentlas-analysis.md`)에 **브라우저·탭 전용 도구의 언급이 없다.** 클릭의 기법은 관찰·settle 일반론, Agentlas는 도구 계약 일반론이다.
+- 단정 주의: 두 자료 모두 해체·실측 기록이지 경쟁 앱의 전체 기능 목록이 아니다(§3.2의 한계와 동일). "경쟁 앱에 브라우저 유즈가 없다"가 아니라 "**자료에 드러난 경쟁 표면이 앱 조작 일반론이고, 우리는 실기기 Chrome 완주 기록을 이미 갖고 있다**"까지만 주장한다. 경쟁 앱 원본 재확보 시 이 절을 확정 비교로 교체한다.
+
+#### 특화 기획 (구현 순서 순 — 새 스택 없이 기존 도구 확장)
+
+1. **검색어→브라우저 검색 도구 sugar** — `open_uri`의 인자로 `query`를 받으면 기본 검색엔진(Chrome 기본값) 검색 URL로 조립해 연다. 새 도구 신설 없이 기존 `open_uri` 스펙에 필드만 추가하는 최소 변경. 주소창 타이핑 우회(위 실측의 최대 낭비)를 없앤다.
+2. **탭 목록·전환 도구** — `list_tabs`/`switch_tab`: Chrome 탭 UI를 레프로 읽어 탭 제목 목록을 돌려주고, 지목된 탭을 탭한다. DevTools 9222는 벤치 호스트(PC+adb forward)가 있어야 닿는 구조라 폰 단독 앱에서는 재사용하지 않는다 — 폰 안에서는 접근성 레프가 유일한 정직한 길이다. 단, 탭 UI 관찰이 불안정하면 이 항목은 보류하고 1·3만으로 간다.
+3. **페이지 내 찾기를 도구로** — Chrome 메뉴→"페이지 내 찾기"를 탭 시퀀스로 감싼 `find_in_page(text)`. 긴 기사에서 스크롤 무한 반복(실측 173스텝의 주범)을 끊는 가장 싼 장치.
+4. **한국 브라우저 시나리오를 벤치에 고정** — 네이버 검색·쇼핑 요약(§2.3 표와 연결), 쿠팡 배송 조회, 배민 메뉴 탐색을 벤치 태스크로 두고 pass*/fail이 아닌 **스텝 수**로 회귀를 잰다. 통과 여부가 아니라 "몇 번 만에 닿는가"가 브라우저 특화의 지표다.
+5. **구매 확인은 기존 §2.4 그대로** — 브라우저에서 담은 장바구니도 결제 직전 요약 카드가 멈춘다. 브라우저 특화는 확인을 약하게 만드는 명분이 아니다.
+
+**흡수하지 않을 것:** 앱 안 DevTools 임베드(WebSocket 클라이언트·포트 포워딩을 폰 단독으로 얻는 경로가 없음), 별도 웹뷰 렌더러(사용자 로그인 세션이라는 브라우저의 가치가 사라진다), 서버 `web_search`를 브라우저 특화로 포장하는 것.
+
 ## 4. 동적 UI — 피클 interpreter 패턴 → 요약 카드
 
 ### 4.1 패턴
@@ -125,10 +162,11 @@ iOS식 미학(시스템 폰트·큰 여백·둥근 모서리·명확한 위계·
 1. **관찰 리비전 토큰 + 예산 공유** (§3.1-1,4) — settle 판정의 결정성 향상. 위험: 토큰 배선 누락 시 대기 무한정 — 데드라인 상한을 항상 동반.
 2. **자기 오버레이 정식 분류 + 스플래시 연장 + 경고 코드** (§3.1-2,3,9) — 상시 뜨는 스트립 구조에서 자기 이벤트 오염 제거. 위험: 오분류 시 진짜 이벤트 무시 — 보수적으로(미확인 시 기록 쪽으로) 판정.
 3. **요약·확인 카드 subtype** (§4.2) — validate가 금액 없는 결제를 타입으로 막는다. 위험: 카드 스펙 확장이 검증 우회로가 되지 않게 subtype마다 validate를 강제.
-4. **권한 모드 + 미니 뷰 3버튼 바** (`DESIGN-CLICKPHONE.md` §2·§3) — 덜 막히는 체감과 한 손 승인을 한 묶음으로. 위험: full 모드 오남용 — 한도·로그·중단 스위치를 같은 단계에 동반(뺄 생각 없음).
-5. **하네스 대입 마감** (§3.3) — watch·takeover·allowlist·로컬 감시. 위험: 비밀 필드 탐지 오탐 시 과잉 노출 — 기본값은 바 노출, 끄기는 설정.
-6. **데스크톱 2단계** — 미니 뷰의 데스크톱 판 + 샌드박스·도메인 allowlist 사고. 마지막 단계.
-7. **후속 해체 과제** — 클릭 실행기·자체 IME·채널 본체 확인 후 §3.1-10 결정. Agentlas 36도구 스펙 원본 확보 시 §3.2를 확정 스펙으로 교체.
+4. **브라우저 도구 확장** (§3.4 기획 1·3·4) — `open_uri`에 `query` 필드, `find_in_page`, 한국 시나리오 벤치 고정(스텝 수 지표). 위험: 검색 URL 조립이 엔진 기본값 의존 — 실패 시 주소창 타이핑 경로가 폴백으로 남아야 한다. 탭 도구(기획 2)는 탭 UI 관찰 안정성 확인 후 착수.
+5. **권한 모드 + 미니 뷰 3버튼 바** (`DESIGN-CLICKPHONE.md` §2·§3) — 덜 막히는 체감과 한 손 승인을 한 묶음으로. 위험: full 모드 오남용 — 한도·로그·중단 스위치를 같은 단계에 동반(뺄 생각 없음).
+6. **하네스 대입 마감** (§3.3) — watch·takeover·allowlist·로컬 감시. 위험: 비밀 필드 탐지 오탐 시 과잉 노출 — 기본값은 바 노출, 끄기는 설정.
+7. **데스크톱 2단계** — 미니 뷰의 데스크톱 판 + 샌드박스·도메인 allowlist 사고. 마지막 단계.
+8. **후속 해체 과제** — 클릭 실행기·자체 IME·채널 본체 확인 후 §3.1-10 결정. Agentlas 36도구 스펙 원본 확보 시 §3.2를 확정 스펙으로 교체.
 
 각 단계는 커밋·push 규칙 유지(포크+owner). 단계 1이 먼저면 오버레이 없이도 체감이 곧바로 온다.
 
@@ -138,6 +176,7 @@ iOS식 미학(시스템 폰트·큰 여백·둥근 모서리·명확한 위계·
 |---|---|
 | §2 전체 | `docs/media/b21/korean-ux-guide.md` §1–§5 |
 | §3.1 | `docs/media/b21/TEARDOWN.md` + `comparison.md` §2 (10기법)·§3(흡수 안 할 것)·§4(미확인) |
+| §3.4 | 기존 코드 `agent/ScreenToolSpecs.kt`·`service/OpenUriPolicy.kt`·`service/AccessibilityDeviceController.kt`·`agent/AgentPrompt.kt:114` + `docs/media/b6/` 실측 + `bench/run.py:55,61`(DevTools 리셋) |
 | §3.2 | `docs/media/b14/comparison.md` 마지막 항목 + `agentlas-analysis.md` 실측 |
 | §3.3·§5·§7 단계 일부 | `DESIGN-CLICKPHONE.md` §2·§3·§5·§6 |
 | §4 | 기존 코드 `cards/CardSpec.kt`(sealed+validate interpreter)에 §2.3·§2.4 카드 설계 적용 |
