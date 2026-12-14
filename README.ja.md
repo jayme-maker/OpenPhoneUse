@@ -14,7 +14,7 @@
 
 **Nungil(ヌンギル、눈길) — 目で見て道を開く。あなたの代わりにスマートフォンをタップします。** 目(눈)で見て(보고) 道(길)を開くことから名付けました。AI エージェントが人と同じようにスマートフォンを操作できるようにするオープンソースの Android アプリです。画面を読み取り、タップ・入力・スクロールし、アプリ間を移動します。PC、root、ADB、Shizuku は不要で、全てスマートフォンの中だけで動きます。**
 
-<a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/APK_%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK をダウンロード" height="44"></a>
+<a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/APK_%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK をダウンロード" height="44"></a>
 
 ![Platform](https://img.shields.io/badge/platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
@@ -22,9 +22,9 @@
 ![Tests](https://img.shields.io/badge/unit%20tests-1708%20passing-brightgreen)
 [![Benchmark](https://img.shields.io/badge/benchmark-94.5%2F100-orange)](#ベンチマーク)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Website](https://img.shields.io/badge/%E3%82%A6%E3%82%A7%E3%83%96%E3%82%B5%E3%82%A4%E3%83%88-joungminsung.github.io%2FOpenPhoneUse-ff5a2a)](https://joungminsung.github.io/OpenPhoneUse/)
-[![Downloads](https://joungminsung.github.io/OpenPhoneUse/badges/downloads.svg)](https://github.com/joungminsung/OpenPhoneUse/releases)
-![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
+[![Website](https://img.shields.io/badge/%E3%82%A6%E3%82%A7%E3%83%96%E3%82%B5%E3%82%A4%E3%83%88-jayme-maker.github.io%2Fnungil-ff5a2a)](https://jayme-maker.github.io/nungil/)
+[![Downloads](https://jayme-maker.github.io/nungil/badges/downloads.svg)](https://github.com/jayme-maker/nungil/releases)
+![Views](https://hits.sh/github.com/jayme-maker/nungil.svg?label=views&color=4c8bf5)
 
 <a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="46 秒の Nungil 紹介映像の一部（英語）" width="800"></a>
 
@@ -47,7 +47,7 @@
 
 **ベンチマーク 94.5 / 100。** 9 カテゴリ・31 タスクのスコアで、タスクあたりの所要時間の中央値は 42 秒です（GPT-6.1 Terra、高速モード、Android エミュレーター、2026-11-03、このリリースより前のビルドで 1 回測定）。[採点方法を見る](#ベンチマーク)。
 
-**[APK をダウンロード](https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk)** するか、[インストール手順](#インストール)をご覧ください。
+**[APK をダウンロード](https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk)** するか、[インストール手順](#インストール)をご覧ください。
 
 ## デモ
 
@@ -98,12 +98,12 @@
 
 <table>
 <tr>
-<td align="center" width="170"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="docs/media/download-qr.png" alt="APK をダウンロードする QR コード" width="140"></a></td>
-<td><a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/APK_%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK をダウンロード" height="44"></a><br><br><b>スマートフォンでは：</b>ボタンをタップします。<br><b>パソコンでは：</b>スマートフォンのカメラでコードを読み取ります。<br><br><sub>常に最新版を取得します。約 70 MB です。<a href="https://github.com/joungminsung/OpenPhoneUse/releases">全てのバージョンとチェックサム</a>。</sub></td>
+<td align="center" width="170"><a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="docs/media/download-qr.png" alt="APK をダウンロードする QR コード" width="140"></a></td>
+<td><a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/APK_%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK をダウンロード" height="44"></a><br><br><b>スマートフォンでは：</b>ボタンをタップします。<br><b>パソコンでは：</b>スマートフォンのカメラでコードを読み取ります。<br><br><sub>常に最新版を取得します。約 70 MB です。<a href="https://github.com/jayme-maker/nungil/releases">全てのバージョンとチェックサム</a>。</sub></td>
 </tr>
 </table>
 
-1. **APK をインストール：** ダウンロードしたファイルを開き、Android に聞かれたらそのソースからのインストールを許可します。Play ストアにはありません。インストールできないと表示されたら、以前のテストビルドを先に削除してください。Google Play プロテクトが「アプリのスキャンを推奨」に続けて「有害なアプリをブロック」のような警告を出すことがあります。Google は理由を明らかにしておらず、Nungil はユーザー補助による操作などの強い権限を求めます。ご自身で判断してください。リリースの `OpenPhoneUse.apk.sha256` ファイルと APK を照合する、ソースを読む、自分でビルドする、といった確認ができます。続ける場合は警告画面でそのままインストールする項目を選び、Play プロテクトはオフにしないでください。
+1. **APK をインストール：** ダウンロードしたファイルを開き、Android に聞かれたらそのソースからのインストールを許可します。Play ストアにはありません。インストールできないと表示されたら、以前のテストビルドを先に削除してください。Google Play プロテクトが「アプリのスキャンを推奨」に続けて「有害なアプリをブロック」のような警告を出すことがあります。Google は理由を明らかにしておらず、Nungil はユーザー補助による操作などの強い権限を求めます。ご自身で判断してください。リリースの `Nungil.apk.sha256` ファイルと APK を照合する、ソースを読む、自分でビルドする、といった確認ができます。続ける場合は警告画面でそのままインストールする項目を選び、Play プロテクトはオフにしないでください。
 2. **操作を許可：** **設定 → ユーザー補助 → Nungil** → オン。Android 13 以降では、APK から直接インストールしたアプリはこのスイッチが「制限付き設定」によってグレー表示になっていることがよくあります。その場合は **設定 → アプリ → Nungil → 右上の ⋮ → 制限付き設定を許可** を選んでから、もう一度オンにしてください。
 3. **サインイン：** アプリの設定で **Continue with ChatGPT** を選んでプランを使うか、OpenAI、Claude、Grok、Gemini の API キーを貼り付けるか、**Other** で OpenAI 互換サーバーを入力します。
 4. **頼んでみる：** 例えば「サイレントモードをオンにして」「Amazon、Best Buy、Walmart で AirPods Pro 3 の今の価格を比較して」。
@@ -256,8 +256,8 @@ Nungil にツールを追加するには、`ToolModule` クラスを 1 つ書き
 ## ソースからビルド
 
 ```bash
-git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd OpenPhoneUse
+git clone https://github.com/jayme-maker/nungil.git
+cd nungil
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -280,7 +280,7 @@ Issue と Pull Request を歓迎します。まず **[CONTRIBUTING.md](CONTRIBUT
 
 ## ライセンス
 
-Nungil(ヌンギル、눈길)は [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse) のフォークです。名前は「目で見て道を開く」から来ています。
+Nungil(ヌンギル、눈길)は独立したプロジェクトです。名前は「目で見て道を開く」から来ています。
 
 [MIT](LICENSE)。Nungil は独立したプロジェクトであり、OpenAI、Anthropic、xAI、Google、Samsung とは提携も承認もありません。ご自身のアカウントで、自己責任でお使いください。
 
@@ -290,9 +290,9 @@ Nungil(ヌンギル、눈길)は [joungminsung/OpenPhoneUse](https://github.com/
 
 ```bibtex
 @software{nungil,
-  author = {joungminsung},
+  author = {jayme-maker},
   title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
-  url    = {https://github.com/joungminsung/OpenPhoneUse},
+  url    = {https://github.com/jayme-maker/nungil},
   year   = {2026},
   license = {MIT}
 }

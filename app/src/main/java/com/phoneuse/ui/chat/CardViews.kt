@@ -95,9 +95,20 @@ fun CardHeader(icon: ImageVector, fg: Color, soft: Color, kicker: String?, quest
     }
 }
 
-/** The grey box of details under a confirmation question. */
+/** 가격·시간 칩 한 줄 (b21 §6) + 회색 상세 박스. 칩이 있으면 상세보다 위에, 읽는 데 1초 걸리는 확인 카드는 잘못된 카드다. */
 @Composable
 fun ConfirmDetails(copy: ConfirmCopy) {
+    if (copy.chips.isNotEmpty()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (chip in copy.chips) {
+                Box(
+                    Modifier.clip(RoundedCornerShape(10.dp)).background(pu.accentSoft).padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
+                    Text(chip, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pu.text)
+                }
+            }
+        }
+    }
     if (copy.details.isEmpty()) return
     Column(
         Modifier
@@ -141,14 +152,15 @@ fun ChatCardView(card: ChatCard, onAnswer: (Long, String) -> Unit, modifier: Mod
                 copy.note?.let { Text(it, fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub) }
                 ButtonPair {
                     PuButton(tr("Deny", "거부"), { onAnswer(card.id, ChatUserGate.CONFIRM_NO) }, Modifier.weight(1f), ButtonKind.OUTLINE)
+                    // The switch's third way (§2): the agent steps aside and the user types it in; the card returns.
+                    PuButton(tr("Type it in", "직접입력"), { onAnswer(card.id, ChatUserGate.CONFIRM_TAKEOVER) }, Modifier.weight(1f), ButtonKind.OUTLINE)
+                    // 결정 버튼은 하단 우측·가장 크게 (b21 §6 한국 관습) — 직접입력이 엄지 자리를 빼앗지 않는다.
                     PuButton(
                         copy.allowLabel,
                         { onAnswer(card.id, ChatUserGate.CONFIRM_YES) },
-                        Modifier.weight(1f),
+                        Modifier.weight(1.4f),
                         if (look.danger) ButtonKind.DANGER else ButtonKind.PRIMARY,
                     )
-                    // The switch's third way (§2): the agent steps aside and the user types it in; the card returns.
-                    PuButton(tr("Type it in", "직접입력"), { onAnswer(card.id, ChatUserGate.CONFIRM_TAKEOVER) }, Modifier.weight(1f), ButtonKind.OUTLINE)
                 }
             }
         }

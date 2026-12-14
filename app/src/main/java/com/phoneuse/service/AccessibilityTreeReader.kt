@@ -4,7 +4,6 @@ import android.graphics.Rect
 import android.graphics.Region
 import android.graphics.RegionIterator
 import android.os.Build
-import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.view.accessibility.AccessibilityWindowInfo

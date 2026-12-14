@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://joungminsung.github.io/OpenPhoneUse/sitemap.xml
+Sitemap: https://jayme-maker.github.io/nungil/sitemap.xml

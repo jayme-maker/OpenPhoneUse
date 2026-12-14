@@ -14,7 +14,7 @@
 
 **Nungil — "눈으로 보고 길을 열다. 폰을 대신 눌러 드립니다." An open-source Android app that lets an AI agent operate your phone like a person: it reads the screen, then taps, types, scrolls and moves between apps, entirely on the phone with no PC, root, ADB or Shizuku.**
 
-<a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/Download_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="44"></a>
+<a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/Download_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="44"></a>
 
 ![Platform](https://img.shields.io/badge/platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
@@ -22,9 +22,9 @@
 ![Tests](https://img.shields.io/badge/unit%20tests-1708%20passing-brightgreen)
 [![Benchmark](https://img.shields.io/badge/benchmark-94.5%2F100-orange)](#benchmark)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Website](https://img.shields.io/badge/website-joungminsung.github.io%2FOpenPhoneUse-ff5a2a)](https://joungminsung.github.io/OpenPhoneUse/)
-[![Downloads](https://joungminsung.github.io/OpenPhoneUse/badges/downloads.svg)](https://github.com/joungminsung/OpenPhoneUse/releases)
-![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
+[![Website](https://img.shields.io/badge/website-jayme-maker.github.io%2Fnungil-ff5a2a)](https://jayme-maker.github.io/nungil/)
+[![Downloads](https://jayme-maker.github.io/nungil/badges/downloads.svg)](https://github.com/jayme-maker/nungil/releases)
+![Views](https://hits.sh/github.com/jayme-maker/nungil.svg?label=views&color=4c8bf5)
 
 <a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="Excerpt from the 46-second Nungil film" width="800"></a>
 
@@ -47,7 +47,7 @@ Ask in plain language, for example *"Get my phone ready for bed: turn on dark mo
 
 **Benchmark: 94.5 / 100** on 31 graded tasks in 9 categories, with a median of 42 seconds per task (GPT-6.1 Terra with fast mode, on an Android emulator, 2026-11-03, one run on a build from before this release). [See how it is graded](#benchmark).
 
-**[Download the APK](https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk)** or read the [install steps](#install).
+**[Download the APK](https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk)** or read the [install steps](#install).
 
 ## Demo
 
@@ -98,12 +98,12 @@ In apps that support two-finger gestures, the agent can pinch to zoom, adjust it
 
 <table>
 <tr>
-<td align="center" width="170"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="docs/media/download-qr.png" alt="QR code that downloads the APK" width="140"></a></td>
-<td><a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/Download_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="44"></a><br><br><b>On your phone:</b> tap the button.<br><b>On a computer:</b> scan the code with your phone's camera.<br><br><sub>Always the latest version, about 70 MB. <a href="https://github.com/joungminsung/OpenPhoneUse/releases">All versions and checksums</a>.</sub></td>
+<td align="center" width="170"><a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="docs/media/download-qr.png" alt="QR code that downloads the APK" width="140"></a></td>
+<td><a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/Download_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="44"></a><br><br><b>On your phone:</b> tap the button.<br><b>On a computer:</b> scan the code with your phone's camera.<br><br><sub>Always the latest version, about 70 MB. <a href="https://github.com/jayme-maker/nungil/releases">All versions and checksums</a>.</sub></td>
 </tr>
 </table>
 
-1. **Install the APK.** Open the downloaded file and allow installs from that source when Android asks. It is not on the Play Store. If Android says the app was not installed, uninstall any earlier test build first. Google Play Protect may show "App scan recommended" and then "Harmful app blocked". Google does not say why; Nungil asks for strong access, such as accessibility control. Decide for yourself: compare the APK with the `OpenPhoneUse.apk.sha256` file in the release, read the source, or build it yourself. To go ahead, choose the option to install anyway, and leave Play Protect on.
+1. **Install the APK.** Open the downloaded file and allow installs from that source when Android asks. It is not on the Play Store. If Android says the app was not installed, uninstall any earlier test build first. Google Play Protect may show "App scan recommended" and then "Harmful app blocked". Google does not say why; Nungil asks for strong access, such as accessibility control. Decide for yourself: compare the APK with the `Nungil.apk.sha256` file in the release, read the source, or build it yourself. To go ahead, choose the option to install anyway, and leave Play Protect on.
 2. **Turn on control:** **Settings → Accessibility → Nungil** → on. On Android 13 and newer, a sideloaded APK usually has this switch greyed out by "restricted settings"; if so, go to **Settings → Apps → Nungil → ⋮ (top right) → Allow restricted settings**, then turn it on again.
 3. **Sign in:** in the app's Settings, choose **Continue with ChatGPT** to use your plan, paste an OpenAI, Claude, Grok or Gemini API key, or enter an OpenAI-compatible server under **Other**.
 4. **Ask for something**, for example "Turn on Do Not Disturb" or "Compare the current price of the AirPods Pro 3 at Amazon, Best Buy and Walmart".
@@ -255,8 +255,8 @@ No. Install the APK from Releases or build it yourself.
 ## Build from source
 
 ```bash
-git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd OpenPhoneUse
+git clone https://github.com/jayme-maker/nungil.git
+cd nungil
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -279,7 +279,7 @@ You can also add a [benchmark task](CONTRIBUTING.md#add-a-benchmark-task) or a t
 
 ## License
 
-Nungil (눈길) is a fork of [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse). The name means "eyes that see the way" — 눈으로 보고 길을 열다.
+Nungil (눈길) is an independent project. The name means "eyes that see the way" — 눈으로 보고 길을 열다.
 
 [MIT](LICENSE). Nungil is an independent project and is not affiliated with or endorsed by OpenAI, Anthropic, xAI, Google or Samsung. Use it with your own accounts and at your own risk.
 
@@ -289,9 +289,9 @@ If you use Nungil in research or a product, please cite it ([CITATION.cff](CITAT
 
 ```bibtex
 @software{nungil,
-  author = {joungminsung},
+  author = {jayme-maker},
   title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
-  url    = {https://github.com/joungminsung/OpenPhoneUse},
+  url    = {https://github.com/jayme-maker/nungil},
   year   = {2026},
   license = {MIT}
 }

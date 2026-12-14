@@ -12,7 +12,6 @@ import com.phoneuse.agent.AgentEvent
 import com.phoneuse.agent.AgentLoop
 import com.phoneuse.agent.SteeringQueue
 import com.phoneuse.agent.ToolExecutor
-import com.phoneuse.BuildConfig
 import com.phoneuse.agent.AgentPrompt
 import com.phoneuse.agent.RoutineAccess
 import com.phoneuse.routine.RoutineRun
@@ -43,13 +42,11 @@ import com.phoneuse.files.AndroidExifReader
 import com.phoneuse.files.AttachmentStore
 import com.phoneuse.files.FileTools
 import com.phoneuse.model.WebSearch
-import com.phoneuse.model.ModelAuth
 import com.phoneuse.model.ModelException
 import com.phoneuse.phone.AndroidMessaging
 import com.phoneuse.phone.AndroidPhone
 import com.phoneuse.phone.RunTrigger
 import com.phoneuse.model.ModelOptions
-import com.phoneuse.model.OpenAiResponsesClient
 import com.phoneuse.service.PhoneUseAccessibilityService
 import com.phoneuse.ui.MainActivity
 import kotlinx.coroutines.CancellationException

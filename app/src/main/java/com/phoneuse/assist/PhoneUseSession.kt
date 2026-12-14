@@ -105,7 +105,6 @@ import com.phoneuse.app.voiceLanguageNow
 import com.phoneuse.app.Source
 import com.phoneuse.app.ThemeMode
 import com.phoneuse.model.ModelOptions
-import com.phoneuse.model.OpenAiResponsesClient
 import com.phoneuse.screen.TreeCompressor
 import com.phoneuse.service.AccessibilityTreeReader
 import kotlinx.coroutines.CancellationException

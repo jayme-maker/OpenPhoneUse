@@ -182,7 +182,7 @@ private fun PlaceMeta(place: Place, selected: Boolean) {
                         fontFamily = MonoStyle.fontFamily,
                         fontFeatureSettings = MonoStyle.fontFeatureSettings,
                         color = if (selected) c.text else c.textSub,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        fontWeight = FontWeight.Bold,
                     ),
                 ) { append(distance) }
             }

@@ -11,7 +11,6 @@ import com.phoneuse.routine.Routine
 import com.phoneuse.routine.RoutineJson
 import com.phoneuse.routine.RoutineParse
 import com.phoneuse.routine.RoutineText
-import com.phoneuse.routine.Trigger
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

@@ -164,7 +164,7 @@ exit=0
 RUN-DONE
 ### push (fork)
 $ git push fork jayme-maker/agent-desktop-android v0.8.1-device
-To https://github.com/jayme-maker/OpenPhoneUse.git
+To https://github.com/jayme-maker/nungil.git
    a031f4d..7ac0341  jayme-maker/agent-desktop-android -> jayme-maker/agent-desktop-android
  * [new tag]         v0.8.1-device -> v0.8.1-device
 exit=0

@@ -76,7 +76,7 @@ fun ResultsCardView(card: ResultsCard, onAction: (CardAction) -> Unit, modifier:
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(item.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
                         item.subtitle?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = c.textSub) }
-                        item.meta?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 12.5.sp, color = c.text) }
+                        item.meta?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = c.text) }
                     }
                     Icon(PuIcons.ChevronRight, null, tint = c.textSub, modifier = Modifier.size(18.dp))
                 }

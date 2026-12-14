@@ -405,28 +405,28 @@ RUN-DONE 16:33:48
 ### 16:39:14 push phase
 ### 16:39:17 push fork branch
 $ git push fork HEAD:refs/heads/jayme-maker/agent-desktop-android
-To https://github.com/jayme-maker/OpenPhoneUse.git
+To https://github.com/jayme-maker/nungil.git
    ecffe28..4fadd1d  HEAD -> jayme-maker/agent-desktop-android
 exit=0
 ### 16:39:20 push fork tag
 $ git push fork v0.9.2-device
-To https://github.com/jayme-maker/OpenPhoneUse.git
+To https://github.com/jayme-maker/nungil.git
  * [new tag]         v0.9.2-device -> v0.9.2-device
 exit=0
 ### 16:39:22 push owner branch
 $ git push owner HEAD:refs/heads/jayme-maker/agent-desktop-android
-To https://github.com/jayme-maker/agent-desktop-android.git
+To https://github.com/jayme-maker/nungil.git
    ecffe28..4fadd1d  HEAD -> jayme-maker/agent-desktop-android
 exit=0
 ### 16:39:24 push owner tag
 $ git push owner v0.9.2-device
-To https://github.com/jayme-maker/agent-desktop-android.git
+To https://github.com/jayme-maker/nungil.git
  * [new tag]         v0.9.2-device -> v0.9.2-device
 exit=0
 ### 16:39:25 push origin branch
 $ git push origin HEAD:refs/heads/jayme-maker/agent-desktop-android
-remote: Permission to joungminsung/OpenPhoneUse.git denied to jayme-maker.
-fatal: unable to access 'https://github.com/joungminsung/OpenPhoneUse.git/': The requested URL returned error: 403
+remote: Permission to jayme-maker/nungil.git denied to jayme-maker.
+fatal: unable to access 'https://github.com/jayme-maker/nungil.git/': The requested URL returned error: 403
 exit=128
 ### 16:39:26 ls-remote fork
 $ git ls-remote fork refs/heads/jayme-maker/agent-desktop-android refs/tags/v0.9.2-device

@@ -5,35 +5,16 @@ import com.phoneuse.agent.ActionFact
 import com.phoneuse.agent.ToolResult
 import com.phoneuse.agent.UserGate
 import com.phoneuse.cards.DraftCard
-import com.phoneuse.mcp.McpClient
-import com.phoneuse.mcp.TooLargeException
-import com.phoneuse.mcp.callCancellable
-import com.phoneuse.mcp.readCapped
-import com.phoneuse.mcp.readPrefix
 import com.phoneuse.model.ToolSpec
 import com.phoneuse.risk.RiskCategory
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.util.Base64
 
 /**
  * The Google connector's tools: gmail_search, gmail_read, gmail_draft, gmail_send, drive_search, drive_read_text.

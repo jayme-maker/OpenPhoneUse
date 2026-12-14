@@ -14,7 +14,7 @@
 
 **Nungil（눈길）— 用眼睛看路，替你把路打开。替你按手机。** 名字取自韩语「用眼看路」。Nungil 是一款开源 Android 应用，让 AI 像人一样操作你的手机。它能读取屏幕、点击、输入、滚动，还能在不同应用之间切换。整个操作过程都在手机上完成，无需电脑、root、ADB 或 Shizuku。**
 
-<a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="下载 APK" height="44"></a>
+<a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="下载 APK" height="44"></a>
 
 ![Platform](https://img.shields.io/badge/platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
@@ -22,9 +22,9 @@
 ![Tests](https://img.shields.io/badge/unit%20tests-1708%20passing-brightgreen)
 [![Benchmark](https://img.shields.io/badge/benchmark-94.5%2F100-orange)](#基准测试)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Website](https://img.shields.io/badge/%E7%BD%91%E7%AB%99-joungminsung.github.io%2FOpenPhoneUse-ff5a2a)](https://joungminsung.github.io/OpenPhoneUse/)
-[![Downloads](https://joungminsung.github.io/OpenPhoneUse/badges/downloads.svg)](https://github.com/joungminsung/OpenPhoneUse/releases)
-![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
+[![Website](https://img.shields.io/badge/%E7%BD%91%E7%AB%99-jayme-maker.github.io%2Fnungil-ff5a2a)](https://jayme-maker.github.io/nungil/)
+[![Downloads](https://jayme-maker.github.io/nungil/badges/downloads.svg)](https://github.com/jayme-maker/nungil/releases)
+![Views](https://hits.sh/github.com/jayme-maker/nungil.svg?label=views&color=4c8bf5)
 
 
 <a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="Nungil 46 秒演示短片的片段（英文）" width="800"></a>
@@ -48,7 +48,7 @@
 
 **基准测试得分：94.5 / 100。** 测试包含 9 个类别、31 项任务，单项任务耗时中位数为 42 秒（GPT-6.1 Terra、快速模式、Android 模拟器；2026-11-03，基于本次发布前的版本进行一次测试）。[查看评分方式](#基准测试)。
 
-[**下载 APK**](https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk)，或查看[安装步骤](#安装)。
+[**下载 APK**](https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk)，或查看[安装步骤](#安装)。
 
 ## 演示
 
@@ -100,18 +100,18 @@
 <table>
 <tr>
 <td align="center" width="170">
-<a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="docs/media/download-qr.png" alt="下载 APK 的二维码" width="140"></a>
+<a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="docs/media/download-qr.png" alt="下载 APK 的二维码" width="140"></a>
 </td>
 <td>
-<a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="下载 APK" height="44"></a><br><br>
+<a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="下载 APK" height="44"></a><br><br>
 <b>在手机上：</b>点击下载按钮。<br>
 <b>在电脑上：</b>用手机相机扫描二维码。<br><br>
-<sub>始终提供最新版本，约 70 MB。<a href="https://github.com/joungminsung/OpenPhoneUse/releases">查看所有版本及校验和</a>。</sub>
+<sub>始终提供最新版本，约 70 MB。<a href="https://github.com/jayme-maker/nungil/releases">查看所有版本及校验和</a>。</sub>
 </td>
 </tr>
 </table>
 
-1. **安装 APK：** 打开下载的文件，并在 Android 提示时点击允许从该来源安装。应用尚未上架 Google Play 商店。如果出现“应用未安装”提示，请先卸载旧的测试版本。Google Play 保护机制可能先提示“建议扫描应用”，随后提示“已拦截有害应用”。Google 未说明具体原因；Nungil 需要无障碍控制等较高权限。请自行判断是否继续安装：可以用发布页的 `OpenPhoneUse.apk.sha256` 文件核对 APK、阅读源代码，或自行构建。如果决定继续，请在警告页面选择仍要安装，并保持 Play 保护机制开启。
+1. **安装 APK：** 打开下载的文件，并在 Android 提示时点击允许从该来源安装。应用尚未上架 Google Play 商店。如果出现“应用未安装”提示，请先卸载旧的测试版本。Google Play 保护机制可能先提示“建议扫描应用”，随后提示“已拦截有害应用”。Google 未说明具体原因；Nungil 需要无障碍控制等较高权限。请自行判断是否继续安装：可以用发布页的 `Nungil.apk.sha256` 文件核对 APK、阅读源代码，或自行构建。如果决定继续，请在警告页面选择仍要安装，并保持 Play 保护机制开启。
 2. **开启无障碍服务：** 前往 **设置 → 无障碍 → Nungil**，然后开启。在 Android 13 及更高版本上，直接安装的 APK 可能因“受限制的设置”而无法开启此开关（显示为灰色）。这时请前往 **设置 → 应用 → Nungil → 右上角 ⋮ → 允许受限制的设置**，再返回开启无障碍服务。
 3. **登录模型服务：** 在应用设置中选择 **Continue with ChatGPT**，使用你的 ChatGPT 套餐；也可以填写 OpenAI、Claude、Grok 或 Gemini 的 API 密钥，或在 **Other** 中配置兼容 OpenAI API 的服务器。
 4. **提出一个请求：** 例如“开启勿扰模式”，或“比较 Amazon、Best Buy 和 Walmart 上 AirPods Pro 3 的当前价格”。
@@ -281,8 +281,8 @@ Nungil 应用本身免费，采用 MIT 许可证。模型使用费用由你选�
 ## 从源码构建
 
 ```bash
-git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd OpenPhoneUse
+git clone https://github.com/jayme-maker/nungil.git
+cd nungil
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -305,7 +305,7 @@ cd OpenPhoneUse
 
 ## 许可证
 
-Nungil（눈길）是 [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse) 的分支。名字取自「用眼看路，为你开路」。
+Nungil（눈길）是独立项目。名字取自「用眼看路，为你开路」。
 
 [MIT](LICENSE)。Nungil 是独立项目，与 OpenAI、Anthropic、xAI、Google 或 Samsung 均无关联，也未获得这些公司的认可。请使用自己的账号，并自行承担使用风险。
 
@@ -315,9 +315,9 @@ Nungil（눈길）是 [joungminsung/OpenPhoneUse](https://github.com/joungminsun
 
 ```bibtex
 @software{nungil,
-  author = {joungminsung},
+  author = {jayme-maker},
   title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
-  url    = {https://github.com/joungminsung/OpenPhoneUse},
+  url    = {https://github.com/jayme-maker/nungil},
   year   = {2026},
   license = {MIT}
 }

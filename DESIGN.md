@@ -95,9 +95,9 @@ retry = 다시 해도 되는가. 스킬텍스트에는 같은 표가 실려 있�
 ## 버전 보존
 
 - 브랜치에서 작업, 커밋+태그: v0.1-design → v0.2-builds → v0.3-\<슬라이스명\> → v0.4-works.
-  force-push/rebase/reset/amend 금지. 초록(빌드+테스트)마다 `git push -u origin <브랜치>`. 태그마다 CHANGELOG 한 줄.
-- push: origin=업스트림 joungminsung/OpenPhoneUse(쓰기 거부 403), fork=jayme-maker/OpenPhoneUse(공개 복사본).
-  브랜치+태그는 fork로 push하고, 권한 생기면 origin에도 같은 브랜치+태그를 push한다.
+  force-push/rebase/reset/amend 금지. 초록(빌드+테스트)마다 `git push -u nungil <브랜치>`. 태그마다 CHANGELOG 한 줄.
+- push: nungil=jayme-maker/nungil(눈길 저장소).
+  브랜치+태그는 nungil로 push한다.
 - versionCode/versionName: 지금 10/0.0.10. 결정: S1~S2는 유지, v0.4-works에서 versionName 0.1.0·versionCode 11
   로 올림(태그와 설치본의 어긋남 방지; versionCode는 내려가지 않는다).
 - 라이선스: agent-desktop=Apache-2.0, OpenPhoneUse=MIT. 스키마·스킬텍스트·코드 차용은 파일 헤더와 이 문서에 표기.

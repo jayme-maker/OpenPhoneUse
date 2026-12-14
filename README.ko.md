@@ -14,7 +14,7 @@
 
 **눈길(Nungil) — 눈으로 보고 길을 열다. 폰을 대신 눌러 드립니다.** 눈길은 AI 에이전트가 사람처럼 휴대폰을 조작하게 해 주는 오픈소스 안드로이드 앱입니다. 화면을 읽고, 누르고, 입력하고, 스크롤하고, 앱 사이를 오가며, 이 모든 일을 PC·루트·ADB·Shizuku 없이 폰 안에서만 처리합니다.**
 
-<a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/APK_%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK 내려받기" height="44"></a>
+<a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/APK_%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK 내려받기" height="44"></a>
 
 ![Platform](https://img.shields.io/badge/platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
@@ -22,9 +22,9 @@
 ![Tests](https://img.shields.io/badge/unit%20tests-1708%20passing-brightgreen)
 [![Benchmark](https://img.shields.io/badge/benchmark-94.5%2F100-orange)](#벤치마크)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Website](https://img.shields.io/badge/%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8-joungminsung.github.io%2FOpenPhoneUse-ff5a2a)](https://joungminsung.github.io/OpenPhoneUse/)
-[![Downloads](https://joungminsung.github.io/OpenPhoneUse/badges/downloads.svg)](https://github.com/joungminsung/OpenPhoneUse/releases)
-![Views](https://hits.sh/github.com/joungminsung/OpenPhoneUse.svg?label=views&color=4c8bf5)
+[![Website](https://img.shields.io/badge/%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8-jayme-maker.github.io%2Fnungil-ff5a2a)](https://jayme-maker.github.io/nungil/)
+[![Downloads](https://jayme-maker.github.io/nungil/badges/downloads.svg)](https://github.com/jayme-maker/nungil/releases)
+![Views](https://hits.sh/github.com/jayme-maker/nungil.svg?label=views&color=4c8bf5)
 
 <a href="docs/media/film.mp4"><img src="docs/media/film-hero.gif" alt="46초 Nungil 영상의 일부 (영어)" width="800"></a>
 
@@ -47,7 +47,7 @@
 
 **벤치마크 94.5 / 100점.** 9개 분야 31개 과제에서 받은 점수이고, 과제당 소요 시간 중앙값은 42초입니다(GPT-6.1 Terra, 빠른 모드, 안드로이드 에뮬레이터, 2026-11-03, 이번 릴리스 이전 빌드에서 1회 측정). [채점 방식 보기](#벤치마크).
 
-**[APK 내려받기](https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk)** 또는 [설치 방법](#설치)을 보세요.
+**[APK 내려받기](https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk)** 또는 [설치 방법](#설치)을 보세요.
 
 ## 데모
 
@@ -98,12 +98,12 @@
 
 <table>
 <tr>
-<td align="center" width="170"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="docs/media/download-qr.png" alt="APK를 내려받는 QR 코드" width="140"></a></td>
-<td><a href="https://github.com/joungminsung/OpenPhoneUse/releases/latest/download/OpenPhoneUse.apk"><img src="https://img.shields.io/badge/APK_%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK 내려받기" height="44"></a><br><br><b>휴대폰에서:</b> 버튼을 누르세요.<br><b>컴퓨터에서:</b> 휴대폰 카메라로 코드를 스캔하세요.<br><br><sub>항상 최신 버전을 받습니다. 약 70MB입니다. <a href="https://github.com/joungminsung/OpenPhoneUse/releases">모든 버전과 체크섬</a>.</sub></td>
+<td align="center" width="170"><a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="docs/media/download-qr.png" alt="APK를 내려받는 QR 코드" width="140"></a></td>
+<td><a href="https://github.com/jayme-maker/nungil/releases/latest/download/Nungil.apk"><img src="https://img.shields.io/badge/APK_%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-Android_11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="APK 내려받기" height="44"></a><br><br><b>휴대폰에서:</b> 버튼을 누르세요.<br><b>컴퓨터에서:</b> 휴대폰 카메라로 코드를 스캔하세요.<br><br><sub>항상 최신 버전을 받습니다. 약 70MB입니다. <a href="https://github.com/jayme-maker/nungil/releases">모든 버전과 체크섬</a>.</sub></td>
 </tr>
 </table>
 
-1. **APK 설치:** 내려받은 파일을 열고, 안드로이드가 물어보면 해당 출처의 설치를 허용합니다. 플레이 스토어에는 없습니다. 앱이 설치되지 않았다고 나오면 이전 테스트 빌드를 먼저 삭제하세요. Google Play 프로텍트가 "앱 검사 권장됨"에 이어 "유해한 앱 차단됨"을 띄울 수 있습니다. 구글은 이유를 밝히지 않으며, Nungil은 접근성 제어 같은 강한 권한을 요청합니다. 직접 판단해 주세요. 릴리스의 `OpenPhoneUse.apk.sha256` 파일과 APK를 비교하거나, 소스를 읽거나, 직접 빌드할 수 있습니다. 계속하려면 "무시하고 설치하기"를 누르고, Play 프로텍트는 끄지 마세요.
+1. **APK 설치:** 내려받은 파일을 열고, 안드로이드가 물어보면 해당 출처의 설치를 허용합니다. 플레이 스토어에는 없습니다. 앱이 설치되지 않았다고 나오면 이전 테스트 빌드를 먼저 삭제하세요. Google Play 프로텍트가 "앱 검사 권장됨"에 이어 "유해한 앱 차단됨"을 띄울 수 있습니다. 구글은 이유를 밝히지 않으며, Nungil은 접근성 제어 같은 강한 권한을 요청합니다. 직접 판단해 주세요. 릴리스의 `Nungil.apk.sha256` 파일과 APK를 비교하거나, 소스를 읽거나, 직접 빌드할 수 있습니다. 계속하려면 "무시하고 설치하기"를 누르고, Play 프로텍트는 끄지 마세요.
 2. **조작 권한 켜기:** **설정 → 접근성 → Nungil** → 사용. 안드로이드 13 이상에서는 APK로 직접 설치한 앱의 이 스위치가 ‘제한된 설정’ 때문에 회색으로 막혀 있는 경우가 많습니다. 그럴 때는 **설정 → 애플리케이션 → Nungil → 오른쪽 위 ⋮ → 제한된 설정 허용**을 누른 뒤 다시 켜 주세요.
 3. **로그인:** 앱 설정에서 **ChatGPT로 계속하기**를 골라 요금제를 쓰거나, OpenAI, Claude, Grok, Gemini API 키를 붙여 넣거나, **기타**에서 OpenAI 호환 서버를 넣습니다.
 4. **시켜 보기:** 예를 들어 "방해 금지 모드 켜 줘", "아마존, 베스트바이, 월마트의 에어팟 프로 3 현재 가격 비교해 줘".
@@ -256,8 +256,8 @@ Nungil에 도구를 추가하려면 `ToolModule` 클래스 하나를 만들고 `
 ## 소스에서 빌드
 
 ```bash
-git clone https://github.com/joungminsung/OpenPhoneUse.git
-cd OpenPhoneUse
+git clone https://github.com/jayme-maker/nungil.git
+cd nungil
 ./gradlew testDebugUnitTest   # JVM unit tests, no device needed
 ./gradlew assembleDebug       # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -280,7 +280,7 @@ JDK 17 이상과 안드로이드 SDK가 필요합니다(안드로이드 스튜�
 
 ## 라이선스
 
-눈길(Nungil)은 [joungminsung/OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse)의 포크입니다. 이름은 "눈으로 보고 길을 열다"에서 왔습니다.
+눈길(Nungil)은 독립 프로젝트입니다. 이름은 "눈으로 보고 길을 열다"에서 왔습니다.
 
 [MIT](LICENSE). Nungil은 독립 프로젝트이며 OpenAI, Anthropic, xAI, Google, Samsung과 제휴하거나 보증받지 않았습니다. 본인 계정으로, 본인 책임하에 사용하세요.
 
@@ -290,9 +290,9 @@ JDK 17 이상과 안드로이드 SDK가 필요합니다(안드로이드 스튜�
 
 ```bibtex
 @software{nungil,
-  author = {joungminsung},
+  author = {jayme-maker},
   title  = {Nungil: an open-source phone-use AI agent that runs on the Android phone itself},
-  url    = {https://github.com/joungminsung/OpenPhoneUse},
+  url    = {https://github.com/jayme-maker/nungil},
   year   = {2026},
   license = {MIT}
 }

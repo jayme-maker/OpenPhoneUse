@@ -90,7 +90,7 @@ exit=0
 -rw-r--r-- 1 J 197121 31123 Dec 13 08:12 bench/results/b1c/shot.jpg
 ### push (fork)
 $ git push fork jayme-maker/agent-desktop-android v0.5.1-mcp-device
-To https://github.com/jayme-maker/OpenPhoneUse.git
+To https://github.com/jayme-maker/nungil.git
    bf073e0..edad6dd  jayme-maker/agent-desktop-android -> jayme-maker/agent-desktop-android
  * [new tag]         v0.5.1-mcp-device -> v0.5.1-mcp-device
 exit=0

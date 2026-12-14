@@ -328,7 +328,7 @@ fun RoutineBuilderScreen(
                     }
                     Text(
                         if (d.sendWithoutConfirm) {
-                            tr("Sends without a confirmation card only to this recipient with exactly this text. Other people or text, runs started by a notification or event, SMS (send_sms), and payments or security still need confirmation.", "이 받는 사람에게 이 내용 그대로 보낼 때만 확인 카드 없이 보내요. 다른 사람·다른 내용, 알림이나 일정으로 시작한 실행, 문자(send_sms), 결제·보안은 그래도 확인해요.")
+                            tr("Skips the confirmation card only for this recipient with exactly this text. Anything else (other people or text, notification or event runs, SMS, payments, security) still confirms.", "이 받는 사람에게·이 내용 그대로일 때만 확인 없이 보내요. 그 외(다른 사람·내용, 알림·일정 실행, 문자, 결제·보안)는 확인해요.")
                         } else {
                             tr("Shows a confirmation card before sending a message.", "메시지를 보내기 전에 확인 카드를 보여줘요.")
                         },

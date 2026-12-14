@@ -1,6 +1,5 @@
 package com.phoneuse.today
 
-import com.phoneuse.i18n.Lang
 import com.phoneuse.i18n.tr
 import com.phoneuse.phone.StoredNotification
 import com.phoneuse.proactive.ProactiveEngine

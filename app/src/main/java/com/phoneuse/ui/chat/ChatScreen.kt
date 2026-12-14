@@ -60,7 +60,6 @@ import com.phoneuse.chat.MessageRole
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 import com.phoneuse.app.ChatCard
-import com.phoneuse.chat.Attachment
 import com.phoneuse.files.AttachmentStore
 import com.phoneuse.phone.NotificationStore
 import com.phoneuse.proactive.ProactiveSystem

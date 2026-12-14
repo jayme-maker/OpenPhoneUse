@@ -310,7 +310,7 @@ fun SettingsScreen(
                 LockRow(tr("Confirm before deleting", "삭제 전 확인"))
                 SwitchRow(
                     tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                    tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. A call, alarm or timer you asked for yourself, or a text you dictated word for word, goes ahead without asking. Off: still confirms in tasks that read SMS or outside content", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화·알람·타이머와 내용까지 그대로 불러 준 문자는 묻지 않고 진행해요. 꺼도 문자(SMS)나 외부 내용을 읽은 작업에서는 확인해요"),
+                    tr("Asks before sending, calling, posting, changing alarms or wallpaper. Your own call, alarm or timer, and a text dictated word for word, go ahead. Off: SMS and outside-content tasks still confirm", "보내기·전화·게시 전, 알람·배경화면 변경 전에 물어봐요. 직접 요청한 전화·알람·타이머와 그대로 불러 준 문자는 묻지 않아요. 꺼도 SMS·외부 내용 작업은 확인해요"),
                     confirmSend,
                 ) { v -> scope.launch { settings.setConfirmSend(v) } }
                 SwitchRow(

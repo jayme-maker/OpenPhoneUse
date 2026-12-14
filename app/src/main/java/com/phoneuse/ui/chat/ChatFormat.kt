@@ -18,6 +18,15 @@ private val WEEKDAYS get() = if (Lang.korean) WEEKDAYS_KO else WEEKDAYS_EN
 private val HOME_DATE_EN = DateTimeFormatter.ofPattern("EEE, MMM d · h:mm a", Locale.ENGLISH)
 private val MONTH_DAY_EN = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)
 
+/**
+ * 핵심 숫자 칩 (b21 가이드 §6): 가격·시간·평점·거리처럼 단위가 붙은 숫자만, 등장 순서대로 최대 3개.
+ * 단위 없는 숫자(전화번호·시각)는 칩이 아니다 — "12,900"만 있는 숫자는 한국 사용자에게 불친절하다.
+ */
+private val CHIP_RE = Regex("""★\s*\d(?:\.\d+)?|평점\s*\d(?:\.\d+)?|[₩$]\s*[\d,]+(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:원|만원|달러|분|시간|초|일|개|km|won|KRW|min\b|minutes?\b)""")
+
+fun summaryChips(text: String): List<String> =
+    CHIP_RE.findAll(text).map { it.value.replace(Regex("""\s+"""), " ").trim() }.distinct().take(3).toList()
+
 /** The short name in the top-bar chip: "gpt-6.1-terra" → "Terra". */
 fun modelChipName(id: String): String {
     val display = modelDisplayName(id)

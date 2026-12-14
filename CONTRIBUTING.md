@@ -56,8 +56,8 @@ By contributing you agree that your work is released under the project's [MIT li
 | Python 3 and `adb` | Only for the benchmark. The scripts use the standard library alone. |
 
 ```bash
-git clone https://github.com/joungminsung/openphoneuse.git
-cd openphoneuse
+git clone https://github.com/jayme-maker/nungil.git
+cd nungil
 ```
 
 Tell Gradle where the SDK is, either with the `ANDROID_HOME` environment variable or a `local.properties` file in the repository root. Git ignores that file.
@@ -81,7 +81,7 @@ Now check that everything works:
 
 CI runs these same two tasks with JDK 17. On Windows, use `gradlew.bat` in `cmd` or PowerShell.
 
-The repository is `github.com/joungminsung/openphoneuse` and the Android package id is `com.phoneuse`, so source lives under `app/src/main/java/com/phoneuse/`.
+The repository is `github.com/jayme-maker/nungil` and the Android package id is `com.phoneuse`, so source lives under `app/src/main/java/com/phoneuse/`.
 
 ## Run the tests
 
@@ -305,8 +305,8 @@ Before you open one:
 2. Update the version in `CITATION.cff` (with `date-released`) and in `docs/index.html` (`softwareVersion` and the facts line under the download button). Set `<lastmod>` in `docs/sitemap.xml` if the page changed.
 3. Rename `## [Unreleased]` in `CHANGELOG.md` to the new version with the date, and add its link at the bottom.
 4. In all four READMEs, update the test badge if the count changed (tests minus skipped, from the report in `app/build/test-results/testDebugUnitTest/`) and the download size if it moved.
-5. Push these changes to `main`, then run the **Release** workflow (Actions → Release → Run workflow, or `gh workflow run release.yml --ref main`). It runs the unit tests and release lint, builds and signs the APK with the key in the repository secrets, checks that the certificate's SHA-256 is `975d08ddf64b789916a15d1ee5aeb6088a8aa176640f90524e9bd16fa8bec8c6` and the version matches, and creates a draft release `vX.Y.Z` with `OpenPhoneUse.apk`, `OpenPhoneUse.apk.sha256` and this version's CHANGELOG section as notes.
-6. Read the draft on the Releases page and publish it. Publishing creates the tag. **Keep the file names:** the README's download button and QR code point to `releases/latest/download/OpenPhoneUse.apk`, and a versioned file name would break both.
+5. Push these changes to `main`, then run the **Release** workflow (Actions → Release → Run workflow, or `gh workflow run release.yml --ref main`). It runs the unit tests and release lint, builds and signs the APK with the key in the repository secrets, checks that the certificate's SHA-256 is `975d08ddf64b789916a15d1ee5aeb6088a8aa176640f90524e9bd16fa8bec8c6` and the version matches, and creates a draft release `vX.Y.Z` with `Nungil.apk`, `Nungil.apk.sha256` and this version's CHANGELOG section as notes.
+6. Read the draft on the Releases page and publish it. Publishing creates the tag. **Keep the file names:** the README's download button and QR code point to `releases/latest/download/Nungil.apk`, and a versioned file name would break both.
 
    The workflow needs four repository secrets: `RELEASE_KEYSTORE_BASE64` (the `.jks` file, base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. The build reads the same values from `RELEASE_*` environment variables, or from `~/.openphoneuse/keystore.properties` on the maintainer's machine.
 7. Without the workflow, build and publish by hand:
@@ -314,11 +314,11 @@ Before you open one:
    ```bash
    ./gradlew testDebugUnitTest assembleRelease
    apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
-   cp app/build/outputs/apk/release/app-release.apk OpenPhoneUse.apk
-   sha256sum OpenPhoneUse.apk > OpenPhoneUse.apk.sha256
-   git tag -a vX.Y.Z -m "OpenPhoneUse X.Y.Z"
-   git push origin refs/tags/vX.Y.Z
-   gh release create vX.Y.Z --verify-tag --title "OpenPhoneUse vX.Y.Z" --notes-file notes.md --latest OpenPhoneUse.apk OpenPhoneUse.apk.sha256
+   cp app/build/outputs/apk/release/app-release.apk Nungil.apk
+   sha256sum Nungil.apk > Nungil.apk.sha256
+   git tag -a vX.Y.Z -m "Nungil X.Y.Z"
+   git push nungil refs/tags/vX.Y.Z
+   gh release create vX.Y.Z --verify-tag --title "Nungil vX.Y.Z" --notes-file notes.md --latest Nungil.apk Nungil.apk.sha256
    ```
 8. Either way, publishing starts the "Release check" workflow, which downloads the two files and checks the checksum, the signing certificate and that `versionName` matches the tag. Wait for it to pass; if it fails, fix the release before you announce it.
 

@@ -2,7 +2,6 @@ package com.phoneuse.proactive
 
 import android.Manifest
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -12,15 +11,12 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.util.Log
-import com.phoneuse.R
 import com.phoneuse.app.AppGraph
 import com.phoneuse.cards.LatLng
-import com.phoneuse.i18n.tr
 import com.phoneuse.memory.Memory
 import com.phoneuse.notify.Notifier
 import com.phoneuse.model.InputItem
 import com.phoneuse.model.ModelOptions
-import com.phoneuse.model.OpenAiResponsesClient
 import com.phoneuse.phone.AndroidCalendarSource
 import com.phoneuse.phone.AndroidLocationSource
 import com.phoneuse.phone.AndroidPhone

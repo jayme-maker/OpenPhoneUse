@@ -76,6 +76,21 @@ class ConfirmCopyTest {
     }
 
     @Test
+    fun moneyCardChipsSurfacePriceAndTimeFirst() {
+        val copy = confirmCopy(RiskCategory.MONEY, "짜장면 주문 · 12,900원 · 배달 35분 · ★4.8 · ★4.8")
+        assertEquals(listOf("12,900원", "35분", "★4.8"), copy.chips)
+        assertTrue(confirmCopy(RiskCategory.MONEY, "tap: 결제하기").chips.isEmpty())
+    }
+
+    @Test
+    fun chipsNeedAUnitAndCapAtThree() {
+        // 전화번호·시각 같은 단위 없는 숫자는 칩이 아니다 (b21 §6)
+        assertEquals(emptyList<String>(), summaryChips("01012345678에 07:00에 전화"))
+        assertEquals(listOf("₩12,900", "1.2 km", "평점 4.8"), summaryChips("₩12,900 · 1.2 km · 평점 4.8 · 9,900원"))
+        assertEquals(listOf("3분"), summaryChips("3분 타이머 · 3분"))
+    }
+
+    @Test
     fun smsSendShowsTheNumberAndTheWholeText() {
         val body = "첫 줄\n" + "가".repeat(200) + "\n마지막 줄"
         val copy = confirmCopy(RiskCategory.SEND, com.phoneuse.phone.SmsTool.confirmSummary("01012345678", body))
