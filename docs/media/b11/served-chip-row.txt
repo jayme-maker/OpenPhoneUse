@@ -1,0 +1,25 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s1","complete":true,"truncated":false,"nodes_observed":22,"ref_form":"@s1:e<N>","app":"com.phoneuse","chain":[{"id":7,"type":"app","nodes":17},{"id":3,"type":"system","nodes":5}],"trace":[{"id":"s1","ms":0,"change":{"added":22,"gone":0,"moved":0}}]}}
+# Screen
+app: com.phoneuse | screen 1080x2400
+[1] Button "Conversations" clickable (74,220) @s1:e1
+[2] View "Model: ccs-http-192-168-1-161-8080/inkling-2-mini-sq-15. Change ccs-http-192-..." clickable (537,220) @s1:e2
+[3] Button "New chat" clickable (1006,220) @s1:e3
+[4] TextView "Mon, Dec 14 · 5:21 PM" (252,320) @s1:e4
+[5] TextView "Today" (145,398) @s1:e5
+[6] TextView "Try it now" (127,538) @s1:e6
+[7] View "Find nearby" clickable (201,698) @s1:e7
+[8] View "When to go?" clickable (540,698) @s1:e8
+[9] View "Find photos" clickable (879,698) @s1:e9
+[10] View "Sum up alerts" clickable (201,929) @s1:e10
+[11] View "Add event" clickable (540,929) @s1:e11
+[12] View "Tidy files" clickable (879,929) @s1:e12
+[13] View "Continue · Set the screen timeout to 2 mi 00:51" clickable (540,1156) @s1:e13
+[14] Button "Attach screen, photo or file" clickable (103,2297) @s1:e14
+[15] EditText "Ask me anything" clickable editable (476,2295) @s1:e15
+[16] Button "Voice input" clickable (850,2297) @s1:e16
+[17] Button "Send" clickable disabled (977,2297) @s1:e17
+[18] TextView "5:21" (204,70) @s1:e18
+[19] ImageView "Security & privacy notification:" (291,70) @s1:e19
+[20] FrameLayout "T-Mobile, three bars." (827,70) @s1:e20
+[21] ImageView "Wifi signal full." (887,70) @s1:e21
+[22] View "Battery charging, 100 percent." (956,70) @s1:e22

@@ -15,12 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.phoneuse.ui.theme.pu
 
 /** One touch of the agent, in screen pixels: a tap or long press at (x, y), or a swipe to (x2, y2). */
 data class TouchMark(val id: Long, val x: Int, val y: Int, val x2: Int?, val y2: Int?, val long: Boolean)
 
 private val TouchCore = Color(0xFFFFFFFF)
-private val TouchRing = Color(0xFFE4572E)
 
 /**
  * Where the agent touches, drawn on the border layer (which never takes touches): a ripple for a tap, a ring that
@@ -36,6 +36,7 @@ fun TouchMarks(marks: List<TouchMark>) {
 
 @Composable
 private fun Mark(mark: TouchMark) {
+    val ring = pu.accent
     val swipe = mark.x2 != null && mark.y2 != null
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -48,17 +49,17 @@ private fun Mark(mark: TouchMark) {
         if (swipe) {
             val end = Offset(mark.x2!!.toFloat(), mark.y2!!.toFloat())
             val head = start + (end - start) * minOf(1f, p * 1.4f)
-            drawLine(TouchRing.copy(alpha = 0.55f * fade), start, head, strokeWidth = 10.dp.toPx(), cap = StrokeCap.Round)
+            drawLine(ring.copy(alpha = 0.55f * fade), start, head, strokeWidth = 10.dp.toPx(), cap = StrokeCap.Round)
             drawCircle(TouchCore.copy(alpha = 0.9f * fade), 11.dp.toPx(), head)
-            drawCircle(TouchRing.copy(alpha = fade), 11.dp.toPx(), head, style = Stroke(3.dp.toPx()))
+            drawCircle(ring.copy(alpha = fade), 11.dp.toPx(), head, style = Stroke(3.dp.toPx()))
             return@Canvas
         }
         // The finger: a soft dot that shrinks away, with a ring that spreads out.
         drawCircle(TouchCore.copy(alpha = 0.85f * fade), (14 - 6 * p).dp.toPx(), start)
-        drawCircle(TouchRing.copy(alpha = 0.9f * fade), (14 + 26 * p).dp.toPx(), start, style = Stroke(4.dp.toPx()))
+        drawCircle(ring.copy(alpha = 0.9f * fade), (14 + 26 * p).dp.toPx(), start, style = Stroke(4.dp.toPx()))
         if (mark.long) {
             // A long press fills its ring while it is held.
-            drawCircle(TouchRing.copy(alpha = 0.25f * fade), (14 + 26 * p).dp.toPx(), start)
+            drawCircle(ring.copy(alpha = 0.25f * fade), (14 + 26 * p).dp.toPx(), start)
         }
     }
 }

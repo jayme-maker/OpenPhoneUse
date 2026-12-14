@@ -151,7 +151,7 @@ fun FlexScreen(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (outdated) Text(tr("Previous result", "이전 결과"), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+            if (outdated) Text(tr("Previous result", "이전 결과"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
             CompositionLocalProvider(
                 LocalCardStage provides CardStage.PANE,
                 LocalMovedCardButtons provides FoldLayoutPolicy.movedButtons(card),
@@ -195,7 +195,7 @@ fun FlexScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AgentDot()
                             Spacer(Modifier.width(8.dp))
-                            Text(tr("Working", "작업 중"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                            Text(tr("Working", "작업 중"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
                         }
                         liveSteps.lastOrNull()?.let {
                             Text(

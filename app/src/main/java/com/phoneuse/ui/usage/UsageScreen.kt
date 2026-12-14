@@ -128,7 +128,7 @@ fun UsageScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Usage", "사용량"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Usage", "사용량"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -151,7 +151,7 @@ fun UsageScreen(
 
 @Composable
 private fun CardColumn(label: String, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .fillMaxWidth()
@@ -277,7 +277,7 @@ private fun DayBars(days: List<DayUsage>) {
 
 @Composable
 private fun SwitchGroup(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape),
     ) { content() }

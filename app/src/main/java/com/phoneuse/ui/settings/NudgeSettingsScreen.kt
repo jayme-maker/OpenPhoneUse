@@ -110,7 +110,7 @@ fun NudgeSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Proactive help", "알아서 챙기기"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Proactive help", "알아서 챙기기"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -209,7 +209,7 @@ private fun LocationHint(onOpen: () -> Unit, onClose: () -> Unit) {
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onClose) { Text(tr("Close", "닫기"), color = c.textSub) }
-                TextButton(onClick = onOpen) { Text(tr("Permission settings", "권한 설정"), color = c.text, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = onOpen) { Text(tr("Permission settings", "권한 설정"), color = c.text, fontWeight = FontWeight.Bold) }
             }
         }
     }
@@ -217,7 +217,7 @@ private fun LocationHint(onOpen: () -> Unit, onClose: () -> Unit) {
 
 @Composable
 private fun Group(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape)) { content() }
 }
 
@@ -283,7 +283,7 @@ private fun Choices(title: String, options: List<String>, selected: Int, onDismi
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column {

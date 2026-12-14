@@ -340,7 +340,7 @@ private fun TopBar(
                 Text(
                     modelChipName(model),
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = c.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -364,7 +364,7 @@ private fun ProgressHeader(onStop: () -> Unit) {
     ) {
         AgentDot()
         Spacer(Modifier.width(10.dp))
-        Text(tr("Operating another app", "다른 앱 조작 중"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, maxLines = 1)
+        Text(tr("Operating another app", "다른 앱 조작 중"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, maxLines = 1)
         Row(
             Modifier
                 .heightIn(min = 48.dp)
@@ -376,7 +376,7 @@ private fun ProgressHeader(onStop: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(c.danger))
-            Text(tr("Stop", "중단"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.danger)
+            Text(tr("Stop", "중단"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = c.danger)
         }
     }
 }
@@ -403,7 +403,7 @@ private fun OtherRunBanner(asking: Boolean, onShow: () -> Unit) {
             fontSize = 13.5.sp,
             color = c.liveText,
         )
-        Text(tr("View", "보기"), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = c.liveText)
+        Text(tr("View", "보기"), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = c.liveText)
     }
 }
 

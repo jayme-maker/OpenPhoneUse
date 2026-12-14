@@ -165,7 +165,7 @@ fun DigestScreen(onBack: () -> Unit, onPrompt: (String) -> Boolean, resumeTick: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Notification summary", "알림 요약"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Notification summary", "알림 요약"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -248,12 +248,12 @@ private fun Lead(text: String) {
 @Composable
 private fun AccessCard(onOpen: () -> Unit) {
     val c = pu
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(tr("Notification access is needed", "알림 읽기 권한이 필요해요"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+        Text(tr("Notification access is needed", "알림 읽기 권한이 필요해요"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
         Text(tr("Turn on OpenPhoneUse in Settings and I'll group your incoming notifications. They stay on your phone for 7 days.", "설정에서 OpenPhoneUse를 켜면 받은 알림을 묶어 보여줘요. 알림은 폰 안에만 7일 동안 둬요."), fontSize = 13.sp, color = c.textSub)
         PuButton(tr("Allow access", "권한 허용"), onOpen, Modifier.fillMaxWidth().padding(top = 10.dp), height = 44.dp, radius = 12.dp, fontSize = 14)
     }
@@ -268,7 +268,7 @@ private fun Group(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = pu
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).semantics { contentDescription = label },
     ) {
@@ -294,7 +294,7 @@ private fun ItemRow(who: String?, at: String, text: String, action: String, stro
             Text(
                 buildAnnotatedString {
                     if (who != null) {
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = c.text)) { append(who) }
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.text)) { append(who) }
                         append(" ")
                     }
                     withStyle(SpanStyle(fontFamily = MonoStyle.fontFamily, fontSize = 12.sp, color = c.textSub)) { append(at) }
@@ -317,7 +317,7 @@ private fun MoneyGroup(items: List<StoredNotification>, facts: Map<String, Notic
     Group(
         DigestBucket.MONEY.label(),
         items.size,
-        trailing = total?.let { (t, cur) -> { Text(Money.format(t, cur), style = MonoStyle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text) } },
+        trailing = total?.let { (t, cur) -> { Text(Money.format(t, cur), style = MonoStyle, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text) } },
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -365,7 +365,7 @@ private fun RestGroup(items: List<StoredNotification>, onClear: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .drawBehind {
                 val w = 1.dp.toPx()
                 drawRoundRect(

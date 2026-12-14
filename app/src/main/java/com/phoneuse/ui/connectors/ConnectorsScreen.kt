@@ -232,7 +232,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Connectors", "커넥터"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Connectors", "커넥터"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -423,7 +423,7 @@ private fun SectionLabel(title: String, top: Int = 6) {
 
 @Composable
 private fun Card(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape), content = content)
 }
 
@@ -447,7 +447,7 @@ private fun PhoneTile(s: PhoneSource, modifier: Modifier, onClick: () -> Unit) {
             s.granted -> {
                 Box(Modifier.size(7.dp).clip(RoundedCornerShape(4.dp)).background(c.success))
                 Spacer(Modifier.width(5.dp))
-                Text(tr("Allowed", "허용"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.success)
+                Text(tr("Allowed", "허용"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.success)
             }
             else -> Text(tr("Asks when needed", "쓸 때 물어봐요"), fontSize = 12.sp, color = c.textSub)
         }
@@ -478,7 +478,7 @@ private fun AccountRow(
             Text(letter, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dim) c.textSub else c.text)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
             Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         PuButton(
@@ -546,12 +546,12 @@ private fun GoogleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(tr("Connect Google", "Google 연결"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (connected) {
-                    Text(tr("Connected", "연결됨") + (email?.let { " · $it" } ?: ""), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.success)
+                    Text(tr("Connected", "연결됨") + (email?.let { " · $it" } ?: ""), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.success)
                     Text(tr("Uses Gmail reading and drafts, and Drive search. Sending mail is always confirmed.", "Gmail 읽기·초안, 드라이브 검색을 써요. 메일 보내기는 항상 확인받아요."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
                 }
                 Text(
@@ -600,7 +600,7 @@ private fun ServerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(server.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {

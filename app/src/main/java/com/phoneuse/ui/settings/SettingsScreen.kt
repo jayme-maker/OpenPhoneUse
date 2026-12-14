@@ -228,7 +228,7 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Settings", "설정"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Settings", "설정"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
 
@@ -407,7 +407,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { themeDialog = false },
             containerColor = c.surface,
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(16.dp),
             title = { Text(tr("Theme", "테마"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Column {
@@ -496,7 +496,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { shorten = null },
             containerColor = c.surface,
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(16.dp),
             title = { Text(tr("Delete $count chats?", "대화 ${count}개를 지울까요?"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Text(
@@ -508,7 +508,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     shorten = null
                     scope.launch { settings.setRetentionDays(days) }
-                }) { Text(tr("Delete and change", "지우고 바꾸기"), color = c.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+                }) { Text(tr("Delete and change", "지우고 바꾸기"), color = c.danger, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
             },
             dismissButton = {
                 TextButton(onClick = { shorten = null }) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
@@ -611,7 +611,7 @@ private fun StyleDialog(initial: Personalization, onSave: (Personalization) -> U
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(tr("Tone and name", "말투와 호칭"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -627,7 +627,7 @@ private fun StyleDialog(initial: Personalization, onSave: (Personalization) -> U
             TextButton(onClick = {
                 onSave(initial.copy(callName = name.trim(), polite = polite, length = length))
                 onDismiss()
-            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
@@ -642,7 +642,7 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(tr("Tell me about you", "나에 대해 알려주기"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -669,7 +669,7 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
             TextButton(onClick = {
                 onSave(text.trim())
                 onDismiss()
-            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
@@ -744,7 +744,7 @@ private fun AccountCard(
         AlertDialog(
             onDismissRequest = { planWelcome = false },
             containerColor = c.surface,
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(16.dp),
             title = { Text(tr("You're using your ChatGPT plan", "ChatGPT 요금제를 사용하고 있어요"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Text(
@@ -757,7 +757,7 @@ private fun AccountCard(
         )
     }
 
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .fillMaxWidth()
@@ -943,7 +943,7 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
     }
     val (hosted, onPhone) = com.phoneuse.app.CompatibleEndpoints.PRESETS.partition { it.needsKey }
     for ((title, group) in listOf(tr("Online services", "온라인 서비스") to hosted, tr("On this phone or the LAN", "이 폰·LAN에서 실행") to onPhone)) {
-        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (p in group) {
                 val on = p == preset
@@ -1053,7 +1053,7 @@ private fun Section(title: String) {
 
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape),
         content = content,
@@ -1115,7 +1115,7 @@ private fun PermissionsPage(permissions: List<PermissionStatus>, onBack: () -> U
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Phone permissions", "폰 권한"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Phone permissions", "폰 권한"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -1147,7 +1147,7 @@ private fun <T> ChoiceDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1216,7 +1216,7 @@ private fun LockRow(title: String, first: Boolean = false) {
             tr("Always", "항상"),
             Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
             fontSize = 11.5.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = c.textSub,
         )
     }

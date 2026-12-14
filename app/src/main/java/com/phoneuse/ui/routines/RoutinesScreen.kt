@@ -123,7 +123,7 @@ fun RoutinesScreen(
     ) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Routines", "루틴"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(tr("Routines", "루틴"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             IconBtn(PuIcons.Plus, tr("New routine", "새 루틴"), { editing = RoutineDraft() })
         }
         LazyColumn(
@@ -233,7 +233,7 @@ private fun SentenceBox(value: String, onChange: (String) -> Unit, onMake: () ->
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(tr("Create", "만들기"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
+            Text(tr("Create", "만들기"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.onPrimary)
         }
     }
 }
@@ -241,7 +241,7 @@ private fun SentenceBox(value: String, onChange: (String) -> Unit, onMake: () ->
 @Composable
 private fun Suggestion(t: RoutineTemplate, onMake: () -> Unit, onDismiss: () -> Unit) {
     val c = pu
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(c.accentSoft).border(1.dp, c.accentBorder, shape).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -266,7 +266,7 @@ private fun RoutineRow(
 ) {
     val c = pu
     val context = LocalContext.current
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     val unsupported = r.trigger is Trigger.Place && !placesOk
     Column(
         Modifier
@@ -280,7 +280,7 @@ private fun RoutineRow(
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 WhenLine(r.trigger, context)
-                Text(r.title, Modifier.padding(top = 2.dp, bottom = 6.dp), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                Text(r.title, Modifier.padding(top = 2.dp, bottom = 6.dp), fontSize = 15.5.sp, fontWeight = FontWeight.Bold, color = c.text)
                 ActTags(RoutineText.steps(r.action) { appLabel(context, it) }.map { it.text } + RoutineText.conditionChips(r.conditions))
             }
             Spacer(Modifier.width(12.dp))
@@ -325,11 +325,11 @@ private fun WhenLine(t: Trigger, context: Context) {
     val c = pu
     if (t is Trigger.Time) {
         Row {
-            Text(RoutineText.clock(t.hour, t.minute), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub, style = MonoStyle)
-            Text(" · ${RoutineText.days(t.days)}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+            Text(RoutineText.clock(t.hour, t.minute), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub, style = MonoStyle)
+            Text(" · ${RoutineText.days(t.days)}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
         }
     } else {
-        Text(RoutineText.whenText(t) { appLabel(context, it) }, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+        Text(RoutineText.whenText(t) { appLabel(context, it) }, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
     }
 }
 
@@ -348,7 +348,7 @@ private fun TemplateRow(t: RoutineTemplate, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(t.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+            Text(t.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text)
             Text(t.description, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Text(tr("Add", "추가"), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.text)

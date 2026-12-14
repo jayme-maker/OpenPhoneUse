@@ -91,7 +91,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, color: Color = pu.
                                 item.number.toString(),
                                 Modifier.width(22.dp),
                                 fontFamily = PlexMono,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = 14.5.sp,
                                 lineHeight = 23.sp,
                                 color = c.accentText,
@@ -155,7 +155,7 @@ private fun TableBlock(table: MdBlock.Table, color: Color) {
         Layout(
             content = {
                 for (cell in table.header) {
-                    Text(cell.toAnnotated(c), fontSize = 12.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+                    Text(cell.toAnnotated(c), fontSize = 12.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 }
                 Box(Modifier.background(c.lineSoft))
                 for (row in table.rows) {

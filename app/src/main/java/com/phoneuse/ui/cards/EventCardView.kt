@@ -58,8 +58,8 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
-                        Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
+                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.onPrimary)
+                        Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = c.onPrimary)
                         Text(if (Lang.korean) "${start.monthValue}월" else start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
                     }
                 }
@@ -112,7 +112,7 @@ private fun FieldRow(key: String, value: String) {
 @Composable
 private fun ConflictBox(card: EventCard, start: LocalDateTime?, end: LocalDateTime?, onAction: (CardAction) -> Unit) {
     val c = pu
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     val first = card.conflicts.first()
     Column(
         Modifier
@@ -126,7 +126,7 @@ private fun ConflictBox(card: EventCard, start: LocalDateTime?, end: LocalDateTi
         Text(
             if (card.conflicts.size == 1) tr("You have “${first.title}” at the same time", "같은 시간에 ‘${first.title}’ 일정이 있어요") else tr("You have ${card.conflicts.size} events at the same time", "같은 시간에 일정 ${card.conflicts.size}개가 있어요"),
             fontSize = 14.5.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = c.money,
         )
         val cs = parseIso(first.start)

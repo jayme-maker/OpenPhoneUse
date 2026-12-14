@@ -54,12 +54,12 @@ fun RiskCategory.look(c: PuColors): CategoryLook = when (this) {
     RiskCategory.CHANGE -> CategoryLook(PuIcons.Gear, c.accentText, c.accentSoft, c.accentBorder, false)
 }
 
-/** The floating card shell: white, 22dp corners, soft shadow. */
+/** The floating card shell: white, 16dp corners, soft shadow. */
 @Composable
 fun CardShell(
     modifier: Modifier = Modifier,
     border: Color = pu.line,
-    radius: Dp = 22.dp,
+    radius: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)

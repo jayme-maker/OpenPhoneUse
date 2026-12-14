@@ -134,7 +134,7 @@ private fun PlaceRow(index: Int, place: Place, selected: Boolean, onSelect: () -
                 Text(
                     place.name,
                     fontSize = 15.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = pu.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -182,13 +182,13 @@ private fun PlaceMeta(place: Place, selected: Boolean) {
                         fontFamily = MonoStyle.fontFamily,
                         fontFeatureSettings = MonoStyle.fontFeatureSettings,
                         color = if (selected) c.text else c.textSub,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                     ),
                 ) { append(distance) }
             }
             if (distance != null && status != null) append(" · ")
             if (status != null) {
-                withStyle(SpanStyle(color = if (open) c.success else c.textSub, fontWeight = if (open) FontWeight.SemiBold else FontWeight.Normal)) {
+                withStyle(SpanStyle(color = if (open) c.success else c.textSub, fontWeight = if (open) FontWeight.Bold else FontWeight.Normal)) {
                     append(status)
                 }
             }
@@ -253,7 +253,7 @@ private fun FullMap(
                     card.title,
                     Modifier.clip(RoundedCornerShape(12.dp)).background(pu.surface).padding(horizontal = 12.dp, vertical = 8.dp),
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = pu.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

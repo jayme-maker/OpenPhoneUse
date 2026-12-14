@@ -152,7 +152,7 @@ fun MiniView(
     onAutoShow: (Boolean) -> Unit,
 ) {
     val c = pu
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(16.dp)
     val card = state.card
     val border = if (card is DockCard.Confirm) card.category.look(c).border else c.line
     val folded = state.phase == AgentPhase.IDLE

@@ -76,7 +76,7 @@ fun ParcelCardView(card: ParcelCard, onAction: (CardAction) -> Unit, modifier: M
                     e.text,
                     Modifier.weight(1f),
                     fontSize = 13.sp,
-                    fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal,
                     color = if (i == 0) c.text else c.textSub,
                 )
                 Text(e.at, style = MonoStyle, fontSize = 13.sp, color = c.textSub)

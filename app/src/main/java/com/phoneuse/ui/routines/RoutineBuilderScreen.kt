@@ -174,7 +174,7 @@ fun RoutineBuilderScreen(
     ) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(PuIcons.Close, tr("Close", "닫기"), onClose)
-            Text(if (editingSaved != null) tr("Edit routine", "루틴 고치기") else tr("New routine", "새 루틴"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            Text(if (editingSaved != null) tr("Edit routine", "루틴 고치기") else tr("New routine", "새 루틴"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
             if (editingSaved != null) IconBtn(PuIcons.Trash, tr("Delete routine", "루틴 삭제"), { confirmDelete = true }) else Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -214,7 +214,7 @@ fun RoutineBuilderScreen(
                     val lat = d.lat
                     val lng = d.lng
                     Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(18.dp)),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.line, RoundedCornerShape(16.dp)),
                     ) {
                         if (lat != null && lng != null) RadiusMap(lat, lng, d.radiusM, Modifier.fillMaxWidth().height(128.dp))
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

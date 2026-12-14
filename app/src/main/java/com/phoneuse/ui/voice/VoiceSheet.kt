@@ -65,7 +65,7 @@ fun VoiceSheet(voice: VoiceInput, autoStart: Boolean, onDismiss: () -> Unit) {
             enter = fadeIn(tween(200)) + slideInVertically(tween(260)) { it / 3 },
             exit = fadeOut(tween(150)) + slideOutVertically(tween(150)) { it / 3 },
         ) {
-            val shape = RoundedCornerShape(28.dp)
+            val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
                     .padding(8.dp)

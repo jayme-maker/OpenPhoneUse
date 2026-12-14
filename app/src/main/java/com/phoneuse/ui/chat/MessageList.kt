@@ -354,7 +354,7 @@ private fun RememberedLine(memory: MemoryRef, kept: Boolean, onUndo: () -> Unit)
         Text(
             buildAnnotatedString {
                 append(if (kept) tr("Remembered · ", "기억했어요 · ") else tr("Memory undone · ", "기억 취소됨 · "))
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = if (kept) null else TextDecoration.LineThrough)) {
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, textDecoration = if (kept) null else TextDecoration.LineThrough)) {
                     append(memory.text)
                 }
             },
@@ -372,7 +372,7 @@ private fun RememberedLine(memory: MemoryRef, kept: Boolean, onUndo: () -> Unit)
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("Undo", "취소"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pu.memory)
+                Text(tr("Undo", "취소"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pu.memory)
             }
         }
     }
@@ -394,7 +394,7 @@ private fun ForgottenLine(memory: ForgottenMemory, restored: Boolean, onRestore:
         Text(
             buildAnnotatedString {
                 append(if (restored) tr("Restored · ", "되돌렸어요 · ") else tr("Forgot · ", "잊었어요 · "))
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = if (restored) null else TextDecoration.LineThrough)) {
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, textDecoration = if (restored) null else TextDecoration.LineThrough)) {
                     append(memory.text)
                 }
             },
@@ -412,7 +412,7 @@ private fun ForgottenLine(memory: ForgottenMemory, restored: Boolean, onRestore:
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("Restore", "되돌리기"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pu.memory)
+                Text(tr("Restore", "되돌리기"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pu.memory)
             }
         }
     }

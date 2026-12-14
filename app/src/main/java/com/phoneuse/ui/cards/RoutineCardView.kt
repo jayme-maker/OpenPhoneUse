@@ -61,8 +61,8 @@ fun RoutineCardView(card: RoutineCard, onAction: (CardAction) -> Unit, modifier:
         CardBox(padding = PaddingValues(0.dp), label = tr("Routine preview ${routine.title}", "루틴 미리보기 ${routine.title}")) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
                 Text(tr("New routine", "새 루틴"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
-                Text(RoutineText.whenText(routine.trigger), Modifier.padding(top = 6.dp), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
-                Text(routine.title, Modifier.padding(top = 2.dp), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                Text(RoutineText.whenText(routine.trigger), Modifier.padding(top = 6.dp), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                Text(routine.title, Modifier.padding(top = 2.dp), fontSize = 15.5.sp, fontWeight = FontWeight.Bold, color = c.text)
             }
             val place = routine.trigger as? Trigger.Place
             if (place != null) {

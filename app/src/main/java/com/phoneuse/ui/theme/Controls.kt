@@ -95,7 +95,7 @@ fun StopCircle(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** The boards' switch: [width]×[height], filled with the text colour when on. */
+/** The iOS switch: [width]×[height], green when on and grey when off, a white knob under a soft shadow. */
 @Composable
 fun PuSwitch(
     checked: Boolean,
@@ -107,7 +107,7 @@ fun PuSwitch(
     enabled: Boolean = true,
 ) {
     val knob = height - 6.dp
-    val bg by animateColorAsState(if (checked) pu.primary else pu.switchOff, label = "switchBg")
+    val bg by animateColorAsState(if (checked) pu.success else pu.switchOff, label = "switchBg")
     val x by animateDpAsState(if (checked) width - knob - 3.dp else 3.dp, label = "switchKnob")
     Box(
         modifier
@@ -121,8 +121,9 @@ fun PuSwitch(
             Modifier
                 .offset(x = x, y = 3.dp)
                 .size(knob)
+                .shadow(1.5.dp, CircleShape, ambientColor = Color(0x30000000), spotColor = Color(0x30000000))
                 .clip(CircleShape)
-                .background(if (checked) pu.onPrimary else Color.White),
+                .background(Color.White),
         )
     }
 }
@@ -182,7 +183,7 @@ fun FastTag(modifier: Modifier = Modifier) {
             .padding(horizontal = 6.dp, vertical = 2.dp),
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         color = pu.accentText,
     )
 }
@@ -222,7 +223,7 @@ fun PuButton(
         if (loading) {
             CircularProgressIndicator(Modifier.size(20.dp), color = fg, strokeWidth = 2.dp)
         } else {
-            Text(text, fontSize = fontSize.sp, fontWeight = FontWeight.Medium, color = fg, textAlign = TextAlign.Center, maxLines = maxLines)
+            Text(text, fontSize = fontSize.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center, maxLines = maxLines)
         }
     }
 }

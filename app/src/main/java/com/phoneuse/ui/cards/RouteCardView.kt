@@ -45,13 +45,13 @@ fun RouteCardView(card: RouteCard, onAction: (CardAction) -> Unit, modifier: Mod
         CardBox(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), label = tr("Departure time", "출발 시간")) {
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(tr("Leave at this time", "이때 나가면 돼요"), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
-                    Text(card.departAt, style = MonoStyle, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp, color = c.text)
+                    Text(tr("Leave at this time", "이때 나가면 돼요"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                    Text(card.departAt, style = MonoStyle, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.5).sp, color = c.text)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Row {
                         Text(tr("Arrive ", "도착 "), fontSize = 13.sp, color = c.textSub)
-                        Text(card.arriveAt, style = MonoStyle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                        Text(card.arriveAt, style = MonoStyle, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = c.text)
                     }
                     if (card.summary.isNotBlank()) Text(card.summary, fontSize = 13.sp, color = c.textSub)
                 }
@@ -88,7 +88,7 @@ private fun lineColor(kind: String, c: PuColors): Color = if (kind == "walk") c.
 private fun LegRow(at: String, title: String, detail: String, dot: Color, line: Color?, dashed: Boolean, last: Boolean) {
     val c = pu
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        Text(at, Modifier.width(48.dp).padding(top = 1.dp), style = MonoStyle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+        Text(at, Modifier.width(48.dp).padding(top = 1.dp), style = MonoStyle, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = c.text)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.width(20.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
@@ -114,7 +114,7 @@ private fun LegRow(at: String, title: String, detail: String, dot: Color, line: 
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).padding(bottom = if (last) 12.dp else 14.dp)) {
-            Text(title, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+            Text(title, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = c.text)
             if (detail.isNotBlank()) Text(detail, Modifier.padding(top = 2.dp), fontSize = 12.5.sp, color = c.textSub)
         }
     }

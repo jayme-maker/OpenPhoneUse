@@ -112,7 +112,7 @@ fun DrawerContent(
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr("Routines", "루틴"), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                Text(tr("Routines", "루틴"), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text)
                 Text("$routinesOn", fontSize = 13.sp, color = c.textSub, style = com.phoneuse.ui.theme.MonoStyle)
             }
         }
@@ -227,11 +227,11 @@ fun DeleteDialog(title: String, body: String, confirm: String, onConfirm: () -> 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = { Text(body, fontSize = 14.5.sp, lineHeight = 21.sp, color = c.text2) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirm, color = c.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+            TextButton(onClick = onConfirm) { Text(confirm, color = c.danger, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }

@@ -71,7 +71,7 @@ fun NudgeCards(nudges: List<SentNudge>, now: Long, onAction: (SentNudge, NudgeAc
 private fun NudgeCard(sent: SentNudge, now: Long, onAction: (SentNudge, NudgeAction) -> Unit, onClose: (SentNudge) -> Unit) {
     val c = pu
     val n = sent.nudge
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     val marked = n.kind == NudgeKind.ANNIVERSARY
     Row(
         Modifier
@@ -85,12 +85,12 @@ private fun NudgeCard(sent: SentNudge, now: Long, onAction: (SentNudge, NudgeAct
         if (marked) Box(Modifier.width(4.dp).fillMaxHeight().background(c.accent))
         Column(Modifier.weight(1f).padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(n.kind.label, Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (marked) c.accentText else c.textSub)
+                Text(n.kind.label, Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (marked) c.accentText else c.textSub)
                 Text(sentAt(sent.sentAt, now), style = MonoStyle, fontSize = 12.sp, color = c.textSub)
                 IconBtn(PuIcons.Close, tr("Close", "닫기"), { onClose(sent) }, tint = c.textSub, iconSize = 16.dp)
             }
             Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(n.title, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                Text(n.title, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = c.text)
                 if (n.body.isNotBlank()) Text(n.body, fontSize = 13.5.sp, lineHeight = 20.sp, color = c.textSub)
                 if (n.actions.isNotEmpty()) {
                     Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -115,7 +115,7 @@ private fun NudgeButton(label: String, primary: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (primary) c.onPrimary else c.text, maxLines = 1)
+        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (primary) c.onPrimary else c.text, maxLines = 1)
     }
 }
 

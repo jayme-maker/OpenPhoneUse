@@ -182,7 +182,7 @@ fun MemoryScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack != null) IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack) else Spacer(Modifier.width(44.dp))
-                Text(tr("Memory", "메모리"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+                Text(tr("Memory", "메모리"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
                 IconBtn(PuIcons.Plus, tr("Add memory", "기억 추가"), { adding = true })
             }
         }
@@ -286,7 +286,7 @@ private fun Header(count: Int, newThisWeek: Int, memoryOn: Boolean, wide: Boolea
                     Text(tr(" · $newThisWeek new this week", " · 이번 주 새로 ${newThisWeek}개"), fontSize = 13.sp, color = c.textSub)
                 }
             } else {
-                Text("$count", style = MonoStyle, fontSize = 30.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp, color = c.text)
+                Text("$count", style = MonoStyle, fontSize = 30.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, color = c.text)
                 Text(tr("Memories · $newThisWeek new this week", "기억하고 있는 것 · 이번 주 새로 ${newThisWeek}개"), fontSize = 13.sp, color = c.textSub)
             }
         }
@@ -315,7 +315,7 @@ private fun SmallButton(text: String, primary: Boolean, onClick: () -> Unit) {
         Text(
             text,
             fontSize = 13.sp,
-            fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = if (primary) FontWeight.Bold else FontWeight.Medium,
             color = if (primary) c.onPrimary else c.text,
         )
     }
@@ -439,7 +439,7 @@ private fun TinyButton(text: String, primary: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 12.5.sp, fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium, color = if (primary) c.onPrimary else c.text)
+        Text(text, fontSize = 12.5.sp, fontWeight = if (primary) FontWeight.Bold else FontWeight.Medium, color = if (primary) c.onPrimary else c.text)
     }
 }
 
@@ -458,7 +458,7 @@ private fun MemoryEditDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         title = { Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -489,7 +489,7 @@ private fun MemoryEditDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(text, kind) }, enabled = text.isNotBlank()) {
-                Text(tr("Save", "저장"), color = if (text.isNotBlank()) c.text else c.textSub, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text(tr("Save", "저장"), color = if (text.isNotBlank()) c.text else c.textSub, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }
         },
         dismissButton = {

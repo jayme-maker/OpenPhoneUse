@@ -1,0 +1,48 @@
+{"ok":true,"command":"get_screen","data":{"snapshot":"s5","complete":true,"truncated":false,"nodes_observed":45,"ref_form":"@s5:e<N>","app":"com.phoneuse","chain":[{"id":7,"type":"app","nodes":39},{"id":0,"type":"system","nodes":1},{"id":3,"type":"system","nodes":5}],"trace":[{"id":"s1","ms":0,"change":{"added":22,"gone":0,"moved":0}},{"id":"s2","ms":45289,"change":{"added":19,"gone":19,"moved":0}},{"id":"s3","ms":48623,"change":{"added":2,"gone":1,"moved":4}},{"id":"s4","ms":103060,"change":{"added":21,"gone":20,"moved":3}},{"id":"s5","ms":124570,"change":{"added":40,"gone":19,"moved":5}}]}}
+# Screen
+app: com.phoneuse | screen 1080x2400 | list continues below (more-below): scroll to see the rest
+[1] Button "Back" clickable (74,220) @s5:e1
+[2] TextView "Settings" (540,220) @s5:e2
+[3] ScrollView "OpenAI-compatible API Any server with an OpenAI-style API: pick one below or ..." scrollable more-below (540,1341) @s5:e3
+[4] View "ChatGPT subscription" clickable unchecked (314,431) @s5:e4
+[5] View "OpenAI API key" clickable unchecked (765,431) @s5:e5
+[6] View "Claude" clickable unchecked (202,590) @s5:e6
+[7] View "Grok" clickable unchecked (428,590) @s5:e7
+[8] View "Gemini" clickable unchecked (653,590) @s5:e8
+[9] View "Other" checked (878,590) @s5:e9
+[10] Button "OpenRouter" clickable (211,1082) @s5:e10
+[11] Button "Groq" clickable (424,1076) @s5:e11
+[12] Button "Mistral" clickable (597,1082) @s5:e12
+[13] Button "Together" clickable (800,1082) @s5:e13
+[14] Button "DeepSeek" clickable (194,1191) @s5:e14
+[15] Button "Cerebras" clickable (424,1197) @s5:e15
+[16] Button "Fireworks" clickable (653,1197) @s5:e16
+[17] Button "Kimi" clickable (846,1191) @s5:e17
+[18] Button "Z.ai (GLM)" clickable (197,1312) @s5:e18
+[19] Button "Qwen" clickable (403,1306) @s5:e19
+[20] Button "MiniMax" clickable (594,1312) @s5:e20
+[21] Button "Hugging Face" clickable (845,1312) @s5:e21
+[22] Button "NVIDIA" clickable (175,1421) @s5:e22
+[23] Button "SambaNova" clickable (410,1427) @s5:e23
+[24] Button "DeepInfra" clickable (664,1427) @s5:e24
+[25] Button "Nebius" clickable (878,1427) @s5:e25
+[26] Button "SiliconFlow" clickable (207,1536) @s5:e26
+[27] Button "Cohere" clickable (435,1542) @s5:e27
+[28] Button "Upstage" clickable (636,1542) @s5:e28
+[29] Button "CLOVA Studio" clickable (223,1657) @s5:e29
+[30] Button "ccswitch (emulator)" clickable (273,1883) @s5:e30
+[31] Button "ccswitch (LAN)" clickable (629,1883) @s5:e31
+[32] Button "Ollama" clickable (884,1883) @s5:e32
+[33] Button "LM Studio" clickable (193,1998) @s5:e33
+[34] Button "vLLM" clickable (391,1998) @s5:e34
+[35] Button "llama.cpp" clickable (590,1998) @s5:e35
+[36] Button "Jan" clickable (778,1998) @s5:e36
+[37] EditText "http://10.0.2.2:15721/" clickable editable (540,2138) @s5:e37
+[38] EditText "" clickable editable password (540,2286) @s5:e38
+[39] View "" clickable (540,2385) @s5:e39
+[40] FrameLayout "location in use." (1053,68) @s5:e40
+[41] TextView "5:23" (204,70) @s5:e41
+[42] ImageView "Security & privacy notification:" (291,70) @s5:e42
+[43] FrameLayout "T-Mobile, signal full." (827,70) @s5:e43
+[44] ImageView "Wifi signal full." (887,70) @s5:e44
+[45] View "Battery charging, 100 percent." (956,70) @s5:e45

@@ -61,7 +61,7 @@ fun ResultsCardView(card: ResultsCard, onAction: (CardAction) -> Unit, modifier:
                 card.title,
                 Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp),
                 fontSize = 12.5.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = c.textSub,
             )
             card.items.forEachIndexed { i, item ->
@@ -74,7 +74,7 @@ fun ResultsCardView(card: ResultsCard, onAction: (CardAction) -> Unit, modifier:
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(item.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                        Text(item.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
                         item.subtitle?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = c.textSub) }
                         item.meta?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 12.5.sp, color = c.text) }
                     }
@@ -126,7 +126,7 @@ fun DraftCardView(card: DraftCard, onAction: (CardAction) -> Unit, modifier: Mod
                     Text(tr("${card.body.codePointCount(0, card.body.length)} chars", "${card.body.codePointCount(0, card.body.length)}자"), fontSize = 12.sp, color = c.textSub)
                 }
                 card.subject?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                    Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
                 }
                 Text(card.body, fontSize = 15.sp, lineHeight = 25.5.sp, color = c.text)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -172,7 +172,7 @@ private fun DigestGroupBox(group: DigestGroup, onAction: (CardAction) -> Unit) {
         "muted" -> c.textSub
         else -> c.text
     }
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     val line = c.line
     Column(
         Modifier
@@ -213,7 +213,7 @@ private fun DigestGroupBox(group: DigestGroup, onAction: (CardAction) -> Unit) {
                 Column(Modifier.weight(1f)) {
                     if (item.who != null || item.at != null) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            item.who?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.text) }
+                            item.who?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text) }
                             item.at?.let { Text(it, style = MonoStyle, fontSize = 12.sp, color = c.textSub) }
                         }
                     }
@@ -241,11 +241,11 @@ fun StatCardView(card: StatCard, modifier: Modifier = Modifier) {
     CardBox(modifier, label = card.label) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(card.label, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
-                Text(card.value, style = MonoStyle, fontSize = 30.sp, lineHeight = 33.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp, color = c.text)
+                Text(card.label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                Text(card.value, style = MonoStyle, fontSize = 30.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, color = c.text)
             }
             card.delta?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MonoStyle, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.accentText, textAlign = TextAlign.End)
+                Text(it, style = MonoStyle, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.accentText, textAlign = TextAlign.End)
             }
         }
         if (card.bars.isNotEmpty()) {
@@ -284,7 +284,7 @@ fun StatCardView(card: StatCard, modifier: Modifier = Modifier) {
                         Modifier.weight(1f),
                         fontSize = 11.5.sp,
                         textAlign = TextAlign.Center,
-                        fontWeight = if (i == top) FontWeight.SemiBold else FontWeight.Normal,
+                        fontWeight = if (i == top) FontWeight.Bold else FontWeight.Normal,
                         color = if (i == top) c.text else c.textSub,
                         maxLines = 1,
                     )

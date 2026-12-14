@@ -231,7 +231,7 @@ fun VoiceCaption(state: VoiceState, idleTitle: String, idleHint: String, modifie
     Column(modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         when (state.phase) {
             VoicePhase.IDLE -> {
-                Text(idleTitle, Modifier.fillMaxWidth(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = align)
+                Text(idleTitle, Modifier.fillMaxWidth(), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = align)
                 Text(idleHint, Modifier.fillMaxWidth(), fontSize = 13.5.sp, color = c.textSub, textAlign = align)
             }
             VoicePhase.ERROR -> VoiceErrorText(state, fontSize = 14.5f, align = align)
@@ -244,7 +244,7 @@ fun VoiceCaption(state: VoiceState, idleTitle: String, idleHint: String, modifie
                     Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                     fontSize = 15.sp,
                     lineHeight = 21.sp,
-                    fontWeight = if (state.partial.isEmpty()) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (state.partial.isEmpty()) FontWeight.Bold else FontWeight.Normal,
                     color = c.text,
                     textAlign = align,
                     maxLines = 4,

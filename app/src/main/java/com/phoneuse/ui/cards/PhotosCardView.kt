@@ -109,7 +109,7 @@ fun PhotosCardView(card: PhotosCard, onAction: (CardAction) -> Unit, modifier: M
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f)) {
-                Text(tr("${selected.size}", "${selected.size}장"), style = MonoStyle, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+                Text(tr("${selected.size}", "${selected.size}장"), style = MonoStyle, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = c.text)
                 Text(tr(" selected", " 선택됨"), fontSize = 13.5.sp, color = c.textSub)
             }
             val all = shown.all { it in selectedSet }
@@ -120,7 +120,7 @@ fun PhotosCardView(card: PhotosCard, onAction: (CardAction) -> Unit, modifier: M
                     .clickable(role = Role.Button) { selected = if (all) selected - shown.toSet() else (selected + shown).distinct() }
                     .padding(horizontal = 4.dp, vertical = 6.dp),
                 fontSize = 13.5.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = c.accentText,
             )
         }
@@ -189,7 +189,7 @@ private fun MoreTile(more: Int, onClick: () -> Unit) {
             .semantics { contentDescription = tr("Show $more more", "나머지 ${more}장 더 보기") },
         contentAlignment = Alignment.Center,
     ) {
-        Text("+$more", style = MonoStyle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = pu.onPrimary)
+        Text("+$more", style = MonoStyle, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = pu.onPrimary)
     }
 }
 

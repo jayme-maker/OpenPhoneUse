@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
@@ -88,10 +89,7 @@ import com.phoneuse.ui.theme.SendCircle
 import com.phoneuse.ui.theme.pu
 import kotlinx.coroutines.delay
 
-/** The agent-activity blue stays the same in light and dark (OverlayRunning board). */
-private val GlowEdge = Color(0xFFE4572E)
-private val GlowSoft = Color(0xFFF08A66)
-private val Halo = Color(0xFFE4572E)
+/** The border glow and the status dot's halo follow the accent; the fading rings draw the accent lightened. */
 
 private const val GLOW_STEPS = 24
 private const val CORNER_DP = 36f
@@ -112,15 +110,16 @@ fun BorderGlow(phase: AgentPhase) {
     } else {
         null
     }
+    val c = pu
     Box(
         Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = animated?.value ?: 0.75f }
-            .drawBehind { drawInnerGlow() },
+            .drawBehind { drawInnerGlow(c.accent, lerp(c.accent, Color.White, 0.35f)) },
     )
 }
 
-private fun DrawScope.drawInnerGlow() {
+private fun DrawScope.drawInnerGlow(edgeColor: Color, softColor: Color) {
     val edge = EDGE_DP.dp.toPx()
     val glow = GLOW_DP.dp.toPx()
     val corner = CORNER_DP.dp.toPx()
@@ -130,7 +129,7 @@ private fun DrawScope.drawInnerGlow() {
         val inset = edge + i * stepPx + stepPx / 2
         val falloff = 1f - i / GLOW_STEPS.toFloat()
         drawRoundRect(
-            color = GlowSoft.copy(alpha = 0.32f * falloff * falloff),
+            color = softColor.copy(alpha = 0.32f * falloff * falloff),
             topLeft = Offset(inset, inset),
             size = Size(size.width - 2 * inset, size.height - 2 * inset),
             cornerRadius = CornerRadius((corner - inset).coerceAtLeast(0f)),
@@ -138,7 +137,7 @@ private fun DrawScope.drawInnerGlow() {
         )
     }
     drawRoundRect(
-        color = GlowEdge,
+        color = edgeColor,
         topLeft = Offset(edge / 2, edge / 2),
         size = Size(size.width - edge, size.height - edge),
         cornerRadius = CornerRadius(corner),
@@ -227,10 +226,10 @@ fun DockContent(
     val c = pu
     val border = when (card) {
         is DockCard.Confirm -> card.category.look(c).border
-        null -> if (c.dark) c.line else Color(0xFFF6DCD1)
+        null -> if (c.dark) c.line else c.accentBorder
         else -> c.line
     }
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(16.dp)
 
     Box(
         Modifier
@@ -309,7 +308,7 @@ internal fun phaseLabel(phase: AgentPhase): String = when (phase) {
 @Composable
 private fun CompactDock(phase: AgentPhase, onExpand: () -> Unit, onStop: () -> Unit) {
     val c = pu
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier
             .fillMaxWidth()
@@ -404,7 +403,7 @@ internal fun StatusDot(live: Boolean) {
         0.16f
     }
     Box(Modifier.size(19.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(19.dp).clip(CircleShape).background(Halo.copy(alpha = halo)))
+        Box(Modifier.size(19.dp).clip(CircleShape).background(pu.accent.copy(alpha = halo)))
         Box(Modifier.size(9.dp).clip(CircleShape).background(pu.text))
     }
 }

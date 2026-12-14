@@ -94,10 +94,10 @@ private fun ParcelTile(t: TodayTile.Parcels, onClick: () -> Unit, modifier: Modi
     val c = pu
     Tile(modifier, onClick, tr("Ask where my parcel is", "택배 어디쯤 왔는지 묻기")) {
         Row(Modifier.fillMaxWidth()) {
-            Text(tr("Parcels", "택배"), Modifier.weight(1f), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+            Text(tr("Parcels", "택배"), Modifier.weight(1f), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
             Text(tr("${t.count}", "${t.count}개"), style = MonoStyle, fontSize = 12.5.sp, color = c.textSub)
         }
-        Text(t.line, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(t.line, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val current = BAR_STAGES.indexOf(t.stage).takeIf { it >= 0 } ?: if (t.stage == ParcelStage.PICKUP_READY) BAR_STAGES.lastIndex else -1
         if (current >= 0) {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -118,7 +118,7 @@ private fun ParcelTile(t: TodayTile.Parcels, onClick: () -> Unit, modifier: Modi
 private fun AlarmTile(t: TodayTile.Alarm, modifier: Modifier) {
     val c = pu
     Tile(modifier) {
-        Text(t.label, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+        Text(t.label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
         BigNumber(t.time)
         Text(tr("Alarm", "알람"), fontSize = 12.5.sp, color = c.textSub)
     }
@@ -130,15 +130,15 @@ private fun NotificationTile(t: TodayTile.Notifications, wide: Boolean, onClick:
     Tile(modifier, onClick, tr("Open notification summary", "알림 요약 열기")) {
         if (wide && t.reply > 0) {
             // Board UnfoldedHome: the replies alone, in the accent colour.
-            Text(tr("Needs reply", "답장 필요"), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+            Text(tr("Needs reply", "답장 필요"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
             BigNumber("${t.reply}", accent = true)
         } else {
-            Text(tr("Unread alerts", "안 읽은 알림"), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+            Text(tr("Unread alerts", "안 읽은 알림"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
             BigNumber("${t.unread}")
             Text(
                 if (t.reply > 0) tr("${t.reply} need${if (t.reply == 1) "s" else ""} reply →", "답장 필요 ${t.reply}개 →") else tr("View grouped →", "묶어서 보기 →"),
                 fontSize = 12.5.sp,
-                fontWeight = if (t.reply > 0) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (t.reply > 0) FontWeight.Bold else FontWeight.Normal,
                 color = if (t.reply > 0) c.accentText else c.textSub,
             )
         }
@@ -149,7 +149,7 @@ private fun NotificationTile(t: TodayTile.Notifications, wide: Boolean, onClick:
 private fun EventsTile(t: TodayTile.Events, onEvent: (TodayTile.Events.Item) -> Unit, modifier: Modifier) {
     val c = pu
     Tile(modifier, gap = 0) {
-        Text(tr("Upcoming", "남은 일정"), Modifier.padding(bottom = 8.dp), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
+        Text(tr("Upcoming", "남은 일정"), Modifier.padding(bottom = 8.dp), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
         for (item in t.items) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
             Row(
@@ -170,13 +170,13 @@ private fun EventsTile(t: TodayTile.Events, onEvent: (TodayTile.Events.Item) -> 
 private fun SpendingTile(t: TodayTile.Spending, modifier: Modifier) {
     val c = pu
     Tile(modifier, gap = 4) {
-        Text(t.label, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
-        Text(Money.format(t.total, t.currency), style = MonoStyle, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.8).sp, color = c.text)
+        Text(t.label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+        Text(Money.format(t.total, t.currency), style = MonoStyle, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp, color = c.text)
         t.diff?.let { diff ->
             Text(
                 tr("${TodaySummary.signed(diff, t.currency)} vs last month", "지난달보다 ${TodaySummary.signed(diff, t.currency)}"),
                 fontSize = 12.5.sp,
-                fontWeight = if (diff > 0) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (diff > 0) FontWeight.Bold else FontWeight.Normal,
                 color = if (diff > 0) c.accentText else c.textSub,
             )
         }
@@ -195,7 +195,7 @@ private val BAR_STAGES = listOf(ParcelStage.RECEIVED, ParcelStage.IN_TRANSIT, Pa
 @Composable
 private fun BigNumber(text: String, accent: Boolean = false) {
     val c = pu
-    Text(text, style = MonoStyle, fontSize = 30.sp, lineHeight = 33.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp, color = if (accent) c.accentText else c.text)
+    Text(text, style = MonoStyle, fontSize = 30.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, color = if (accent) c.accentText else c.text)
 }
 
 @Composable
@@ -207,7 +207,7 @@ private fun Tile(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = pu
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier
             .clip(shape)

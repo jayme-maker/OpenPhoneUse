@@ -19,7 +19,7 @@ import com.phoneuse.ui.theme.pu
 fun PermissionCardView(card: PermissionCard, onAction: (CardAction) -> Unit, modifier: Modifier = Modifier) {
     val c = pu
     CardBox(modifier, label = tr("${card.label} permission request", "${card.label} 권한 요청")) {
-        Text(tr("${card.label} permission needed", "${card.label} 권한이 필요해요"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
+        Text(tr("${card.label} permission needed", "${card.label} 권한이 필요해요"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text)
         Text(
             if (card.settings == PermissionCard.SETTINGS_NOTIFICATION_LISTENER) {
                 tr("Turn on OpenPhoneUse in Settings. When you come back, I'll pick up where I left off.", "설정 화면에서 OpenPhoneUse를 켜 주세요. 돌아오면 하던 일을 이어서 할게요.")

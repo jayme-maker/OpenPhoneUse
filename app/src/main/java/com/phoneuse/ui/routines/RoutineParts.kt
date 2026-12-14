@@ -175,7 +175,7 @@ internal fun InfoRow(label: String, value: String, note: String? = null, mono: B
             // so a long place name or a longer English note can't squeeze the label to one letter a line.
             Text(label, fontSize = 14.sp, color = pu.text, maxLines = 1, softWrap = false)
             Text(
-                value, Modifier.weight(1f).padding(start = 12.dp), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = pu.text,
+                value, Modifier.weight(1f).padding(start = 12.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pu.text,
                 style = if (mono) MonoStyle else TextStyle.Default, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End,
             )
             if (note != null) Text(" $note", fontSize = 12.sp, color = pu.textSub, maxLines = 1, softWrap = false)
