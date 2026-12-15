@@ -67,26 +67,25 @@ internal fun LicensesPage(onBack: () -> Unit, modifier: Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Open-source licenses", "오픈소스 라이선스"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
-            Spacer(Modifier.width(44.dp))
+            Text(tr("Open-source licenses", "오픈소스 라이선스"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
         }
         val list = notices
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
+                .padding(top = 6.dp, bottom = 24.dp),
         ) {
             Text(
                 tr(
                     "Nungil's own code is under the MIT License. This build also bundles the libraries below, each under its own license.",
                     "눈길의 코드는 MIT 라이선스예요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.",
                 ),
-                Modifier.padding(horizontal = 6.dp, vertical = 4.dp), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
             )
             if (list == null) return@Column
             if (list.libraries.isEmpty()) {
-                Text(tr("Couldn't load the list.", "목록을 불러오지 못했어요."), Modifier.padding(6.dp), fontSize = 14.sp, color = c.textSub)
+                Text(tr("Couldn't load the list.", "목록을 불러오지 못했어요."), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), fontSize = 14.sp, color = c.textSub)
                 return@Column
             }
             SectionTitle(tr("Libraries · ${list.libraries.size}", "라이브러리 · ${list.libraries.size}개"))
@@ -123,8 +122,8 @@ internal fun LicensesPage(onBack: () -> Unit, modifier: Modifier) {
 private fun SectionTitle(title: String) {
     Text(
         title,
-        Modifier.padding(start = 6.dp, end = 6.dp, top = 18.dp, bottom = 6.dp),
-        fontSize = 12.5.sp,
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 6.dp),
+        fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
         color = pu.textSub,
     )
@@ -144,14 +143,13 @@ private fun LibraryRow(lib: LicensedLibrary, first: Boolean, texts: List<License
     }
 }
 
-// Same look as the Settings groups, which are private to that file.
+// Same flat list look as the Settings groups, which are private to that file.
 @Composable
 private fun LicenseGroup(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape), content = content)
+    Column(Modifier.fillMaxWidth(), content = content)
 }
 
 @Composable
 private fun LicenseDivider(first: Boolean) {
-    if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(pu.lineSoft))
+    if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(pu.line))
 }

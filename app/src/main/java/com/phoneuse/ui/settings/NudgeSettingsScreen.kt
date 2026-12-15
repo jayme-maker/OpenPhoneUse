@@ -110,14 +110,13 @@ fun NudgeSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Proactive help", "알아서 챙기기"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
-            Spacer(Modifier.width(44.dp))
+            Text(tr("Proactive help", "알아서 챙기기"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
         }
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                .padding(top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -126,7 +125,7 @@ fun NudgeSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.text)) { append("$week") }
                     append(tr(" things, and I'll cut back on what you keep skipping.", "번 챙겼고, 계속 넘긴 건 알아서 줄여요."))
                 },
-                Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
                 fontSize = 13.sp,
                 lineHeight = 19.5.sp,
                 color = c.textSub,
@@ -156,7 +155,7 @@ fun NudgeSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     ) { on -> changed { system.prefs.setEnabled(kind, on) } }
                 }
             }
-            Text(tr("Do not disturb", "방해하지 않기"), Modifier.padding(start = 4.dp, top = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+            Text(tr("Do not disturb", "방해하지 않기"), Modifier.padding(start = 16.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = c.textSub)
             Group {
                 ValueLine(tr("Quiet hours", "조용한 시간"), quietLabel(quiet), first = true) { dialog = NudgeDialog.QUIET }
                 ValueLine(tr("Daily maximum", "하루 최대"), tr("${settings.maxPerDay}", "${settings.maxPerDay}개")) { dialog = NudgeDialog.MAX }
@@ -217,13 +216,12 @@ private fun LocationHint(onOpen: () -> Unit, onClose: () -> Unit) {
 
 @Composable
 private fun Group(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape)) { content() }
+    Column(Modifier.fillMaxWidth()) { content() }
 }
 
 @Composable
 private fun Divider(first: Boolean) {
-    if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(pu.lineSoft))
+    if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(pu.line))
 }
 
 @Composable

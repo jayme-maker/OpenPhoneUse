@@ -228,19 +228,17 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Settings", "설정"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
-            Spacer(Modifier.width(44.dp))
+            Text(tr("Settings", "설정"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
         }
 
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
+                .padding(top = 6.dp, bottom = 24.dp),
         ) {
+            Section(tr("Connection", "연결"))
             AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
-
-            Section("AI")
             Group {
                 // An OpenAI-compatible server has no default to follow: until one is picked there is nothing to show.
                 val modelValue = when {
@@ -252,21 +250,72 @@ fun SettingsScreen(
                 if (ModelProviders.supportsFast(account.mode)) SwitchRow(FAST_MODE_LABEL, tr("Faster answers, uses your plan or credits faster", "답이 빨라지고 요금제나 크레딧을 더 빨리 써요"), fast) { v -> scope.launch { settings.setFastMode(v) } }
                 ValueRow(REASONING_EFFORT_LABEL, EFFORT_OPTIONS.first { it.first == effort }.second, onClick = onOpenModelSheet)
                 SwitchRow(tr("Web search", "웹 검색"), tr("Looks things up on the web when needed and shows sources", "필요하면 웹에서 찾아보고 출처를 보여줘요"), webSearch) { v -> scope.launch { settings.setWebSearch(v) } }
-                SubRow(tr("Tone and name", "말투와 호칭"), styleSummary(memory.personalization), onClick = { styleDialog = true })
+                SubRow(tr("Connectors", "커넥터"), connectorsSummary.ifEmpty { tr("Google, Notion, MCP servers", "Google, Notion, MCP 서버") }, onClick = onOpenConnectors)
+            }
+
+            Section(tr("Permissions and checks", "권한과 확인"))
+            Group {
+                val missing = permissions.count { !it.granted }
+                ValueRow(
+                    tr("Phone permissions", "폰 권한"),
+                    if (missing == 0) tr("All allowed", "모두 허용") else tr("$missing needed", "${missing}개 필요"),
+                    onClick = { permissionsOpen = true },
+                    sub = tr("Accessibility, files, notifications, location", "접근성, 파일, 알림, 위치"),
+                    dot = if (missing == 0) c.success else c.accentText,
+                    first = true,
+                )
+                ValueRow(
+                    tr("Permission mode", "권한 모드"), label(PERMISSION_LABELS, permissionMode),
+                    onClick = { choice = Choice.PERMISSION },
+                )
+                ValueRow(
+                    tr("Approval memory", "승인 기억 범위"), label(SCOPE_LABELS, approvalScope),
+                    onClick = { choice = Choice.APPROVAL_SCOPE },
+                    sub = tr("In auto mode, how long one approval is remembered", "자동 모드에서 승인 한 번을 어디까지 기억할까요"),
+                )
+                // Money, security and deletion are the user's always-confirm scope.
+                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"))
+                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
+                LockRow(tr("Confirm before deleting", "삭제 전 확인"))
+                SwitchRow(
+                    tr("Confirm before sending messages", "메시지 보내기 전 확인"),
+                    tr("Asks before sending, calling or posting. Off: texts still confirm", "보내기·전화·게시 전에 물어봐요. 꺼도 문자는 확인해요"),
+                    confirmSend,
+                ) { v -> scope.launch { settings.setConfirmSend(v) } }
+                SwitchRow(
+                    tr("AI safety check", "AI 안전 검사"),
+                    tr("The AI watches the screen and asks before paying, sending or deleting", "AI가 화면을 보고 결제·전송·삭제 전에 확인받아요"),
+                    riskJudge,
+                ) { v -> scope.launch { settings.setRiskJudge(v) } }
+                SwitchRow(
+                    tr("Outside agent access", "외부 에이전트 연결"),
+                    tr("Lets outside agents use five phone tools over a local connection", "바깥 에이전트가 폰 도구 다섯을 이 폰 안의 주소로 쓰게 해요"),
+                    surfaceOn,
+                ) { v -> scope.launch { settings.setMcpSurface(v) } }
+                ValueRow(tr("Screen content sent to the model", "모델에 보내는 화면 내용"), label(SCREEN_LABELS, screenContent), onClick = { choice = Choice.SCREEN })
+                SwitchRow(UnderstandText.TITLE, UnderstandText.subtitle(account.mode), understand) { v ->
+                    scope.launch { UnderstandScheduler.setEnabled(context, v) }
+                }
+            }
+
+            Section(tr("Behavior", "동작"))
+            Group {
+                ValueRow(tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED }, first = true)
+                ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
+                SubRow(
+                    tr("Tone and name", "말투와 호칭"),
+                    styleSummary(memory.personalization),
+                    onClick = { styleDialog = true },
+                )
                 SubRow(
                     tr("Tell me about you", "나에 대해 알려주기"),
                     memory.personalization.about.trim().ifEmpty { tr("Job, where you live, interests", "직업, 사는 곳, 관심사") },
                     onClick = { aboutDialog = true },
                 )
-            }
-
-            Section(tr("Memory and history", "기억과 기록"))
-            Group {
                 SubRow(
                     tr("Manage memory", "메모리 관리"),
                     if (memory.enabled) tr("${memory.count} things remembered", "기억하고 있는 것 ${memory.count}개") else tr("Off · ${memory.count} things remembered", "꺼짐 · 기억하고 있는 것 ${memory.count}개"),
                     onClick = onOpenMemory,
-                    first = true,
                 )
                 SwitchRow(tr("Use memory", "기억 사용"), tr("Uses what it remembered when answering", "답할 때 기억해 둔 것을 참고해요"), memory.enabled) { v -> scope.launch { settings.setMemoryEnabled(v) } }
                 SwitchRow(
@@ -276,68 +325,11 @@ fun SettingsScreen(
                     enabled = memory.enabled,
                 ) { v -> scope.launch { settings.setAutoRemember(v) } }
                 ValueRow(tr("Keep chat history", "대화 기록 보관"), label(RETENTION_LABELS, retention), onClick = { choice = Choice.RETENTION })
-            }
-
-            Section(tr("Connections", "연결"))
-            Group {
-                SubRow(tr("Connectors", "커넥터"), connectorsSummary.ifEmpty { tr("Google, Notion, MCP servers", "Google, Notion, MCP 서버") }, onClick = onOpenConnectors, first = true)
-                val missing = permissions.count { !it.granted }
-                ValueRow(
-                    tr("Phone permissions", "폰 권한"),
-                    if (missing == 0) tr("All allowed", "모두 허용") else tr("$missing needed", "${missing}개 필요"),
-                    onClick = { permissionsOpen = true },
-                    sub = tr("Accessibility, files, notifications, location", "접근성, 파일, 알림, 위치"),
-                    dot = if (missing == 0) c.success else c.accentText,
-                )
-            }
-
-            Section(tr("Phone control", "폰 조작"))
-            Group {
-                // The permission mode (§3) and how far an approval is remembered (§2) come first: they decide
-                // which of the locks below still ask.
-                ValueRow(
-                    tr("Permission mode", "권한 모드"), label(PERMISSION_LABELS, permissionMode),
-                    onClick = { choice = Choice.PERMISSION }, first = true,
-                )
-                ValueRow(
-                    tr("Approval memory", "승인 기억 범위"), label(SCOPE_LABELS, approvalScope),
-                    onClick = { choice = Choice.APPROVAL_SCOPE },
-                    sub = tr("In auto mode, what the user approved once is not asked again", "자동 모드에서 한 번 승인한 것은 다시 묻지 않아요"),
-                )
-                // Money, security and deletion are the user's always-confirm scope.
-                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"))
-                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
-                LockRow(tr("Confirm before deleting", "삭제 전 확인"))
-                SwitchRow(
-                    tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                    tr("Asks before sending, calling, posting, changing alarms or wallpaper. Your own call, alarm or timer, and a text dictated word for word, go ahead. Off: SMS and outside-content tasks still confirm", "보내기·전화·게시 전, 알람·배경화면 변경 전에 물어봐요. 직접 요청한 전화·알람·타이머와 그대로 불러 준 문자는 묻지 않아요. 꺼도 SMS·외부 내용 작업은 확인해요"),
-                    confirmSend,
-                ) { v -> scope.launch { settings.setConfirmSend(v) } }
-                SwitchRow(
-                    tr("AI safety check", "AI 안전 검사"),
-                    tr("The AI judges from the screen whether a step pays, sends or deletes, and asks you then. Off: keyword checks only", "AI가 조작하면서 화면을 보고 결제·전송·삭제인지 직접 판단해 그때 확인을 받아요. 끄면 키워드 검사만 해요"),
-                    riskJudge,
-                ) { v -> scope.launch { settings.setRiskJudge(v) } }
-                SwitchRow(
-                    tr("Phone surface", "폰 표면"),
-                    tr("Puts the phone's tools on a loopback connection for outside agents; a send, a delete or a password field still asks on a card", "바깥 에이전트가 폰 도구 다섯을 루프백 접속으로 쓰게 해요 — 보내기·삭제·비밀번호 칸은 카드에서 물어봐요"),
-                    surfaceOn,
-                ) { v -> scope.launch { settings.setMcpSurface(v) } }
-                ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
-                ValueRow(tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED })
-            }
-
-            Section(tr("Notifications and routines", "알림과 루틴"))
-            Group {
-                SubRow(tr("Notification summary", "알림 요약"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요"), onClick = onOpenDigest, first = true)
+                SubRow(tr("Notification summary", "알림 요약"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요"), onClick = onOpenDigest)
                 SubRow(tr("Proactive help", "알아서 챙기기"), tr("Tells you before you ask · briefing, leaving, replies, anniversaries", "물어보기 전에 먼저 알려줘요 · 브리핑, 출발, 답장, 기념일"), onClick = onOpenNudges)
                 ValueRow(tr("Daily summary", "오늘 요약 받기"), summaryLabel(summaryMinute), onClick = { choice = Choice.SUMMARY }, mono = summaryMinute >= 0)
                 ValueRow(tr("Quiet hours", "방해하지 않는 시간"), quietLabel(quiet), onClick = { choice = Choice.QUIET }, mono = quiet.on)
-            }
-
-            Section(tr("Display and voice", "화면과 음성"))
-            Group {
-                ValueRow(tr("Theme", "테마"), THEME_OPTIONS.first { it.first == theme }.second, onClick = { themeDialog = true }, first = true)
+                ValueRow(tr("Theme", "테마"), THEME_OPTIONS.first { it.first == theme }.second, onClick = { themeDialog = true })
                 ValueRow(tr("Text size", "글자 크기"), label(FONT_LABELS, fontSize), onClick = { choice = Choice.FONT })
                 ValueRow(tr("On the unfolded screen", "펼친 화면에서"), label(UNFOLDED_LABELS, unfolded), onClick = { choice = Choice.UNFOLDED })
                 ValueRow(tr("Speak by voice", "음성으로 말하기"), label(VOICE_LABELS, voice), onClick = { choice = Choice.VOICE })
@@ -345,12 +337,17 @@ fun SettingsScreen(
                 SwitchRow(tr("Read answers aloud", "답 소리 내어 읽기"), tr("Reads the answer when a task finishes", "작업이 끝나면 답을 읽어 줘요"), readAloud) { v -> scope.launch { settings.setReadAloud(v) } }
             }
 
-            Section(tr("Privacy", "개인정보"))
+            Section(tr("About and your data", "정보와 내 데이터"))
             Group {
-                ValueRow(tr("Screen content sent to the model", "모델에 보내는 화면 내용"), label(SCREEN_LABELS, screenContent), onClick = { choice = Choice.SCREEN }, first = true)
-                SwitchRow(UnderstandText.TITLE, UnderstandText.subtitle(account.mode), understand) { v ->
-                    scope.launch { UnderstandScheduler.setEnabled(context, v) }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(tr("Version", "버전"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
+                    Text(BuildConfig.VERSION_NAME, style = MonoStyle, fontSize = 13.5.sp, color = c.textSub)
                 }
+                SubRow(tr("Open-source licenses", "오픈소스 라이선스"), tr("Libraries bundled in this app", "이 앱에 들어 있는 라이브러리"), onClick = { licensesOpen = true })
+                RowDivider(false)
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -387,18 +384,6 @@ fun SettingsScreen(
                 ) {
                     Text(tr("Delete all chats and memory", "모든 대화와 기억 삭제"), fontSize = 15.sp, color = c.danger)
                 }
-            }
-
-            Section(tr("About", "정보"))
-            Group {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(tr("Version", "버전"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
-                    Text(BuildConfig.VERSION_NAME, style = MonoStyle, fontSize = 13.5.sp, color = c.textSub)
-                }
-                SubRow(tr("Open-source licenses", "오픈소스 라이선스"), tr("Libraries bundled in this app", "이 앱에 들어 있는 라이브러리"), onClick = { licensesOpen = true })
             }
         }
     }
@@ -463,7 +448,7 @@ fun SettingsScreen(
             ) { v -> scope.launch { settings.setSummaryMinute(v) } }
             Choice.QUIET -> ChoiceDialog(
                 tr("Quiet hours", "방해하지 않는 시간"), QUIET_OPTIONS.map { it to quietLabel(it) }, if (quiet.on) quiet else QUIET_OPTIONS.first(), close,
-                note = tr("During this time, OpenPhoneUse notifications arrive without sound or vibration.", "이 시간에는 OpenPhoneUse 알림이 소리와 진동 없이 와요."),
+                note = tr("During this time, this app's notifications arrive without sound or vibration.", "이 시간에는 이 앱 알림이 소리와 진동 없이 와요."),
             ) { v -> scope.launch { settings.setQuietHours(v) } }
             Choice.FONT -> ChoiceDialog(tr("Text size", "글자 크기"), FONT_LABELS, fontSize, close) { v -> scope.launch { settings.setFontSize(v) } }
             Choice.UNFOLDED -> ChoiceDialog(tr("On the unfolded screen", "펼친 화면에서"), UNFOLDED_LABELS, unfolded, close) { v -> scope.launch { settings.setUnfoldedLayout(v) } }
@@ -482,15 +467,15 @@ fun SettingsScreen(
             Choice.PERMISSION -> ChoiceDialog(
                 tr("Permission mode", "권한 모드"), PERMISSION_LABELS, permissionMode, close,
                 note = tr(
-                    "Careful: the cards of today. Auto: reading, typing, opening apps and setting changes go without a card; sending, paying, deleting and security steps still ask, and an approval you gave once for the same contact, app and action is not asked again. Full: everything goes within the send and money limits; past them the card returns, every action is logged, and Stop still stops.",
-                    "보수: 오늘의 카드 그대로. 자동: 읽기·타이핑·앱 열기·설정 변경은 묻지 않아요 — 보내기·결제·삭제·보안 단계는 여전히 묻고, 같은 연락처·앱·액션은 한 번 승인하면 다시 묻지 않아요. full: 전송·금액 한도 안이면 전부 자동 — 한도 밖이면 카드가 돌아와요. 모든 액션은 기록되고 중단은 그대로 가능해요.",
+                    "Ask every time: ask before phone actions. Auto: reading, typing and opening apps go ahead; sending, paying and deleting still ask. All allowed: everything goes ahead within the send and money limits.",
+                    "매번 묻기: 폰 조작 전에 매번 물어요. 자동: 읽기·입력·앱 열기는 묻지 않고, 보내기·결제·삭제는 물어요. 전부 허용: 전송·금액 한도 안에서는 전부 자동으로 해요.",
                 ),
             ) { v -> scope.launch { settings.setPermissionMode(v) } }
             Choice.APPROVAL_SCOPE -> ChoiceDialog(
                 tr("Approval memory", "승인 기억 범위"), SCOPE_LABELS, approvalScope, close,
                 note = tr(
-                    "In auto mode, how long an approval (the card’s ㅇㅇ) is remembered: this task, while the app is open, or forever. A tainted conversation asks again whatever the scope.",
-                    "자동 모드에서 승인(카드의 ㅇㅇ)을 어디까지 기억할까: 이번 작업, 앱 켜진 동안, 영구. 외부 내용을 읽은 대화는 범위와 상관없이 다시 물어요.",
+                    "In auto mode, how long an approval is remembered: this task, while the app is open, or forever.",
+                    "자동 모드에서 승인 한 번을 어디까지 기억할까요: 이번 작업, 앱 켜진 동안, 영구.",
                 ),
             ) { v -> scope.launch { settings.setApprovalScope(v) } }
         }
@@ -760,15 +745,10 @@ private fun AccountCard(
         )
     }
 
-    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp)
-            .clip(shape)
-            .background(c.surface)
-            .border(1.dp, c.line, shape)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val choose: (AuthMode) -> Unit = { mode ->
@@ -1047,8 +1027,8 @@ private fun UsageSummary(onOpenUsage: () -> Unit) {
 private fun Section(title: String) {
     Text(
         title,
-        Modifier.padding(start = 6.dp, end = 6.dp, top = 18.dp, bottom = 6.dp),
-        fontSize = 12.5.sp,
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+        fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
         color = pu.textSub,
     )
@@ -1056,16 +1036,12 @@ private fun Section(title: String) {
 
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        Modifier.fillMaxWidth().clip(shape).background(pu.surface).border(1.dp, pu.line, shape),
-        content = content,
-    )
+    Column(Modifier.fillMaxWidth(), content = content)
 }
 
 @Composable
 private fun RowDivider(first: Boolean) {
-    if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(pu.lineSoft))
+    if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(pu.line))
 }
 
 /** A row with its current value on the right; [sub] goes under the title, [dot] before the value, [mono] for times. */
@@ -1118,14 +1094,13 @@ private fun PermissionsPage(permissions: List<PermissionStatus>, onBack: () -> U
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Phone permissions", "폰 권한"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, textAlign = TextAlign.Center)
-            Spacer(Modifier.width(44.dp))
+            Text(tr("Phone permissions", "폰 권한"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
         }
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
+                .padding(top = 6.dp, bottom = 24.dp),
         ) {
             Group {
                 permissions.forEachIndexed { i, p ->
@@ -1254,14 +1229,10 @@ private fun PermissionRow(p: PermissionStatus, first: Boolean, onOpen: () -> Uni
         if (hint != null && (!p.granted || p.key == PermissionKey.ASSISTANT)) {
             Text(
                 hint,
-                Modifier
-                    .padding(start = 28.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(c.sunken)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                Modifier.padding(start = 28.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
                 fontSize = 12.5.sp,
                 lineHeight = 18.sp,
-                color = c.text2,
+                color = c.textSub,
             )
         }
     }

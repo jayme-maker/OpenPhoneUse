@@ -24,9 +24,9 @@ val VOICE_LABELS get() = listOf(VoiceLanguage.KOREAN to "한국어", VoiceLangua
 val DICTATION_WAIT_LABELS get() = SettingsStore.DICTATION_WAIT_OPTIONS.map { it to tr("$it seconds", "${it}초") }
 val SCREEN_LABELS get() = listOf(ScreenContent.ALL to tr("Everything", "전부"), ScreenContent.TEXT_ONLY to tr("Text only", "글자만"))
 val PERMISSION_LABELS get() = listOf(
-    PermissionMode.CONSERVATIVE to tr("Careful", "보수"),
+    PermissionMode.CONSERVATIVE to tr("Ask every time", "매번 묻기"),
     PermissionMode.AUTO to tr("Auto", "자동"),
-    PermissionMode.FULL to tr("Full", "full"),
+    PermissionMode.FULL to tr("All allowed", "전부 허용"),
 )
 val SCOPE_LABELS get() = listOf(
     ApprovalScope.TASK to tr("This task", "이번 작업"),
