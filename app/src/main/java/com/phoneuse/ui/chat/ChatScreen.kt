@@ -46,8 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -67,7 +65,6 @@ import com.phoneuse.today.TodayLoader
 import com.phoneuse.today.TodaySummary
 import com.phoneuse.today.TodayTile
 import com.phoneuse.ui.home.runNudgeAction
-import com.phoneuse.ui.theme.FastTag
 import com.phoneuse.ui.theme.IconBtn
 import com.phoneuse.ui.theme.PuIcons
 import com.phoneuse.ui.theme.pu
@@ -85,7 +82,7 @@ enum class ChatPaneLayout {
 }
 
 /**
- * The chat screen: top bar (☰, model chip, 새 대화), the home screen or the conversation,
+ * The chat screen: a plain top bar (title, 대화 목록, 새 대화), the home screen or the conversation,
  * a question card when the agent asks, and the composer. Lays itself out above the keyboard.
  * The composer draft ([input]) is owned by the caller so it survives moving between layouts (fold/unfold).
  */
@@ -177,7 +174,8 @@ fun ChatScreen(
         if (progress) {
             ProgressHeader(onStop = { vm.stop() })
         } else {
-            TopBar(model, fast, showMenuButton, onMenu, onModelChip, onNewChat = { vm.newChat() })
+            // Model choice lives in Settings now; the header is just the title, the list button and new chat.
+            TopBar(showMenuButton, onMenu, onNewChat = { vm.newChat() })
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -312,11 +310,8 @@ fun ChatScreen(
 
 @Composable
 private fun TopBar(
-    model: String,
-    fast: Boolean,
     showMenuButton: Boolean,
     onMenu: () -> Unit,
-    onModelChip: () -> Unit,
     onNewChat: () -> Unit,
 ) {
     val c = pu
@@ -324,31 +319,16 @@ private fun TopBar(
         Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showMenuButton) IconBtn(PuIcons.Menu, tr("Conversations", "대화 목록"), onMenu) else Spacer(Modifier.width(44.dp))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Row(
-                Modifier
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(17.dp))
-                    .clickable(role = Role.Button, onClick = onModelChip)
-                    .semantics { contentDescription = tr("Model: ${modelDisplayName(model)}${if (fast) ", fast mode" else ""}. Change", "모델: ${modelDisplayName(model)}${if (fast) ", 빠른 모드" else ""}. 바꾸기") }
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    modelChipName(model),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = c.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (fast) FastTag()
-                Icon(PuIcons.ChevronDown, null, tint = c.textSub, modifier = Modifier.size(14.dp))
-            }
-        }
+        if (showMenuButton) IconBtn(PuIcons.Menu, tr("Conversations", "대화 목록"), onMenu)
+        Text(
+            tr("Nungil", "눈길"),
+            Modifier.weight(1f).padding(start = 6.dp),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         IconBtn(PuIcons.Plus, tr("New chat", "새 대화"), onNewChat)
     }
 }
@@ -367,8 +347,6 @@ private fun ProgressHeader(onStop: () -> Unit) {
         Row(
             Modifier
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(c.dangerSoft)
                 .clickable(role = Role.Button, onClickLabel = tr("Stop task", "작업 중단"), onClick = onStop)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -384,12 +362,9 @@ private fun ProgressHeader(onStop: () -> Unit) {
 @Composable
 private fun OtherRunBanner(asking: Boolean, onShow: () -> Unit) {
     val c = pu
-    val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.liveBg)
             .clickable(role = Role.Button, onClick = onShow)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

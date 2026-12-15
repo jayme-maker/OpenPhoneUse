@@ -3,7 +3,6 @@ package com.phoneuse.ui.chat
 import com.phoneuse.i18n.tr
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -36,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -80,15 +77,11 @@ fun DrawerContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(tr("Nungil", "눈길"), Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, color = c.text)
-            val pill = RoundedCornerShape(20.dp)
             Row(
                 Modifier
                     .height(40.dp)
-                    .clip(pill)
-                    .background(c.surface)
-                    .border(1.dp, c.line, pill)
                     .clickable(role = Role.Button, onClick = onNewChat)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(PuIcons.Plus, null, tint = c.text, modifier = Modifier.size(16.dp))
@@ -98,17 +91,13 @@ fun DrawerContent(
         }
 
         if (onRoutines != null) {
-            val tool = RoundedCornerShape(14.dp)
             Row(
                 Modifier
                     .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 4.dp)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(tool)
-                    .background(c.sunken)
-                    .border(1.dp, c.line, tool)
                     .clickable(role = Role.Button, onClick = onRoutines)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(tr("Routines", "루틴"), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.text)
@@ -150,17 +139,13 @@ fun DrawerContent(
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
         Row(
             Modifier
-                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 18.dp)
+                .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 18.dp)
                 .fillMaxWidth()
                 .height(56.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .clickable(role = Role.Button, onClick = onSettings)
-                .padding(horizontal = 8.dp),
+                .clickable(role = Role.Button, onClick = onSettings),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(c.bubble), contentAlignment = Alignment.Center) {
-                Icon(PuIcons.Gear, null, tint = c.text2, modifier = Modifier.size(18.dp))
-            }
+            Icon(PuIcons.Gear, null, tint = c.text2, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(tr("Settings", "설정"), fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = c.text)
@@ -192,8 +177,6 @@ private fun ConversationRow(conv: Conversation, selected: Boolean, time: String,
         Modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) c.bubble else Color.Transparent)
             .combinedClickable(
                 onClick = onClick,
                 onLongClickLabel = tr("Delete chat", "대화 삭제"),

@@ -308,7 +308,7 @@ private fun AssistantMessage(
     m.extras.notice?.takeIf { it.isNotBlank() }?.let { NoticeLine(it) }
 }
 
-/** "기억 사용 [chip] [chip]": purple chips for the memories the prompt matched; a tap opens the memory screen. */
+/** "기억 사용 [text] [text]": plain tappable words for the memories the prompt matched; a tap opens the memory screen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UsedMemoryChips(used: List<MemoryRef>, onOpen: () -> Unit) {
@@ -319,18 +319,18 @@ private fun UsedMemoryChips(used: List<MemoryRef>, onOpen: () -> Unit) {
     ) {
         Text(tr("Memories used", "기억 사용"), fontSize = 12.5.sp, color = pu.textSub)
         for (m in used.take(MAX_MEMORY_CHIPS)) {
-            Box(
+            Text(
+                m.text,
                 Modifier
-                    .height(26.dp)
                     .widthIn(max = 220.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(pu.memorySoft)
                     .clickable(role = Role.Button, onClickLabel = tr("Open memory", "메모리 열기"), onClick = onOpen)
-                    .padding(horizontal = 9.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(m.text, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = pu.memory, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+                    .padding(horizontal = 2.dp, vertical = 4.dp),
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Medium,
+                color = pu.memory,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         if (used.size > MAX_MEMORY_CHIPS) Text("+${used.size - MAX_MEMORY_CHIPS}", style = MonoStyle, fontSize = 12.5.sp, color = pu.textSub)
     }
@@ -344,8 +344,6 @@ private fun RememberedLine(memory: MemoryRef, kept: Boolean, onUndo: () -> Unit)
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(pu.memorySoft)
             .semantics(mergeDescendants = true) {}
             .padding(start = 12.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
             .heightIn(min = 32.dp),
@@ -384,8 +382,6 @@ private fun ForgottenLine(memory: ForgottenMemory, restored: Boolean, onRestore:
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(pu.memorySoft)
             .semantics(mergeDescendants = true) {}
             .padding(start = 12.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
             .heightIn(min = 32.dp),
@@ -457,10 +453,7 @@ private fun SourcesLine(sources: List<SourceLink>, onCardAction: (CardAction) ->
 @Composable
 private fun NoticeLine(text: String) {
     Row(
-        Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(pu.sunken)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+        Modifier.padding(horizontal = 2.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(PuIcons.Bolt, null, tint = pu.textSub, modifier = Modifier.size(13.dp))
@@ -469,18 +462,11 @@ private fun NoticeLine(text: String) {
     }
 }
 
-/** "작업 n단계" — collapsed by default; expands to the step lines. */
+/** "작업 n단계" — one plain line, collapsed by default; expands to the step lines. */
 @Composable
 private fun StepsPanel(steps: List<StepLog>, live: Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val shape = RoundedCornerShape(14.dp)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(if (live) pu.liveBg else pu.surface)
-            .border(1.dp, if (live) pu.liveBorder else pu.line, shape),
-    ) {
+    Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -521,8 +507,6 @@ private fun StepsPanel(steps: List<StepLog>, live: Boolean) {
 @Composable
 private fun StepLines(steps: List<StepLog>, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(pu.lineSoft))
-        Spacer(Modifier.height(6.dp))
         // Rows are appended in order and updated in place; equal summaries may be different actions.
         for ((index, step) in steps.withIndex()) {
             key(index) { StepLine(step) }

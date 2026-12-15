@@ -10,11 +10,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -32,7 +27,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -53,8 +47,8 @@ import com.phoneuse.ui.voice.VoiceBar
 import com.phoneuse.ui.voice.rememberDraftVoiceInput
 
 /**
- * The pill-shaped input from the boards: the + attach button (× while the attach sheet is open), multi-line
- * text, 🎤, and a 44dp round send button that becomes ■ stop while the agent runs. Typing while it runs steers
+ * A plain input box: the + attach button (× while the attach sheet is open), multi-line
+ * text, 🎤, and a round send button that becomes ■ stop while the agent runs. Typing while it runs steers
  * it (the small arrow sends the text). [hasAttachments] lets a message without text be sent.
  * 🎤 listens in place. The pill turns into [VoiceBar] (waveform, live words, × and ✓) and returns the
  * recognised segment to the editable draft.
@@ -84,7 +78,7 @@ fun Composer(
     // A confirmation hides the mic. Keep the words that were already visible.
     LaunchedEffect(voice, showMic) { if (!showMic) voice.interrupt() }
     val hasText = value.text.isNotBlank()
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(18.dp)
     val border by animateColorAsState(
         when {
             listening -> c.accentBorder
@@ -96,7 +90,6 @@ fun Composer(
     Box(
         modifier
             .fillMaxWidth()
-            .then(if (running) Modifier.shadow(3.dp, shape, ambientColor = c.text, spotColor = c.text) else Modifier)
             .clip(shape)
             .background(c.surface)
             .border(1.dp, border, shape)
@@ -150,24 +143,15 @@ fun Composer(
     }
 }
 
-/** 44dp circle: + on the soft fill (화면, 사진, 파일 첨부), or a filled × while the sheet is open (ChatPhoto). */
+/** Plain icon button: + for attachments (× while the attach sheet is open, ChatPhoto). */
 @Composable
 private fun AttachButton(open: Boolean, onClick: () -> Unit) {
     val c = pu
-    Box(
-        Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .background(if (open) c.primary else c.bg)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = if (open) tr("Close attachments", "첨부 닫기") else tr("Attach screen, photo or file", "화면, 사진, 파일 첨부") },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            if (open) PuIcons.Close else PuIcons.Plus,
-            contentDescription = null,
-            tint = if (open) c.onPrimary else c.text,
-            modifier = Modifier.size(if (open) 18.dp else 20.dp),
-        )
-    }
+    IconBtn(
+        if (open) PuIcons.Close else PuIcons.Plus,
+        if (open) tr("Close attachments", "첨부 닫기") else tr("Attach screen, photo or file", "화면, 사진, 파일 첨부"),
+        onClick,
+        tint = if (open) c.primary else c.textSub,
+        iconSize = 20.dp,
+    )
 }
