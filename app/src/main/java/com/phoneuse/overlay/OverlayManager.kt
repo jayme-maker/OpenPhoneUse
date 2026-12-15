@@ -618,6 +618,18 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         }
     }
 
+    override suspend fun miniScreenBounds(): Rect? {
+        if (!shown) return null
+        return withContext(NonCancellableMain) {
+            val v = mini ?: return@withContext null
+            if (!v.isAttachedToWindow || v.visibility != View.VISIBLE || v.width <= 0 || v.height <= 0) return@withContext null
+            if (miniWindowHidden(miniAutoShow, listening, miniFolded)) return@withContext null
+            val loc = IntArray(2)
+            v.getLocationOnScreen(loc)
+            Rect(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height)
+        }
+    }
+
     override suspend fun releaseInputFocus() {
         if (!shown) return
         withContext(NonCancellableMain) { dropInputFocus() }

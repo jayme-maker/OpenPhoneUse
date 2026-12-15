@@ -6,6 +6,9 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.media.AudioManager
@@ -253,7 +256,7 @@ class AccessibilityDeviceController(
     private suspend fun capture(copyPixels: Boolean): ShotResult {
         val s = service()
         // Window-only capture never includes this overlay, so the bubble stays on screen (no blink).
-        // Any failure falls back to the display capture under hiddenForCapture below.
+        // Any failure falls back to the display capture below.
         val windowId = try {
             targetWindowId(s)
         } catch (_: Throwable) {
@@ -263,9 +266,42 @@ class AccessibilityDeviceController(
             val shot = takeWithRetry(s, copyPixels, windowId)
             if (shot !is ShotResult.Error) return shot
         }
-        val run: suspend () -> ShotResult = { takeWithRetry(s, copyPixels, null) }
-        val o = overlay
-        return if (o != null) o.hiddenForCapture(run) else run()
+        // Fallback display capture: never hide the bubble on screen (it blinks when our own app is
+        // frontmost); erase its rect from the bitmap instead. The window path above needs neither.
+        val shot = takeWithRetry(s, copyPixels, null)
+        if (shot !is ShotResult.Ok) return shot
+        val rect = try {
+            overlay?.miniScreenBounds()
+        } catch (_: Throwable) {
+            null
+        }
+        return ShotResult.Ok(eraseRect(shot.bitmap, rect))
+    }
+
+    /** Fills [rect] with the average color of the strip just below it (above it at the screen edge). */
+    private fun eraseRect(bitmap: Bitmap, rect: Rect?): Bitmap {
+        if (rect == null) return bitmap
+        val l = rect.left.coerceIn(0, bitmap.width)
+        val t = rect.top.coerceIn(0, bitmap.height)
+        val r = rect.right.coerceIn(0, bitmap.width)
+        val b = rect.bottom.coerceIn(0, bitmap.height)
+        if (r <= l || b <= t) return bitmap
+        val ys = if (b + 2 < bitmap.height) (b + 2) until minOf(b + 10, bitmap.height)
+        else maxOf(t - 10, 0) until maxOf(t - 2, 0)
+        if (ys.isEmpty()) return bitmap
+        var sr = 0L; var sg = 0L; var sb = 0L; var n = 0L
+        for (y in ys) for (x in l until r step 16) {
+            val p = bitmap.getPixel(x, y)
+            sr += Color.red(p); sg += Color.green(p); sb += Color.blue(p); n++
+        }
+        if (n == 0L) return bitmap
+        val out = if (bitmap.isMutable) bitmap else bitmap.copy(Bitmap.Config.ARGB_8888, true) ?: return bitmap
+        val paint = Paint().apply {
+            color = Color.rgb((sr / n).toInt(), (sg / n).toInt(), (sb / n).toInt())
+        }
+        Canvas(out).drawRect(l.toFloat(), t.toFloat(), r.toFloat(), b.toFloat(), paint)
+        if (out !== bitmap) bitmap.recycle()
+        return out
     }
 
     /** The active (else focused) TYPE_APPLICATION window of another app, or null to use display capture. */
