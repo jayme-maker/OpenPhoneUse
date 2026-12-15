@@ -1,5 +1,6 @@
 package com.phoneuse.overlay
 
+import android.view.WindowManager.LayoutParams
 import com.phoneuse.risk.RiskCategory
 import com.phoneuse.screen.Bounds
 import org.junit.Assert.assertEquals
@@ -78,5 +79,40 @@ class BubbleTest {
         assertFalse(hitStrip(area, 100, 20))
         assertFalse(hitStrip(area, 500, 80))
         assertFalse(hitStrip(null, 0, 0))
+    }
+
+    @Test
+    fun steerToggleChangesSizeAndFlagsTogether() {
+        // One steerLayout result carries width, x and both flags — setSteer applies it in a single
+        // updateViewLayout, so no intermediate (wide-but-still-unfocusable) state reaches the screen.
+        val cur = LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_NOT_TOUCH_MODAL
+        val open = steerLayout(LayoutParams.WRAP_CONTENT, 120, cur, open = true, hidden = false)
+        assertEquals(LayoutParams.MATCH_PARENT, open.width)
+        assertEquals(0, open.x)
+        assertEquals(0, open.flags and LayoutParams.FLAG_NOT_FOCUSABLE) // IME can ride the bubble now
+        assertEquals(0, open.flags and LayoutParams.FLAG_NOT_TOUCHABLE)
+        assertEquals(cur and LayoutParams.FLAG_NOT_TOUCH_MODAL, open.flags and LayoutParams.FLAG_NOT_TOUCH_MODAL)
+        // Closing keeps the expanded size (as before) and only restores NOT_FOCUSABLE.
+        val closed = steerLayout(open.width, open.x, open.flags, open = false, hidden = true)
+        assertEquals(open.width, closed.width)
+        assertEquals(open.x, closed.x)
+        assertTrue(closed.flags and LayoutParams.FLAG_NOT_FOCUSABLE != 0)
+        assertTrue(closed.flags and LayoutParams.FLAG_NOT_TOUCHABLE != 0)
+        // Re-applying the same state yields identical params — applyState's skip condition.
+        assertEquals(open.flags, miniFlags(open.flags, hidden = false, steerOpen = true))
+    }
+
+    @Test
+    fun aDeeperPassDepthReappliesNothing() {
+        // passThrough calls applyState per gesture; it must be a no-op while the effective
+        // touchability is unchanged (depth 1→2), and only flip at the 0↔1 boundary.
+        assertTrue(blockerTouchable(blocking = true, passDepth = 0, listening = false))
+        assertFalse(blockerTouchable(blocking = true, passDepth = 1, listening = false))
+        assertFalse(blockerTouchable(blocking = false, passDepth = 0, listening = false))
+        assertFalse(blockerTouchable(blocking = true, passDepth = 0, listening = true))
+        val at1 = blockerFlags(0, blockerTouchable(true, 1, false))
+        val at2 = blockerFlags(0, blockerTouchable(true, 2, false))
+        assertEquals(at1, at2)
+        assertTrue(at1 and LayoutParams.FLAG_NOT_TOUCHABLE != 0)
     }
 }

@@ -540,7 +540,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                     passDepth++
                     if (hidesMini) miniHideDepth++
                     entered = true
-                    applyState()
+                    applyState() // no-ops unless this depth flip actually changed a window's flags
                 }
             }
             // A touch starting on the steer window or on its keyboard is the owner's: the gesture dies here
@@ -630,14 +630,28 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     }
 
     /** ✎ toggles the input inside the expanded bubble; opening it expands the bubble and drops its
-     *  NOT_FOCUSABLE flag (in [applyState]) so the IME rides this window. */
+     *  NOT_FOCUSABLE flag so the IME rides this window. Size, position and flags land in ONE
+     *  updateViewLayout (no intermediate state reaches the screen), under a 150ms alpha fade. */
     private fun setSteer(open: Boolean) = onMain {
         steerOpen = open
-        if (open) {
-            miniExpanded = true
-            applyMiniSize(true)
+        if (open) miniExpanded = true
+        val v = mini
+        val p = miniParams
+        if (v == null || p == null) {
+            applyState()
+            return@onMain
         }
-        applyState()
+        val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
+        val layout = steerLayout(p.width, p.x, p.flags, open, hidden)
+        if (layout.width == p.width && layout.x == p.x && layout.flags == p.flags) return@onMain
+        p.width = layout.width
+        p.x = layout.x
+        p.flags = layout.flags
+        val target = if (captureDepth > 0 || hidden) 0f else 1f
+        v.animate().cancel()
+        v.alpha = 0f
+        update(v, p)
+        v.animate().alpha(target).setDuration(STEER_FADE_MS).start()
     }
 
     /** The steer path with its confirmation toast; the window's send and the retry chip both go through it. */
@@ -731,24 +745,31 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         }
     }
 
-    /** Recomputes flags and visibility of all windows from the current counters. Main thread only. */
+    /** Recomputes flags and visibility of all windows from the current counters. Main thread only.
+     *  A window whose flags did not change is not re-laid out: updateViewLayout re-registers the window
+     *  and visibly flickers, so re-applying identical state (e.g. passDepth 1→2) is a no-op. Every other
+     *  mutator (size, position) updates its own window, so nothing pending is lost by skipping. */
     private fun applyState() {
         if (!shown) return
         blocker?.let { v ->
             val p = blockerParams ?: return@let
-            val touchable = blocking && passDepth == 0 && !listening
-            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, !touchable)
-            update(v, p)
+            val flags = blockerFlags(p.flags, blockerTouchable(blocking, passDepth, listening))
+            if (flags != p.flags) {
+                p.flags = flags
+                update(v, p)
+            }
         }
         mini?.let { v ->
             val p = miniParams ?: return@let
             val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
-            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden)
             // While the owner types, the bubble is the one focusable window: the IME rides it (see [setSteer]).
-            p.flags = withFlag(p.flags, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, !steerOpen)
+            val flags = miniFlags(p.flags, hidden, steerOpen)
+            val changed = flags != p.flags
+            p.flags = flags
             // The same alpha rule: a hidden work view still commits frames, and a capture never sees it.
+            v.animate().cancel()
             v.alpha = if (captureDepth > 0 || hidden) 0f else 1f
-            update(v, p)
+            if (changed) update(v, p)
         }
     }
 
@@ -808,8 +829,6 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block)
     }
 
-    private fun withFlag(flags: Int, flag: Int, on: Boolean): Int = if (on) flags or flag else flags and flag.inv()
-
     /** The stand-in for a cancelled gesture: every caller of [passThrough] unwraps [Boolean], dispatch's own type. */
     @Suppress("UNCHECKED_CAST")
     private fun <T> skipped(): T = false as T
@@ -824,9 +843,38 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         const val APPLIED_TIMEOUT_MS = 400L
         /** How long a touch mark stays on screen. */
         const val TOUCH_MARK_MS = 700L
+        /** The ✎ toggle's alpha fade: the combined resize lands while the bubble is briefly transparent. */
+        const val STEER_FADE_MS = 150L
         /** The gap between the status bar and the strip. */
         const val STRIP_MARGIN_DP = 8
         const val STRIP_BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
         val NonCancellableMain = Dispatchers.Main + kotlinx.coroutines.NonCancellable
     }
 }
+
+internal fun withFlag(flags: Int, flag: Int, on: Boolean): Int = if (on) flags or flag else flags and flag.inv()
+
+/** Whether the blocker takes touches: only while blocking, not inside a passing gesture, not listening. */
+internal fun blockerTouchable(blocking: Boolean, passDepth: Int, listening: Boolean): Boolean =
+    blocking && passDepth == 0 && !listening
+
+internal fun blockerFlags(cur: Int, touchable: Boolean): Int =
+    withFlag(cur, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, !touchable)
+
+/** The bubble's flags in one step: untouchable while hidden, focusable only while the owner types in it. */
+internal fun miniFlags(cur: Int, hidden: Boolean, steerOpen: Boolean): Int =
+    withFlag(
+        withFlag(cur, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, hidden),
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, !steerOpen,
+    )
+
+/** The bubble's size/position/flags after a ✎ toggle, as one unit (see OverlayManager.setSteer). Opening
+ *  spans the screen from its left edge; closing keeps the size and only restores the focusable flag. */
+internal data class SteerLayout(val width: Int, val x: Int, val flags: Int)
+
+internal fun steerLayout(curWidth: Int, curX: Int, curFlags: Int, open: Boolean, hidden: Boolean): SteerLayout =
+    SteerLayout(
+        width = if (open) WindowManager.LayoutParams.MATCH_PARENT else curWidth,
+        x = if (open) 0 else curX,
+        flags = miniFlags(curFlags, hidden, open),
+    )
