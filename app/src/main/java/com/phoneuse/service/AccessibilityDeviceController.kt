@@ -18,6 +18,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import android.view.accessibility.AccessibilityWindowInfo
 import com.phoneuse.agent.QuickSettle
 import com.phoneuse.agent.AppInfo
 import com.phoneuse.agent.DeviceController
@@ -251,52 +252,94 @@ class AccessibilityDeviceController(
 
     private suspend fun capture(copyPixels: Boolean): ShotResult {
         val s = service()
-        val run: suspend () -> ShotResult = {
-            val first = takeScreenshotOnce(s, copyPixels)
-            if (first is ShotResult.Error && first.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT) {
-                delay(350)
-                takeScreenshotOnce(s, copyPixels)
-            } else first
+        // Window-only capture never includes this overlay, so the bubble stays on screen (no blink).
+        // Any failure falls back to the display capture under hiddenForCapture below.
+        val windowId = try {
+            targetWindowId(s)
+        } catch (_: Throwable) {
+            null
         }
+        if (windowId != null) {
+            val shot = takeWithRetry(s, copyPixels, windowId)
+            if (shot !is ShotResult.Error) return shot
+        }
+        val run: suspend () -> ShotResult = { takeWithRetry(s, copyPixels, null) }
         val o = overlay
         return if (o != null) o.hiddenForCapture(run) else run()
     }
 
+    /** The active (else focused) TYPE_APPLICATION window of another app, or null to use display capture. */
+    private fun targetWindowId(s: PhoneUseAccessibilityService): Int? {
+        val candidates = s.windows.filter { w ->
+            if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) return@filter false
+            val root = w.root ?: return@filter false
+            val pkg = root.packageName?.toString()
+            root.recycle()
+            pkg != null && pkg != s.packageName
+        }
+        return (candidates.firstOrNull { it.isActive } ?: candidates.firstOrNull { it.isFocused })?.id
+    }
+
+    private suspend fun takeWithRetry(
+        s: PhoneUseAccessibilityService,
+        copyPixels: Boolean,
+        windowId: Int?,
+    ): ShotResult {
+        val first = takeScreenshotOnce(s, copyPixels, windowId)
+        return if (first is ShotResult.Error && first.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT) {
+            delay(350)
+            takeScreenshotOnce(s, copyPixels, windowId)
+        } else first
+    }
+
     /** The GPU readback and copy run off the main thread, so the overlay and event delivery do not stall. */
-    private suspend fun takeScreenshotOnce(s: PhoneUseAccessibilityService, copyPixels: Boolean): ShotResult =
-        withTimeoutOrNull(SCREENSHOT_TIMEOUT_MS) { takeScreenshotUnbounded(s, copyPixels) } ?: ShotResult.Error(-2)
+    private suspend fun takeScreenshotOnce(
+        s: PhoneUseAccessibilityService,
+        copyPixels: Boolean,
+        windowId: Int? = null,
+    ): ShotResult =
+        withTimeoutOrNull(SCREENSHOT_TIMEOUT_MS) { takeScreenshotUnbounded(s, copyPixels, windowId) } ?: ShotResult.Error(-2)
 
-    private suspend fun takeScreenshotUnbounded(s: PhoneUseAccessibilityService, copyPixels: Boolean): ShotResult =
+    private suspend fun takeScreenshotUnbounded(
+        s: PhoneUseAccessibilityService,
+        copyPixels: Boolean,
+        windowId: Int? = null,
+    ): ShotResult =
         suspendCancellableCoroutine { cont ->
-            s.takeScreenshot(
-                Display.DEFAULT_DISPLAY,
-                SHOT_EXECUTOR,
-                object : AccessibilityService.TakeScreenshotCallback {
-                    override fun onSuccess(screenshot: AccessibilityService.ScreenshotResult) {
-                        val buffer = screenshot.hardwareBuffer
-                        if (!copyPixels) {
-                            buffer.close()
-                            if (cont.isActive) cont.resume(ShotResult.Allowed)
-                            return
-                        }
-                        val r: ShotResult = try {
-                            val hw = Bitmap.wrapHardwareBuffer(buffer, screenshot.colorSpace)
-                            val copy = hw?.copy(Bitmap.Config.ARGB_8888, true)
-                            hw?.recycle()
-                            if (copy != null) ShotResult.Ok(copy) else ShotResult.Error(-1)
-                        } catch (_: Throwable) {
-                            ShotResult.Error(-1)
-                        } finally {
-                            buffer.close()
-                        }
-                        if (cont.isActive) cont.resume(r) else (r as? ShotResult.Ok)?.bitmap?.recycle()
+            val callback = object : AccessibilityService.TakeScreenshotCallback {
+                override fun onSuccess(screenshot: AccessibilityService.ScreenshotResult) {
+                    val buffer = screenshot.hardwareBuffer
+                    if (!copyPixels) {
+                        buffer.close()
+                        if (cont.isActive) cont.resume(ShotResult.Allowed)
+                        return
                     }
+                    val r: ShotResult = try {
+                        val hw = Bitmap.wrapHardwareBuffer(buffer, screenshot.colorSpace)
+                        val copy = hw?.copy(Bitmap.Config.ARGB_8888, true)
+                        hw?.recycle()
+                        if (copy != null) ShotResult.Ok(copy) else ShotResult.Error(-1)
+                    } catch (_: Throwable) {
+                        ShotResult.Error(-1)
+                    } finally {
+                        buffer.close()
+                    }
+                    if (cont.isActive) cont.resume(r) else (r as? ShotResult.Ok)?.bitmap?.recycle()
+                }
 
-                    override fun onFailure(errorCode: Int) {
-                        if (cont.isActive) cont.resume(ShotResult.Error(errorCode))
-                    }
-                },
-            )
+                override fun onFailure(errorCode: Int) {
+                    if (cont.isActive) cont.resume(ShotResult.Error(errorCode))
+                }
+            }
+            try {
+                if (windowId != null) {
+                    s.takeScreenshotOfWindow(windowId, SHOT_EXECUTOR, callback)
+                } else {
+                    s.takeScreenshot(Display.DEFAULT_DISPLAY, SHOT_EXECUTOR, callback)
+                }
+            } catch (_: Throwable) {
+                if (cont.isActive) cont.resume(ShotResult.Error(-1))
+            }
         }
 
     override suspend fun tap(x: Int, y: Int): Boolean {
