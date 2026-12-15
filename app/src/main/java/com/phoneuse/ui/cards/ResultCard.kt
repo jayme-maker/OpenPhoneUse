@@ -234,7 +234,7 @@ private fun start(context: Context, intent: Intent) {
 
 internal val CardShape = RoundedCornerShape(16.dp)
 
-/** The boards' result card surface: white, 1dp line, 18dp corners. */
+/** Plain result surface: no box decoration, just the card's own text and actions. */
 @Composable
 internal fun CardBox(
     modifier: Modifier = Modifier,
@@ -245,9 +245,6 @@ internal fun CardBox(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(pu.surface)
-            .border(1.dp, pu.line, CardShape)
             .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
             .padding(padding),
         content = content,
@@ -294,8 +291,7 @@ internal fun Pill(text: String, on: Boolean, onClick: () -> Unit, height: Dp = 3
         Modifier
             .height(height)
             .clip(shape)
-            .background(if (on) pu.primary else pu.surface)
-            .border(1.dp, if (on) pu.primary else pu.inputBorder, shape)
+            .background(if (on) pu.primary else pu.sunken)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,

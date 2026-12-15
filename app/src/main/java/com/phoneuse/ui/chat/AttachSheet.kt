@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -225,17 +224,11 @@ private val DOCUMENT_TYPES = arrayOf(
     "text/*", "application/pdf", "application/json", "application/xml", "application/octet-stream",
 )
 
-/** The ChatPhoto board's sheet above the composer: 카메라 / 앨범 / 방금 화면 / 파일. */
+/** 카메라 / 앨범 / 방금 화면 / 파일 — plain row, no sheet box. */
 @Composable
 fun AttachSheet(actions: AttachActions, modifier: Modifier = Modifier) {
-    val c = pu
     Row(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(c.surface)
-            .border(1.dp, c.line, RoundedCornerShape(16.dp))
-            .padding(6.dp),
+        modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         AttachTile(PuIcons.Camera, tr("Camera", "카메라"), actions.camera, Modifier.weight(1f))
@@ -250,9 +243,7 @@ private fun AttachTile(icon: ImageVector, label: String, onClick: () -> Unit, mo
     val c = pu
     Column(
         modifier
-            .height(72.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(c.bg)
+            .height(64.dp)
             .clickable(role = Role.Button, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -308,9 +299,8 @@ fun FileChip(name: String, modifier: Modifier = Modifier) {
     val c = pu
     Row(
         modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(c.surface)
-            .border(1.dp, c.line, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
+            .background(c.sunken)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

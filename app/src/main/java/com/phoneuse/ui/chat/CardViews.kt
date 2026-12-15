@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -54,22 +53,20 @@ fun RiskCategory.look(c: PuColors): CategoryLook = when (this) {
     RiskCategory.CHANGE -> CategoryLook(PuIcons.Gear, c.accentText, c.accentSoft, c.accentBorder, false)
 }
 
-/** The floating card shell: white, 16dp corners, soft shadow. */
+/** Flat card shell: surface only, no shadow or border. ([border] kept for callers.) */
 @Composable
 fun CardShell(
     modifier: Modifier = Modifier,
     border: Color = pu.line,
-    radius: Dp = 16.dp,
+    radius: Dp = 12.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)
     Column(
         modifier
             .fillMaxWidth()
-            .shadow(10.dp, shape, ambientColor = Color(0x2914161A), spotColor = Color(0x2914161A))
             .clip(shape)
             .background(pu.surface)
-            .border(1.dp, border, shape)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
@@ -80,12 +77,7 @@ fun CardShell(
 @Composable
 fun CardHeader(icon: ImageVector, fg: Color, soft: Color, kicker: String?, question: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(soft),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = fg, modifier = Modifier.size(17.dp))
-        }
+        Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
             if (kicker != null) {
                 Text(kicker, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = fg, letterSpacing = 0.2.sp)
@@ -99,13 +91,9 @@ fun CardHeader(icon: ImageVector, fg: Color, soft: Color, kicker: String?, quest
 @Composable
 fun ConfirmDetails(copy: ConfirmCopy) {
     if (copy.chips.isNotEmpty()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (chip in copy.chips) {
-                Box(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(pu.accentSoft).padding(horizontal = 10.dp, vertical = 5.dp),
-                ) {
-                    Text(chip, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pu.text)
-                }
+                Text(chip, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pu.text)
             }
         }
     }
@@ -207,7 +195,7 @@ fun OptionButtons(options: List<String>, onPick: (String) -> Unit) {
 
 @Composable
 fun OptionPill(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(12.dp)
     Box(
         modifier
             .heightIn(min = 52.dp)

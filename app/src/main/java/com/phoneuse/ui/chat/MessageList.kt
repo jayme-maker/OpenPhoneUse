@@ -223,7 +223,7 @@ private fun AnswerText(text: String) {
     }
 }
 
-private val BubbleShape =RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp)
+private val BubbleShape = RoundedCornerShape(12.dp)
 
 /** A user message: its photos and files (if any) above the text bubble. */
 @Composable
