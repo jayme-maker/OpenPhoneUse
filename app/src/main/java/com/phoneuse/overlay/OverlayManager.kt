@@ -167,6 +167,21 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     }
 
     /**
+     * MIUI can let the target app's SurfaceView (map, camera, video) rise above this accessibility overlay
+     * (the bubble's mObscured goes true in dumpsys and the bubble visibly blinks out). Re-asserting the
+     * windows' place on top periodically is the cheap countermeasure; updateViewLayout restamps our own
+     * windows-changed, which only suppresses app window events for 150ms after each pass.
+     */
+    private val zOrderKeeper = object : Runnable {
+        override fun run() {
+            if (!shown) return
+            blocker?.let { v -> blockerParams?.let { p -> v.bringToFront(); update(v, p) } }
+            mini?.let { v -> miniParams?.let { p -> v.bringToFront(); update(v, p) } }
+            main.postDelayed(this, ZORDER_RECHECK_MS)
+        }
+    }
+
+    /**
      * Adds the overlay's windows. Throws when the system refuses them (BadTokenException while the service is
      * between connections); then nothing stays added and a later show() tries again.
      */
@@ -194,6 +209,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         addMiniView()
 
         displayManager.registerDisplayListener(displayListener, main)
+        main.removeCallbacks(zOrderKeeper)
+        main.postDelayed(zOrderKeeper, ZORDER_RECHECK_MS)
         applyState()
     }
 
@@ -438,6 +455,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     fun hide() = onMain {
         if (!shown) return@onMain
         shown = false
+        main.removeCallbacks(zOrderKeeper)
         displayManager.unregisterDisplayListener(displayListener)
         for (v in listOfNotNull(blocker, mini)) runCatching { wm.removeView(v) }
         blocker = null
@@ -800,6 +818,8 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         /** A run never holds the screen on longer than this, even if the overlay is never hidden. */
         const val TAG = "PhoneUse"
         const val APPLY_DELAY_MS = 32L
+        /** How often the overlay windows re-assert their place on top (see [zOrderKeeper]). */
+        const val ZORDER_RECHECK_MS = 700L
         /** The longest a gesture waits for the blocker to stop taking touches (a frame that never comes). */
         const val APPLIED_TIMEOUT_MS = 400L
         /** How long a touch mark stays on screen. */
