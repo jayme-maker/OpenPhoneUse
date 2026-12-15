@@ -124,9 +124,9 @@ fun percentText(step: StepInfo?): String? = progressOf(step)?.let { "${(it * 100
 /** The touch rule: the work view takes a touch only inside its own bounds; everywhere else passes like the border layer. */
 fun hitMini(area: Bounds?, x: Int, y: Int): Boolean = area?.containsPoint(x, y) == true
 
-/** When the window draws nothing and takes no touches: off in settings, folded by the X, or under a passing gesture. */
-fun miniWindowHidden(autoShow: Boolean, hideDepth: Int, listening: Boolean, folded: Boolean): Boolean =
-    !autoShow || folded || hideDepth > 0 || listening
+/** When the window draws nothing and takes no touches: off in settings or folded by the X. */
+fun miniWindowHidden(autoShow: Boolean, listening: Boolean, folded: Boolean): Boolean =
+    !autoShow || folded || listening
 
 /** Keeps a dragged window on the display ([area] in display pixels, [w]×[h] the window's size). */
 fun clampMini(x: Int, y: Int, w: Int, h: Int, area: Bounds): Pair<Int, Int> =

@@ -70,11 +70,10 @@ class MiniViewTest {
 
     @Test
     fun hiddenMeansNoDrawingAndNoTouches() {
-        assertTrue(miniWindowHidden(autoShow = false, hideDepth = 0, listening = false, folded = false))
-        assertTrue(miniWindowHidden(autoShow = true, hideDepth = 1, listening = false, folded = false))
-        assertTrue(miniWindowHidden(autoShow = true, hideDepth = 0, listening = true, folded = false))
-        assertTrue(miniWindowHidden(autoShow = true, hideDepth = 0, listening = false, folded = true))
-        assertFalse(miniWindowHidden(autoShow = true, hideDepth = 0, listening = false, folded = false))
+        assertTrue(miniWindowHidden(autoShow = false, listening = false, folded = false))
+        assertTrue(miniWindowHidden(autoShow = true, listening = true, folded = false))
+        assertTrue(miniWindowHidden(autoShow = true, listening = false, folded = true))
+        assertFalse(miniWindowHidden(autoShow = true, listening = false, folded = false))
     }
 
     @Test

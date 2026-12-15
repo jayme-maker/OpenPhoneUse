@@ -126,7 +126,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     /** Where the work view was left, without the strip's height; [applyMiniOffset] adds that back. */
     private var miniBaseY = 0
-    private var miniHideDepth = 0
+    private var miniPassDepth = 0
     private var miniPlacedOnce = false
     private var miniAutoShow by mutableStateOf(true)
     private var miniFolded by mutableStateOf(false)
@@ -263,7 +263,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             SideEffect { remembered?.let { applyMiniPlacement(it) } }
             // The thumbnail follows the run's own cycle: one shot per step, through the overlay's own hiding.
             LaunchedEffect(s.phase, s.step?.label, s.lines.lastOrNull(), miniExpanded) {
-                val visible = !miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
+                val visible = !miniWindowHidden(miniAutoShow, listening, miniFolded)
                 if (visible && s.phase != AgentPhase.IDLE) shots.value = service.controller.screenshot()
             }
             MiniView(
@@ -432,7 +432,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
     private fun isInMini(x: Int, y: Int): Boolean {
         val v = mini ?: return false
         if (v.visibility != View.VISIBLE) return false
-        if (miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)) return false
+        if (miniWindowHidden(miniAutoShow, listening, miniFolded)) return false
         val loc = IntArray(2)
         v.getLocationOnScreen(loc)
         return hitMini(Bounds(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height), x, y)
@@ -463,7 +463,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         blockerParams = null
         miniParams = null
         miniBaseY = 0
-        miniHideDepth = 0
+        miniPassDepth = 0
         shots.value = null
         steerOpen = false
         voiceRequest?.let(VoiceBridge::interrupt)
@@ -538,7 +538,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 if (!cancels) {
                     hidesMini = starts.any { (x, y) -> isInMini(x, y) }
                     passDepth++
-                    if (hidesMini) miniHideDepth++
+                    if (hidesMini) miniPassDepth++
                     entered = true
                     applyState() // no-ops unless this depth flip actually changed a window's flags
                 }
@@ -553,7 +553,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             if (entered) {
                 withContext(NonCancellableMain) {
                     passDepth = (passDepth - 1).coerceAtLeast(0)
-                    if (hidesMini) miniHideDepth = (miniHideDepth - 1).coerceAtLeast(0)
+                    if (hidesMini) miniPassDepth = (miniPassDepth - 1).coerceAtLeast(0)
                     applyState()
                 }
             }
@@ -641,7 +641,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             applyState()
             return@onMain
         }
-        val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
+        val hidden = miniWindowHidden(miniAutoShow, listening, miniFolded)
         val layout = steerLayout(p.width, p.x, p.flags, open, hidden)
         if (layout.width == p.width && layout.x == p.x && layout.flags == p.flags) return@onMain
         p.width = layout.width
@@ -761,9 +761,9 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         }
         mini?.let { v ->
             val p = miniParams ?: return@let
-            val hidden = miniWindowHidden(miniAutoShow, miniHideDepth, listening, miniFolded)
+            val hidden = miniWindowHidden(miniAutoShow, listening, miniFolded)
             // While the owner types, the bubble is the one focusable window: the IME rides it (see [setSteer]).
-            val flags = miniFlags(p.flags, hidden, steerOpen)
+            val flags = miniFlags(p.flags, hidden || miniPassDepth > 0, steerOpen)
             val changed = flags != p.flags
             p.flags = flags
             // The same alpha rule: a hidden work view still commits frames, and a capture never sees it.
