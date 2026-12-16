@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.LazyListState
@@ -82,9 +81,10 @@ enum class ChatPaneLayout {
 }
 
 /**
- * The chat screen: a plain top bar (title, 대화 목록, 새 대화), the home screen or the conversation,
- * a question card when the agent asks, and the composer. Lays itself out above the keyboard.
- * The composer draft ([input]) is owned by the caller so it survives moving between layouts (fold/unfold).
+ * The chat screen: a plain top bar (대화 목록, 새 대화) or the progress header while the agent runs, the home
+ * screen or the conversation, a question card when the agent asks, and the composer. Lays itself out above
+ * the keyboard. The composer draft ([input]) is owned by the caller so it survives moving between layouts
+ * (fold/unfold).
  */
 @Composable
 fun ChatScreen(
@@ -171,10 +171,10 @@ fun ChatScreen(
 
     val progress = layout == ChatPaneLayout.PROGRESS
     Column(modifier.fillMaxSize().background(c.bg)) {
-        if (progress) {
+        if (progress || running) {
             ProgressHeader(onStop = { vm.stop() })
         } else {
-            // Model choice lives in Settings now; the header is just the title, the list button and new chat.
+            // Model choice lives in Settings now; the header is just the list button and new chat.
             TopBar(showMenuButton, onMenu, onNewChat = { vm.newChat() })
         }
 
@@ -314,26 +314,17 @@ private fun TopBar(
     onMenu: () -> Unit,
     onNewChat: () -> Unit,
 ) {
-    val c = pu
     Row(
         Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showMenuButton) IconBtn(PuIcons.Menu, tr("Conversations", "대화 목록"), onMenu)
-        Text(
-            tr("Nungil", "눈길"),
-            Modifier.weight(1f).padding(start = 6.dp),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = c.text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Spacer(Modifier.weight(1f))
         IconBtn(PuIcons.Plus, tr("New chat", "새 대화"), onNewChat)
     }
 }
 
-/** Board UnfoldedSplit: "● 다른 앱 조작 중 [■ 중단]" in place of the top bar. */
+/** "● 다른 앱 조작 중 [■ 중단]" in place of the top bar: the fold's progress pane, or any layout while the agent runs. */
 @Composable
 private fun ProgressHeader(onStop: () -> Unit) {
     val c = pu
