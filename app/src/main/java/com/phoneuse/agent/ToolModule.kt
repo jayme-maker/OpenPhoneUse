@@ -83,4 +83,6 @@ class ToolDeps internal constructor(
     val userAskedTimer: () -> Boolean = { false },
     /** Whether the user's own words this run give this contact's number, name and email (see ToolExecutor.userGaveContact). */
     val userGaveContact: (name: String, number: String, email: String?) -> Boolean = { _, _, _ -> false },
+    /** The secret vault for this run (use_secret / save_secret); null = no vault tools. */
+    val vault: VaultAccess? = null,
 )

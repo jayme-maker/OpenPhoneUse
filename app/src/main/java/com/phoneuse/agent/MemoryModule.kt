@@ -9,6 +9,10 @@ import com.phoneuse.memory.MemoryKind
 import com.phoneuse.memory.MemoryRanker
 import com.phoneuse.memory.MemoryStore
 import com.phoneuse.memory.NewMemory
+import com.phoneuse.memory.NewPending
+import com.phoneuse.memory.PendingKind
+import com.phoneuse.memory.PendingMemoryManager
+import com.phoneuse.memory.Provenance
 import com.phoneuse.model.ToolSpec
 import com.phoneuse.risk.RiskCategory
 import kotlinx.serialization.json.JsonNull
@@ -36,6 +40,10 @@ class MemoryAccess(
     val allowForget: Boolean = true,
     val offerRemember: Boolean = allowRemember,
     val offerForget: Boolean = allowForget,
+    /** The 10-minute delayed queue and task-save tracking (DESIGN-TASK-MEMORY.md); null keeps the old immediate save. */
+    val pending: PendingMemoryManager? = null,
+    /** The current task's id: queued items and reversal tracking are tied to it. */
+    val taskId: Long? = null,
 )
 
 /**
@@ -65,7 +73,10 @@ internal class MemoryModule(
     val enabled: Set<String> = buildSet {
         val a = access ?: return@buildSet
         if (a.store != null) {
-            if (a.allowRemember) add("remember")
+            if (a.allowRemember) {
+                add("remember")
+                if (a.pending != null) add("save_skill")
+            }
             if (a.allowForget) add("forget")
             add("recall")
         }
@@ -77,7 +88,10 @@ internal class MemoryModule(
         addAll(enabled)
         val a = access ?: return@buildSet
         if (a.store != null) {
-            if (a.offerRemember) add("remember")
+            if (a.offerRemember) {
+                add("remember")
+                if (a.pending != null) add("save_skill")
+            }
             if (a.offerForget) add("forget")
         }
     }
@@ -88,6 +102,7 @@ internal class MemoryModule(
         return try {
             when (name) {
                 "remember" -> remember(a.store!!, a, args)
+                "save_skill" -> saveSkill(a, args)
                 "forget" -> {
                     val id = args.long("id") ?: throw IllegalArgumentException("id required")
                     val store = a.store!!
@@ -144,15 +159,43 @@ internal class MemoryModule(
         val asked = args.str("confidence")?.let { Confidence.fromWire(it) ?: throw IllegalArgumentException("confidence must be sure or guess") }
             ?: Confidence.SURE
         val confidence = if (thirdPartySeen) Confidence.GUESS else asked
+        val date = args.str("date")?.trim()?.takeIf { it.isNotEmpty() }?.take(40)
+        val due = args.str("due")?.trim()?.takeIf { it.isNotEmpty() }?.take(40)
+        // Task-based memory (DESIGN-TASK-MEMORY.md): a guess or third-party text waits 10 minutes in the queue.
+        val queue = a.pending
+        if (queue != null && confidence == Confidence.GUESS) {
+            val now = System.currentTimeMillis()
+            queue.enqueue(
+                NewPending(
+                    kind = PendingKind.MEMORY,
+                    text = text,
+                    confidence = Confidence.GUESS,
+                    provenance = if (thirdPartySeen) Provenance.THIRD_PARTY else Provenance.USER,
+                    targetKey = args.str("target")?.trim()?.takeIf { it.isNotEmpty() }?.take(80),
+                    dueAt = now + PendingMemoryManager.DEFAULT_DELAY_MS,
+                    createdAt = now,
+                    sourceTaskId = a.taskId,
+                    memoryKind = kind,
+                    conversationId = a.conversationId,
+                    origin = a.origin,
+                    date = date,
+                    due = due,
+                ),
+            )
+            return ok("OK: 10분 뒤에 기억할게요. 확실해지면 기억 화면의 대기 목록에서 확인하거나 취소할 수 있어요.")
+        }
         val result = store.add(
             NewMemory(
                 text, kind, confidence,
                 conversationId = a.conversationId,
                 origin = a.origin,
-                date = args.str("date")?.trim()?.takeIf { it.isNotEmpty() }?.take(40),
-                due = args.str("due")?.trim()?.takeIf { it.isNotEmpty() }?.take(40),
+                date = date,
+                due = due,
             ),
         )
+        if (result.created && queue != null && a.taskId != null) {
+            runCatching { queue.recordSave(result.id, a.taskId) }
+        }
         // Already stored: nothing new to undo, so no "기억했어요 … [취소]" line (취소 would delete the old memory).
         if (!result.created) return ok("OK: 이미 기억하고 있어요 [${result.id}]")
         val note = if (confidence == Confidence.GUESS) " 사용자가 확인하기 전까지는 '맞나요?'로 두고 답에 쓰지 않아요." else ""
@@ -160,6 +203,36 @@ internal class MemoryModule(
             "OK: 기억했어요 [${result.id}].$note 채팅에 취소 버튼과 함께 보여요.", null, null, null,
             remembered = MemoryRef(result.id, text),
         )
+    }
+
+    private suspend fun saveSkill(a: MemoryAccess, args: JsonObject): ToolResult {
+        val queue = a.pending ?: return fail("save_skill is not available")
+        val name = args.str("name")?.trim()?.takeIf { it.isNotEmpty() } ?: throw IllegalArgumentException("name required")
+        val rawSteps = when (val v = args["steps"]) {
+            is kotlinx.serialization.json.JsonArray -> v.mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.takeIf(String::isNotEmpty) }
+            is JsonPrimitive -> v.content.lines().map { it.trim().removePrefix("-").trim() }.filter { it.isNotEmpty() }
+            else -> throw IllegalArgumentException("steps required")
+        }
+        if (rawSteps.isEmpty()) throw IllegalArgumentException("steps required")
+        val steps = rawSteps.take(12).map { it.take(200) }
+        val app = args.str("app")?.trim()?.takeIf { it.isNotEmpty() }?.take(60)
+        val text = "$name: " + steps.joinToString(" → ")
+        val now = System.currentTimeMillis()
+        queue.enqueue(
+            NewPending(
+                kind = PendingKind.SKILL,
+                text = text,
+                confidence = Confidence.SURE,
+                provenance = if (thirdPartySeen) Provenance.THIRD_PARTY else Provenance.ACTION,
+                dueAt = now + PendingMemoryManager.DEFAULT_DELAY_MS,
+                createdAt = now,
+                sourceTaskId = a.taskId,
+                skillName = name.take(80),
+                skillApp = app,
+                skillSteps = steps,
+            ),
+        )
+        return ok("OK: 스킬 후보로 저장했어요. 10분 뒤에 확정돼요. 기억 화면의 대기 목록에서 취소할 수 있어요.")
     }
 
     private fun JsonObject.long(key: String): Long? = when (val v = this[key]) {
@@ -204,6 +277,20 @@ internal class MemoryModule(
                 "recall",
                 "Look up saved memories about the user (top 10 matches).",
                 schema(required = listOf("query"), props = mapOf("query" to prop("string", "Words to look for."))),
+            ),
+            ToolSpec(
+                "save_skill",
+                "Save a repeatable procedure that worked in this task (for example the steps to order the usual " +
+                    "lunch in an app) so a later task can reuse it. Saved as a skill candidate after a 10-minute " +
+                    "delay. Use only for a way that was verified to work in this task.",
+                schema(
+                    required = listOf("name", "steps"),
+                    props = mapOf(
+                        "name" to prop("string", "A short name for the procedure, e.g. \"쿠팡에서 생수 주문\"."),
+                        "app" to prop("string", "The app it is for (optional)."),
+                        "steps" to prop("string", "The steps, one per line or separated by ';'."),
+                    ),
+                ),
             ),
             ToolSpec(
                 "search_conversations",

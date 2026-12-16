@@ -274,4 +274,23 @@ internal object ScreenToolSpecs {
             ),
         ),
     )
+
+    /** Offered only when a secret vault is present (ToolExecutor appends it to [all] then). */
+    val useSecret: ToolSpec = ToolSpec(
+        "use_secret",
+        "Fill a sensitive value from the app's encrypted vault into an editable field named by ref or index. " +
+            "You only know the vault entry's label; the app reads the value and types it in, and never shows it " +
+            "to you. The user may get an approval card showing the label and the field. Set submit to press the " +
+            "keyboard action key afterwards.",
+        schema(
+            required = listOf("label"),
+            props = mapOf(
+                "label" to prop("string", "The vault entry's label, e.g. \"집 주소\"."),
+                "index" to index,
+                "ref" to refProp,
+                "submit" to prop("boolean", "Press Enter/Search after filling."),
+                "user_authorized" to prop("boolean", "True if the user explicitly asked to send this."),
+            ),
+        ),
+    )
 }

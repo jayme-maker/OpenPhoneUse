@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -77,6 +78,7 @@ import androidx.compose.ui.unit.sp
 import com.phoneuse.BuildConfig
 import com.phoneuse.agent.AnswerLength
 import com.phoneuse.agent.Personalization
+import com.phoneuse.app.AppGraph
 import com.phoneuse.app.AuthMode
 import com.phoneuse.app.ReasoningEffort
 import com.phoneuse.app.ModelProfile
@@ -192,6 +194,7 @@ fun SettingsScreen(
     var permissionsOpen by rememberSaveable { mutableStateOf(false) }
     var licensesOpen by rememberSaveable { mutableStateOf(false) }
     var apiSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    var vaultOpen by rememberSaveable { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     // A shorter retention that would delete conversations at once: (days, how many) until confirmed.
     var shorten by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -228,6 +231,11 @@ fun SettingsScreen(
     if (apiSettingsOpen) {
         BackHandler { apiSettingsOpen = false }
         ApiSettingsPage(settings, http, account, scope, onAccountChanged, onOpenUsage, onBack = { apiSettingsOpen = false }, modifier = modifier)
+        return
+    }
+    if (vaultOpen) {
+        BackHandler { vaultOpen = false }
+        VaultPage(AppGraph.vault, scope, onBack = { vaultOpen = false }, modifier = modifier)
         return
     }
 
@@ -317,6 +325,11 @@ fun SettingsScreen(
                     if (memory.enabled) tr("${memory.count} things remembered", "기억하고 있는 것 ${memory.count}개") else tr("Off · ${memory.count} things remembered", "꺼짐 · 기억하고 있는 것 ${memory.count}개"),
                     onClick = onOpenMemory,
                     first = true,
+                )
+                SubRow(
+                    tr("Secret vault", "민감정보 금고"),
+                    tr("Addresses and cards kept encrypted; the AI only knows their labels", "주소·카드 등을 암호화해 보관 · AI는 이름표만 알아요"),
+                    onClick = { vaultOpen = true },
                 )
             }
 
@@ -1357,5 +1370,187 @@ private fun PermissionRow(p: PermissionStatus, first: Boolean, onOpen: () -> Uni
                 color = c.textSub,
             )
         }
+    }
+}
+
+/**
+ * 민감정보 금고 (DESIGN-TASK-MEMORY.md §3.4/§7): entries with their label, kind, masked value and use policy,
+ * the last few uses, and rename / delete. A value is never shown here — only the last four characters, and
+ * only after the device is unlocked. The app fills it into a field directly, so the AI never reads it.
+ */
+@Composable
+private fun VaultPage(
+    vault: com.phoneuse.security.SecretVaultStore,
+    scope: CoroutineScope,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = pu
+    val context = LocalContext.current
+    val entries by remember(vault) { vault.observe() }.collectAsState(emptyList())
+    val masked = remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+
+    /** After the credential screen comes back OK, decrypts into the mask map; no value is ever kept elsewhere. */
+    suspend fun reveal(id: Long) {
+        val value = try { vault.value(id) } catch (e: Exception) { null } ?: return
+        masked.value = masked.value + (id to com.phoneuse.security.VaultMask.of(value))
+    }
+
+    var pendingShowId by remember { mutableStateOf<Long?>(null) }
+    val unlockLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val id = pendingShowId
+        pendingShowId = null
+        // Only RESULT_OK (the credential screen confirmed) decrypts; a back-out shows nothing.
+        if (id != null && result.resultCode == android.app.Activity.RESULT_OK) scope.launch { reveal(id) }
+    }
+    var deleting by remember { mutableStateOf<Long?>(null) }
+    var renaming by remember { mutableStateOf<com.phoneuse.security.SecretEntry?>(null) }
+
+    // The decrypted value lives only in this Composable, for as long as the masked text shows.
+    DisposableEffect(Unit) {
+        onDispose { masked.value = emptyMap() }
+    }
+
+    /** 보기: the device lock first (its own credential screen, no library), then the mask; the value stays here. */
+    fun show(id: Long) {
+        val keyguard = context.getSystemService(android.app.KeyguardManager::class.java)
+        val intent = keyguard?.createConfirmDeviceCredentialIntent(
+            tr("Show vault entry", "금고 항목 보기"),
+            tr("Unlock to see the saved value", "잠금을 해제하면 저장된 값을 볼 수 있어요"),
+        )
+        if (intent == null) {
+            // Nothing to confirm (an unlocked device without a lock screen): show it right away.
+            scope.launch { reveal(id) }
+            return
+        }
+        pendingShowId = id
+        unlockLauncher.launch(intent)
+    }
+
+    Column(modifier.fillMaxSize().background(c.bg)) {
+        Row(
+            Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
+            Text(tr("Secret vault", "민감정보 금고"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 24.dp),
+        ) {
+            Section(tr("Saved", "보관 중"))
+            Group {
+                if (entries.isEmpty()) {
+                    Text(
+                        tr(
+                            "Nothing saved yet. Say “save my home address” in a task and it lands here, encrypted.",
+                            "아직 없어요. 대화에서 “집 주소 저장해줘”라고 하면 여기에 암호화되어 쌓여요.",
+                        ),
+                        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        color = c.textSub,
+                    )
+                }
+                entries.forEachIndexed { i, e ->
+                    RowDivider(i == 0)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(e.label, fontSize = 15.sp, color = c.text)
+                            Text(
+                                listOf(e.kind.label, e.policy.label, masked.value[e.id] ?: "••••").joinToString(" · "),
+                                fontSize = 12.5.sp,
+                                color = c.textSub,
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            tr("Show", "보기"),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = c.accentText,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { show(e.id) }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        )
+                        Text(
+                            tr("Rename", "이름 변경"),
+                            fontSize = 13.sp,
+                            color = c.textSub,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { renaming = e }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        )
+                        Text(
+                            tr("Delete", "삭제"),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = c.danger,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { deleting = e.id }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+            }
+            Text(
+                tr(
+                    "When a task needs one of these, you get a card naming the entry and the field; the app types the value in itself.",
+                    "작업 중에 필요하면 항목 이름과 입력할 칸을 카드로 보여줘요. 값은 앱이 직접 입력하고 보여주지 않아요.",
+                ),
+                modifier = Modifier.padding(horizontal = 16.dp).padding(top = 10.dp),
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+                color = c.textSub,
+            )
+        }
+    }
+
+    val deleteId = deleting
+    if (deleteId != null) {
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(tr("Delete vault entry", "금고 항목 삭제")) },
+            text = { Text(tr("The value is gone for good. Nothing can fill it into a field after this.", "값이 완전히 지워져요. 이후로는 어떤 칸에도 채울 수 없어요.")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    scope.launch { try { vault.delete(deleteId) } catch (e: Exception) { Toast.makeText(context, tr("Couldn't delete", "삭제하지 못했어요"), Toast.LENGTH_SHORT).show() } }
+                }) { Text(tr("Delete", "삭제")) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("Cancel", "취소")) } },
+        )
+    }
+
+    val renameTarget = renaming
+    if (renameTarget != null) {
+        var label by remember { mutableStateOf(renameTarget.label) }
+        AlertDialog(
+            onDismissRequest = { renaming = null },
+            title = { Text(tr("Rename", "이름 변경")) },
+            text = {
+                Column {
+                    DialogField(label, { label = it }, renameTarget.label, 56.dp, singleLine = true, label = tr("Name the AI sees", "AI가 보는 이름"))
+                    Text(
+                        tr("The AI sees this name, never the value.", "AI는 이 이름만 보고 값은 몰라요."),
+                        fontSize = 12.5.sp,
+                        color = pu.textSub,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    renaming = null
+                    scope.launch {
+                        try {
+                            vault.update(renameTarget.id, label, renameTarget.kind, renameTarget.policy)
+                        } catch (e: Exception) {
+                            Toast.makeText(context, tr("Couldn't rename", "이름을 바꾸지 못했어요"), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }) { Text(tr("Save", "저장")) }
+            },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(tr("Cancel", "취소")) } },
+        )
     }
 }

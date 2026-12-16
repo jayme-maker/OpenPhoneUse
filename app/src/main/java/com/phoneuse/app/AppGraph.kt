@@ -15,7 +15,10 @@ import com.phoneuse.chat.SqliteConversationSearch
 import com.phoneuse.connectors.ConnectorStore
 import com.phoneuse.connectors.Connectors
 import com.phoneuse.files.AttachmentStore
+import com.phoneuse.memory.PendingMemoryManager
 import com.phoneuse.memory.SqliteMemoryStore
+import com.phoneuse.memory.SqliteTaskStore
+import com.phoneuse.security.SqliteSecretVault
 import com.phoneuse.usage.UsageStore
 import com.phoneuse.ui.chat.ConversationDrafts
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +54,28 @@ object AppGraph {
     /** User memories and app tips, in chat.db. */
     lateinit var memories: SqliteMemoryStore
         private set
+
+    /** The delayed save queue, skills and task summaries (DESIGN-TASK-MEMORY.md), in chat.db. */
+    lateinit var taskStore: SqliteTaskStore
+        private set
+
+    /** The 10-minute delayed save queue over [taskStore] and [memories]; what a task queued commits on time. */
+    lateinit var pendingMemories: PendingMemoryManager
+        private set
+
+    /** Sensitive values, encrypted on their own db; the model sees labels only. */
+    lateinit var vault: SqliteSecretVault
+        private set
+
+    /** Commits due items of the 10-minute queue; the memory screen calls this after the app comes forward. */
+    suspend fun flushPendingMemories(): Int = try {
+        pendingMemories.flush()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("AppGraph", "flushing pending memories failed", e)
+        0
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -128,12 +153,28 @@ object AppGraph {
         }
         usage = UsageStore(app)
         memories = SqliteMemoryStore(app)
+        // Task-based memory (DESIGN-TASK-MEMORY.md): the 10-minute delayed save queue, skills and task summaries
+        // on chat.db, the encrypted secret vault on its own db.
+        val taskStore = SqliteTaskStore(app)
+        this.taskStore = taskStore
+        pendingMemories = PendingMemoryManager(taskStore, memories, taskStore, taskStore)
+        vault = SqliteSecretVault(app)
         connectors = Connectors(
             http,
             ConnectorStore(read = { settings.readSecret(it) }, write = { k, v -> settings.writeSecret(k, v) }),
             log = { android.util.Log.w("Connectors", it) },
         )
-        runner = AgentRunner(app, settings, http, chats, uiVisible, usage, memories, memories, SqliteConversationSearch(app), connectors, routes = memories)
+        runner = AgentRunner(
+            app, settings, http, chats, uiVisible, usage, memories, memories, SqliteConversationSearch(app),
+            connectors, routes = memories, taskStore = taskStore, pendingMemories = pendingMemories, vault = vault,
+        )
+        // The 10-minute queue commits at start, while the process lives, and once a day for what is left.
+        scope.launch {
+            while (true) {
+                flushPendingMemories()
+                delay(PENDING_FLUSH_MS)
+            }
+        }
         // A run the previous process died in left its question unanswered: say so in that conversation.
         val startedAt = System.currentTimeMillis()
         scope.launch {
@@ -184,6 +225,9 @@ object AppGraph {
 
     private const val THEME_WAIT_MS = 1_500L
     private const val DAY_MS = 24 * 60 * 60 * 1000L
+
+    /** How often the 10-minute queue is flushed on its own; a run start and app foreground flush earlier. */
+    private const val PENDING_FLUSH_MS = 60 * 1000L
 
     /** The conversation the chat screen shows (null: none); retention never deletes it from under the user. */
     @Volatile var shownConversation: Long? = null

@@ -14,6 +14,8 @@ import com.phoneuse.agent.SteeringQueue
 import com.phoneuse.agent.ToolExecutor
 import com.phoneuse.agent.AgentPrompt
 import com.phoneuse.agent.RoutineAccess
+import com.phoneuse.agent.VaultAccess
+import com.phoneuse.security.SecretVaultStore
 import com.phoneuse.routine.RoutineRun
 import com.phoneuse.routine.RoutineSystem
 import com.phoneuse.chat.ConversationSearch
@@ -139,6 +141,12 @@ class AgentRunner(
     private val connectors: Connectors? = null,
     /** Saved routes, kept and offered under the same switch as app tips; null = none. */
     private val routes: com.phoneuse.memory.AppRouteStore? = null,
+    /** Skill and task stores (DESIGN-TASK-MEMORY.md); null = task memory off (unit tests). */
+    private val taskStore: com.phoneuse.memory.SqliteTaskStore? = null,
+    /** The 10-minute delayed save queue; null = the old immediate remember save. */
+    private val pendingMemories: com.phoneuse.memory.PendingMemoryManager? = null,
+    /** Encrypted secrets the model only knows by label; null = no vault tools. */
+    private val vault: com.phoneuse.security.SecretVaultStore? = null,
 ) {
     private val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.Default +
@@ -352,6 +360,7 @@ class AgentRunner(
                         st.usedMemories, st.remembered.toList(), st.forgotten.toList(), st.runSteps.finish(), st.runCards.toList(),
                         st.runExecutor?.thirdPartySeen == true, st.cancelled, source, st.learned, st.tipsOn, st.modelCalls.get(),
                         st.deviceUsed, st.stayInApp, st.outcome, st.runTitle, routine, st.serviceLost.get(), st.failureCode,
+                        st.goalText, st.startedAt,
                     ),
                     runJob,
                 )
@@ -391,6 +400,9 @@ class AgentRunner(
         try {
             val firstId = conversationId ?: chats.createConversation(Attachment.title(text, attachments, TITLE_CHARS))
             st.conversation = firstId
+            // Task memory (DESIGN-TASK-MEMORY.md): this run's task id, also used for what it queues.
+            st.startedAt = System.currentTimeMillis()
+            st.goalText = text
             _activeConversation.value = firstId
             // One image budget per request: this message's photos first, then the newest earlier ones
             // (re-read from app storage).
@@ -398,14 +410,10 @@ class AgentRunner(
             val message = withContext(Dispatchers.IO) {
                 HistoryBuilder.userItem(text, attachments, withContent = true, loadImage = budget.load(attachmentStore::loadImage))
             }
-            // A routine run starts only from its saved prompt; earlier runs stay in the chat for display.
-            val history = if (!source.usesHistory()) {
-                emptyList()
-            } else {
-                withContext(Dispatchers.IO) {
-                    HistoryBuilder.build(chats.messages(firstId).first(), loadImage = budget.load(attachmentStore::loadImage))
-                }
-            }
+            // Task-based (DESIGN-TASK-MEMORY.md §1): no session context travels. Only the routine's own prompt
+            // ever had none; now every run starts from this request alone, and the task note (skills, the last
+            // summaries, vault labels) carries what a new task needs. Earlier runs stay in the chat for reading.
+            val history = emptyList<com.phoneuse.model.InputItem>()
             // A conversation deleted meanwhile (retention, another screen): the run moves to a new one.
             val id = storeUserMessage(firstId, text, attachments, source.messageIsThirdParty(routine, suggested, attachments))
             st.conversation = id
@@ -441,13 +449,57 @@ class AgentRunner(
             }
             st.usedMemories = chosen.filter { it.score > 0 }.map { MemoryRef(it.memory.id, it.memory.text) }
             val personalization = settings.personalization.first()
+            // Task memory (DESIGN-TASK-MEMORY.md §3.1/§3.2): due queued items commit before this task starts.
+            if (pendingMemories != null) {
+                try {
+                    pendingMemories.flush()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "flushing pending memories failed", e)
+                }
+            }
+            // A reversal request ("원래대로", "되돌려") cancels what the recent tasks queued and removes the
+            // memories they saved immediately (DESIGN-TASK-MEMORY.md §3.1), so an outlived "fixed it" note goes.
+            if (pendingMemories != null && com.phoneuse.memory.PendingMemoryManager.isReversal(text)) {
+                try {
+                    pendingMemories.reverseRecent()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "reversing recent task memory failed", e)
+                }
+            }
+            // This task's id: queued items and reversal tracking are tied to it.
+            val taskId = st.startedAt
+            val skills = policy.inject.takeIf { it }?.let {
+                try {
+                    taskStore?.top(text, SKILLS_PER_TOPIC)
+                } catch (e: Exception) {
+                    emptyList<com.phoneuse.memory.Skill>()
+                }
+            } ?: emptyList()
+            val recentTasks = policy.inject.takeIf { it }?.let {
+                try {
+                    taskStore?.recent(RECENT_TASKS)
+                } catch (e: Exception) {
+                    emptyList<com.phoneuse.memory.TaskSummary>()
+                }
+            } ?: emptyList()
+            val vaultLabels = policy.inject.takeIf { it }?.let {
+                try {
+                    vault?.list().orEmpty()
+                } catch (e: Exception) {
+                    emptyList<com.phoneuse.security.SecretEntry>()
+                }
+            } ?: emptyList()
             // The instructions stay the same from message to message (prompt cache); the matching memories
             // go in a developer message just before this one.
             // Built from settings only (not from where the message came from): a card run's instructions and
             // tools match a typed run's, and remember is refused there instead. Toggling memory, web search
             // or a connector failing still changes them, and costs that message its cache hit.
             val instructions = AgentPrompt.build(personalization, policy.inject, policy.offerRemember, settings.webSearch.first())
-            val memoryNote = AgentPrompt.memoryNote(chosen, policy.inject)
+            val memoryNote = AgentPrompt.taskNote(chosen, policy.inject, skills, recentTasks, vaultLabels)
             val title = chats.conversations().first().firstOrNull { it.id == id }?.title
             st.runTitle = title
             st.progress = watchProgress(id, title ?: text)
@@ -487,17 +539,16 @@ class AgentRunner(
             }
             // photos_look's sub-call: same sign-in and usage, but no hosted web search (an image must not start one).
             val vision = backend.client(options.copy(webSearch = false, promptCacheKey = null), http)
-            // An earlier run here read text the user did not write; the history may carry it.
-            val historyTainted = source.historyTainted(
-                source.usesHistory() && try {
-                    chats.thirdPartySeen(id)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "reading the third-party flag failed", e)
-                    true
-                },
-            )
+            // An earlier task here read text the user did not write: the conversation keeps that flag even
+            // though no history travels any more (DESIGN-TASK-MEMORY.md §1: each run is its own task).
+            val historyTainted = try {
+                chats.thirdPartySeen(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "reading the third-party flag failed", e)
+                true
+            }
             val loop = AgentLoop(
                 model,
                 ToolExecutor(
@@ -517,7 +568,8 @@ class AgentRunner(
                         null
                     },
                     trustUserAuthorized = source.trustsUserAuthorized(routine) && !suggested,
-                    memory = policy.access(memories, conversationSearch, id, title),
+                    memory = policy.access(memories, conversationSearch, id, title, pendingMemories, taskId),
+                    vault = vault?.let { VaultAccess(it, gate = RoutingUserGate(overlay.gate, chatGate) { overlay.active }, taskId = taskId) },
                     // A side-button suggestion's text was written from the screen: it never counts as typed.
                     phone = AndroidPhone.access(context, http, vision, source.trigger(text, suggested)) {
                         chats.messages(id).first().flatMap { it.cards }
@@ -695,6 +747,9 @@ class AgentRunner(
         val remembered: MutableList<MemoryRef> = Collections.synchronizedList(ArrayList())
         val forgotten: MutableList<ForgottenMemory> = Collections.synchronizedList(ArrayList())
         @Volatile var learned: AgentEvent.DeviceTaskDone? = null
+        /** The request's text and when the run started (DESIGN-TASK-MEMORY.md: the task's goal and id). */
+        @Volatile var goalText: String? = null
+        @Volatile var startedAt = 0L
         // This run's executor: whether it read third-party text decides the conversation's flag.
         @Volatile var runExecutor: ToolExecutor? = null
         val flaggedThirdParty = AtomicBoolean(false)
@@ -727,6 +782,9 @@ class AgentRunner(
         val routine: RoutineRun?,
         val serviceLost: Boolean,
         val failureCode: String?,
+        /** The request's text and start time: the saved task summary's goal and the queued items' task id. */
+        val goalText: String?,
+        val startedAt: Long,
     )
 
     /** The end of a run: touches back, the reply stored, usage and tips recorded, and the user told. */
@@ -763,6 +821,31 @@ class AgentRunner(
                 chats.markThirdPartySeen(id)
             } catch (x: Exception) {
                 Log.e(TAG, "saving the third-party flag failed", x)
+            }
+        }
+        // Task-based memory (DESIGN-TASK-MEMORY.md §3.3): only a task that finished keeps a summary; a
+        // failed, cancelled or interrupted task keeps nothing, and what it queued in the 10-minute queue goes.
+        if (taskStore != null && e.conversation != null) {
+            val status = when {
+                e.cancelled || e.outcome == RunOutcome.CANCELLED -> "CANCELLED"
+                e.outcome == RunOutcome.FINISHED -> "SUCCESS"
+                else -> "FAILED"
+            }
+            if (status == "SUCCESS" && e.reply != null) {
+                val goalText = e.goalText ?: ""
+                val started = e.startedAt
+                val ended = System.currentTimeMillis()
+                guarded("task summary") {
+                    taskStore.record(
+                        com.phoneuse.memory.TaskSummary(
+                            id = started, goal = goalText, status = status,
+                            summary = e.reply.take(2000), conversationId = e.conversation,
+                            startedAt = started, endedAt = ended,
+                        ),
+                    )
+                }
+            } else if (pendingMemories != null) {
+                guarded("cancel queued saves") { pendingMemories.cancelTask(e.startedAt) }
             }
         }
         // Only in runs that keep tips (memory on); the task is finish's summary (or the message, when the run
@@ -971,6 +1054,10 @@ class AgentRunner(
         const val RESULT_LINGER_MS = 2000L
         const val TITLE_CHARS = 30
         const val TIPS_PER_APP = 3
+        /** Skills offered as context in one task (DESIGN-TASK-MEMORY.md §1). */
+        const val SKILLS_PER_TOPIC = 3
+        /** Task summaries offered as context in one task. */
+        const val RECENT_TASKS = 2
         val SERVICE_LOST: String get() = tr("Accessibility service was turned off", "접근성 서비스가 꺼졌어요")
         val NO_SERVICE: String get() = tr("Please turn on the accessibility service", "접근성 서비스를 켜주세요")
         val NOT_SIGNED_IN: String get() = tr("Sign in or add an API key in Settings", "설정에서 로그인하거나 API 키를 넣어 주세요")

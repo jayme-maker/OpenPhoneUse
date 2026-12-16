@@ -28,6 +28,7 @@ internal object ToolRegistry {
             ControlsModule(d.phone?.controls),
             PeopleModule(d.phone?.callLog, d.phone?.contactAdder, d.confirming, d.userGaveContact),
             StepNoteModule(),
+            VaultModule(d.vault),
             ConnectorModule(d.connectors, d.confirming),
         )
     }

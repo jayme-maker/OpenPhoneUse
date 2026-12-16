@@ -750,6 +750,7 @@ private fun AppRoot(
                     Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
                     MemoryScreen(
                         store = AppGraph.memories,
+                        tasks = AppGraph.taskStore,
                         memoryOn = memoryOn,
                         onMemoryOn = { v -> scope.launch { settings.setMemoryEnabled(v) } },
                         onBack = null,
@@ -761,6 +762,7 @@ private fun AppRoot(
                 Box(Modifier.fillMaxSize().windowInsetsPadding(topInsets), contentAlignment = Alignment.TopCenter) {
                     MemoryScreen(
                         store = AppGraph.memories,
+                        tasks = AppGraph.taskStore,
                         memoryOn = memoryOn,
                         onMemoryOn = { v -> scope.launch { settings.setMemoryEnabled(v) } },
                         onBack = { screen = memoryFrom },

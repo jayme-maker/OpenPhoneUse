@@ -25,6 +25,8 @@ data class RunMemoryPolicy(
         search: ConversationSearch,
         conversationId: Long?,
         origin: String?,
+        pending: com.phoneuse.memory.PendingMemoryManager? = null,
+        taskId: Long? = null,
     ): MemoryAccess = MemoryAccess(
         store = store.takeIf { inject },
         search = search.takeIf { searchConversations },
@@ -34,6 +36,8 @@ data class RunMemoryPolicy(
         allowForget = forget,
         offerRemember = offerRemember && inject,
         offerForget = offerForget && inject,
+        pending = pending,
+        taskId = taskId,
     )
 
     companion object {

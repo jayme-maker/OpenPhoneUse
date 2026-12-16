@@ -216,8 +216,17 @@ class ChatDbSchemaTest {
     }
 
     @Test
+    fun migratesV10ToV11AddsTaskMemoryTables() {
+        val sql = ChatDbSchema.migrations(10, 11)
+        assertTrue(sql.any { it.startsWith("CREATE TABLE pending_memories") })
+        assertTrue(sql.any { it.startsWith("CREATE TABLE skills") })
+        assertTrue(sql.any { it.startsWith("CREATE TABLE task_saves") })
+        assertTrue(sql.any { it.startsWith("CREATE TABLE tasks") })
+    }
+
+    @Test
     fun freshSchemaMatchesMigratedOne() {
-        assertEquals(10, ChatDbSchema.VERSION)
+        assertEquals(11, ChatDbSchema.VERSION)
         val messages = ChatDbSchema.create.single { it.startsWith("CREATE TABLE messages") }
         assertTrue(messages, "cards_json TEXT" in messages)
         assertTrue(messages, "steps_json TEXT NOT NULL" in messages)
@@ -228,7 +237,7 @@ class ChatDbSchemaTest {
         }
         val migrated = db().use { c ->
             c.exec(*v2.toTypedArray())
-            c.exec(*ChatDbSchema.migrations(2, 10).toTypedArray())
+            c.exec(*ChatDbSchema.migrations(2, 11).toTypedArray())
             // Tips stored before the kind existed read as SUCCESS.
             c.exec("INSERT INTO app_tips (package, task, steps, created_at) VALUES ('com.x', 't', 's', 1)")
             val kind = c.createStatement().use { s ->
@@ -238,7 +247,7 @@ class ChatDbSchemaTest {
             c.schema()
         }
         assertEquals(fresh, migrated)
-        assertTrue(fresh.containsAll(listOf("table:memories", "table:memories_fts", "table:messages_fts", "table:app_tips", "table:notifications", "table:notification_facts", "table:money_events", "table:parcels", "table:understand_calls", "table:app_routes")))
+        assertTrue(fresh.containsAll(listOf("table:memories", "table:memories_fts", "table:messages_fts", "table:app_tips", "table:notifications", "table:notification_facts", "table:money_events", "table:parcels", "table:understand_calls", "table:app_routes", "table:pending_memories", "table:skills", "table:task_saves", "table:tasks")))
     }
 
     @Test

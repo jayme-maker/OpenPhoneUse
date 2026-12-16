@@ -70,6 +70,11 @@ import com.phoneuse.memory.MemoryRanker
 import com.phoneuse.memory.MemoryStore
 import com.phoneuse.memory.MemoryText
 import com.phoneuse.memory.NewMemory
+import com.phoneuse.memory.PendingMemory
+import com.phoneuse.memory.PendingMemoryManager
+import com.phoneuse.memory.Skill
+import com.phoneuse.memory.SqliteTaskStore
+import kotlinx.coroutines.flow.Flow
 import com.phoneuse.ui.theme.IconBtn
 import com.phoneuse.ui.theme.MonoStyle
 import com.phoneuse.ui.theme.PlexSans
@@ -104,6 +109,14 @@ object MemoryLabels {
     /** "이번 주 새로 n개": memories created in the last 7 days. */
     fun newThisWeek(memories: List<Memory>, nowMs: Long): Int = memories.count { nowMs - it.createdAt < WEEK_MS }
 
+    /** "9분 남음" / "곧": how long a queued item still waits (§3.2). */
+    fun leftLabel(dueAt: Long, nowMs: Long = System.currentTimeMillis()): String {
+        val left = dueAt - nowMs
+        if (left <= 0) return tr("soon", "곧")
+        val minutes = ((left + 59_999) / 60_000).toInt()
+        return tr("$minutes min left", "${minutes}분 남음")
+    }
+
     /** The visible memories for a tab ([kind] null = 전체) and a search [query], best match first. */
     fun filter(memories: List<Memory>, kind: MemoryKind?, query: String): List<Memory> {
         val inTab = if (kind == null) memories else memories.filter { it.kind == kind }
@@ -113,6 +126,11 @@ object MemoryLabels {
 
     private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
 }
+
+/** The 10-minute queue's items and the saved skills, as flows for the memory screen (§3.2). */
+private fun com.phoneuse.memory.SqliteTaskStore.pendingFlow(): Flow<List<com.phoneuse.memory.PendingMemory>> = observePending()
+
+private fun com.phoneuse.memory.SqliteTaskStore.skillsFlow(): Flow<List<com.phoneuse.memory.Skill>> = observeSkills()
 
 /** Tabs: 전체, the four everyday kinds, and the others once something of that kind exists. */
 private val BASE_TABS = listOf(MemoryKind.ME, MemoryKind.PERSON, MemoryKind.PLACE, MemoryKind.HABIT)
@@ -130,6 +148,8 @@ fun MemoryScreen(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     wide: Boolean = false,
+    /** The 10-minute queue and skills (DESIGN-TASK-MEMORY.md §7); null leaves them out. */
+    tasks: com.phoneuse.memory.SqliteTaskStore? = null,
 ) {
     val c = pu
     val context = LocalContext.current
@@ -143,6 +163,11 @@ fun MemoryScreen(
     val now = remember(memories) { System.currentTimeMillis() }
     val today = remember(now) { Instant.ofEpochMilli(now).atZone(zone).toLocalDate() }
     val shown = remember(memories, tab, query) { MemoryLabels.filter(memories, tab, query) }
+    // What the 10-minute queue holds and the saved skills (§3.2: the user sees and can cancel them).
+    val pendingFlow = remember(tasks) { tasks?.pendingFlow() ?: kotlinx.coroutines.flow.flowOf(emptyList()) }
+    val pending by pendingFlow.collectAsState(emptyList())
+    val skillsFlow = remember(tasks) { tasks?.skillsFlow() ?: kotlinx.coroutines.flow.flowOf(emptyList()) }
+    val skills by skillsFlow.collectAsState(emptyList())
 
     val snackbar = remember { SnackbarHostState() }
 
@@ -218,6 +243,12 @@ fun MemoryScreen(
                     for (k in kinds) Tab(k.label, counts[k]?.takeIf { it > 0 }, tab == k) { tab = k }
                 }
             }
+            item(key = "pending") {
+                WaitingSection(
+                    pending = pending,
+                    pendingManager = remember(tasks, store) { tasks?.let { PendingMemoryManager(it, store, it, it) } },
+                )
+            }
             if (shown.isEmpty()) {
                 item(key = "empty") {
                     Text(
@@ -269,6 +300,86 @@ fun MemoryScreen(
                 editing = null
             },
         )
+    }
+}
+
+/**
+ * What the 10-minute queue holds (DESIGN-TASK-MEMORY.md §7): inferred facts and skill candidates, each with the
+ * time left and a way to drop it. Nothing shows when nothing waits, or without the task stores.
+ */
+@Composable
+private fun WaitingSection(pending: List<PendingMemory>, pendingManager: PendingMemoryManager?) {
+    val c = pu
+    if (pending.isEmpty() || pendingManager == null) return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    Column(Modifier.padding(bottom = 16.dp).fillMaxWidth()) {
+        Text(
+            tr("Waiting 10 minutes", "10분 대기 중"),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = c.textSub,
+            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+        )
+        Text(
+            tr("These become memories when the time is up. Drop one if it is wrong.", "시간이 지나면 기억으로 저장돼요. 틀리면 지우세요."),
+            fontSize = 12.sp,
+            color = c.textSub,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+        )
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.sunken)) {
+            pending.forEachIndexed { i, p ->
+                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            p.text,
+                            fontSize = 13.sp,
+                            color = c.text,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            when (p.kind) {
+                                com.phoneuse.memory.PendingKind.SKILL -> tr("Skill candidate", "스킬 후보")
+                                else -> tr("Not confirmed yet", "아직 확실하지 않아요")
+                            },
+                            fontSize = 11.sp,
+                            color = c.textSub,
+                        )
+                    }
+                    Text(
+                        MemoryLabels.leftLabel(p.dueAt),
+                        fontSize = 11.sp,
+                        color = c.textSub,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
+                    Text(
+                        tr("Drop", "지우기"),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = c.danger,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                scope.launch {
+                                    try {
+                                        pendingManager.cancel(p.id)
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, tr("Couldn't drop it", "지우지 못했어요"), Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

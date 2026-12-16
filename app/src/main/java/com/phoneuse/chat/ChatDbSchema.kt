@@ -6,7 +6,7 @@ package com.phoneuse.chat
  * [create] (as v3 does), so a new and an upgraded database end up with the same schema.
  */
 object ChatDbSchema {
-    const val VERSION = 10
+    const val VERSION = 11
 
     /** Version 2 as created: conversations and messages, with cards_json. */
     private val v2: List<String> = listOf(
@@ -112,6 +112,25 @@ object ChatDbSchema {
      */
     private val v10: List<String> = listOf("ALTER TABLE app_tips ADD COLUMN kind TEXT NOT NULL DEFAULT 'SUCCESS'")
 
+    /**
+     * v11: task-based memory (DESIGN-TASK-MEMORY.md) — the 10-minute delayed save queue, skills, the memory ids a
+     * task saved immediately (so a reversal can remove them) and finished task summaries for the next task's context.
+     */
+    private val v11: List<String> = listOf(
+        "CREATE TABLE pending_memories (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, text TEXT NOT NULL, " +
+            "confidence TEXT NOT NULL, provenance TEXT NOT NULL, target_key TEXT, due_at INTEGER NOT NULL, " +
+            "created_at INTEGER NOT NULL, source_task_id INTEGER, memory_kind TEXT, conversation_id INTEGER, " +
+            "origin TEXT, date TEXT, due TEXT, skill_name TEXT, skill_app TEXT, skill_steps TEXT)",
+        "CREATE INDEX idx_pending_due ON pending_memories(due_at)",
+        "CREATE TABLE skills (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, app TEXT, steps TEXT NOT NULL, " +
+            "source_task_id INTEGER, created_at INTEGER NOT NULL)",
+        "CREATE TABLE task_saves (id INTEGER PRIMARY KEY AUTOINCREMENT, memory_id INTEGER NOT NULL, " +
+            "task_id INTEGER NOT NULL, saved_at INTEGER NOT NULL)",
+        "CREATE INDEX idx_task_saves_saved ON task_saves(saved_at)",
+        "CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, goal TEXT NOT NULL, status TEXT NOT NULL, " +
+            "summary TEXT NOT NULL, conversation_id INTEGER, started_at INTEGER NOT NULL, ended_at INTEGER NOT NULL)",
+    )
+
     /** On upgrade only: notifications from the last 48 hours wait for analysis, older ones are skipped. */
     private val v8Seed: List<String> = listOf(
         "INSERT INTO notification_facts (key, posted_at, status, ready_at) SELECT key, posted_at, " +
@@ -120,7 +139,7 @@ object ChatDbSchema {
     )
 
     /** The current schema, for a fresh install: the same statements an upgrade runs, so both end up equal. */
-    val create: List<String> = v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10
+    val create: List<String> = v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11
 
     /**
      * After deleting everything (Settings "모든 데이터 지우기"): merges the full-text segments so deleted text
@@ -144,6 +163,7 @@ object ChatDbSchema {
         8 to v8 + v8Seed,
         9 to v9,
         10 to v10,
+        11 to v11,
     )
 
     /** The statements that take a database from [from] to [to], in order. */

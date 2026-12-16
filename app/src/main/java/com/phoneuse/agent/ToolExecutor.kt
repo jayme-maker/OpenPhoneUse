@@ -143,6 +143,8 @@ class ToolExecutor(
     approvalScope: ApprovalScope = ApprovalScope.APP,
     /** Settings "권한 모드" = 사용자 설정: the categories that still ask for a card. */
     customAsk: Set<RiskCategory> = emptySet(),
+    /** The secret vault for use_secret / save_secret; null leaves the vault tools out (unit tests without one). */
+    private val vault: VaultAccess? = null,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
@@ -316,6 +318,7 @@ class ToolExecutor(
             userFixedSend = ::userFixedSend, userAskedDelete = ::userAskedDelete,
             userAskedCall = ::userAskedCall, userAskedAlarm = ::userAskedAlarm, userAskedTimer = ::userAskedTimer,
             userGaveContact = ::userGaveContact,
+            vault = vault,
         ),
     )
 
@@ -472,7 +475,7 @@ class ToolExecutor(
      * interruption count, the element a step acted on, the app last launched and the settle after each step.
      */
     private inner class ScreenModule : ToolModule {
-        override val specs: List<ToolSpec> get() = ScreenToolSpecs.all
+        override val specs: List<ToolSpec> get() = if (vault == null) ScreenToolSpecs.all else ScreenToolSpecs.all + ScreenToolSpecs.useSecret
 
         override suspend fun run(name: String, args: JsonObject, context: ToolContext): ToolResult {
             val current = context.screen
@@ -482,6 +485,11 @@ class ToolExecutor(
                 "get_screen" -> getScreen(args)
                 "batch" -> batch(args, current ?: return error("no screen"), context)
                     .copy(envelope = Refs.ok("batch", Refs.actionData("batch", null)))
+                "use_secret" -> {
+                    val result = runStep(name, args, current, onPartial = context::recordFact) ?: return cancelled()
+                    context.recordFact(ActionFact.Dispatched("type_text", true))
+                    settled(result, "type_text")
+                }
                 in BATCH_TOOLS -> {
                     // The settle compares against the live screen the step acted on, when it read one.
                     val result = runStep(name, args, current, onPartial = context::recordFact) ?: return cancelled()
@@ -753,6 +761,44 @@ class ToolExecutor(
                     onPartial(ActionFact.Dispatched(tool, canObserve = false))
                     if (!device.imeEnter(node)) throw StepFail("$tool failed", ActionFact.TextSubmitFailed)
                 }
+            }
+            "use_secret" -> {
+                val v = vault ?: throw StepFail("the secret vault is not available")
+                val label = args.requireStr("label").trim()
+                val entry = v.store.list().firstOrNull { it.label.equals(label, ignoreCase = true) }
+                    ?: throw StepFail("no vault entry labelled '$label'")
+                val seen = need(screenOrNull)
+                val now = liveScreen(live)
+                val ref = args.str("ref")
+                val index = if (ref != null) {
+                    val outcome = Refs.resolve(ref, snapshots, now)
+                    if (outcome is RefOutcome.Found) outcome.index else throw RefRefused("use_secret", ref, outcome, now)
+                } else {
+                    liveIndex(args.requireInt("index"), seen, now)
+                }
+                val node = element(index, now)
+                // A password field still hands over to the user (the app never needs to know the password).
+                if (node.password || isPasswordField(node)) return handoffField(tr("a password field", "비밀번호 칸"))
+                if (!node.editable) throw StepFail("element [$index] is not editable")
+                val ask = when (entry.policy) {
+                    com.phoneuse.security.SecretPolicy.ALLOW -> false
+                    com.phoneuse.security.SecretPolicy.ASK_ONCE_PER_TASK -> v.askedThisTask.add(entry.id)
+                    com.phoneuse.security.SecretPolicy.ASK_EVERY_TIME -> true
+                }
+                if (ask && !v.gate.confirm(
+                        RiskCategory.SECURITY,
+                        tr("Use vault entry '${entry.label}' in this field", "금고의 '${entry.label}' 항목을 이 칸에 입력"),
+                    )
+                ) return null
+                val value = v.store.value(entry.id) ?: throw StepFail("could not open the vault entry '${entry.label}'")
+                if (!device.setText(node, value)) throw StepFail("$tool failed")
+                if (args.bool("submit") == true) {
+                    if (!confirmOnScreen(now, RiskCategory.SEND, tr("Send with vault entry '${entry.label}'", "금고의 '${entry.label}' 값으로 전송"))) return null
+                    onPartial(ActionFact.Dispatched(tool, canObserve = false))
+                    if (!device.imeEnter(node)) throw StepFail("$tool failed", ActionFact.TextSubmitFailed)
+                }
+                v.store.recordUse(entry.id, now.packageName, v.taskId, ref ?: index.toString())
+                "OK — filled the field from vault entry '${entry.label}' (the value is not shown)"
             }
             "scroll" -> {
                 val direction = args.requireStr("direction")
@@ -1750,11 +1796,11 @@ class ToolExecutor(
         private val SINCE = Regex("""@?s?(\d+)""")
         private val TWO_FINGER_TOOLS = setOf("rotate", "two_finger_swipe")
         private val COORDINATE_GESTURES = setOf("swipe", "pinch") + TWO_FINGER_TOOLS
-        private val SCREEN_TOOLS = setOf("tap", "long_press", "type_text", "scroll", "batch") + COORDINATE_GESTURES
+        private val SCREEN_TOOLS = setOf("tap", "long_press", "type_text", "scroll", "batch", "use_secret") + COORDINATE_GESTURES
         /** Tools that act on or read the phone screen; their results carry deviceTool=true. */
         val DEVICE_TOOLS: Set<String> = setOf(
             "tap", "long_press", "type_text", "scroll", "swipe", "pinch", "rotate", "two_finger_swipe", "press_key", "open_app", "open_uri", "batch",
-            "get_screen", "screenshot", "wait", "open_route", "run_route",
+            "get_screen", "screenshot", "wait", "open_route", "run_route", "use_secret",
         )
         /** How long a batch step's target label may take to appear, and how often the screen is re-read. */
         const val TARGET_WAIT_MS = 3000L
