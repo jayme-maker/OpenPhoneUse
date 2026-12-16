@@ -745,32 +745,26 @@ private fun AccountCard(
         )
     }
 
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         val choose: (AuthMode) -> Unit = { mode ->
             scope.launch {
                 settings.setAuthMode(mode)
                 onAccountChanged()
             }
         }
-        // OpenAI on the first row, the other providers (each with its own API key) on the second.
-        Segmented(
-            listOf(AuthMode.CHATGPT to tr("ChatGPT subscription", "ChatGPT 구독"), AuthMode.API_KEY to tr("OpenAI API key", "OpenAI API 키")),
-            account.mode,
-            choose,
-        )
-        Segmented(
-            listOf(AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI).map { it to ModelProviders.label(it) } +
-                (AuthMode.COMPATIBLE to tr("Other", "기타")),
-            account.mode,
-            choose,
-        )
+        Group {
+            ChoiceRow(tr("ChatGPT subscription", "ChatGPT 구독"), account.mode == AuthMode.CHATGPT, first = true) { choose(AuthMode.CHATGPT) }
+            ChoiceRow(tr("OpenAI API key", "OpenAI API 키"), account.mode == AuthMode.API_KEY) { choose(AuthMode.API_KEY) }
+            for (mode in listOf(AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI)) {
+                ChoiceRow(ModelProviders.label(mode), account.mode == mode) { choose(mode) }
+            }
+            ChoiceRow(tr("Other", "기타"), account.mode == AuthMode.COMPATIBLE) { choose(AuthMode.COMPATIBLE) }
+        }
         when (account.mode) {
-            AuthMode.CHATGPT -> {
+            AuthMode.CHATGPT -> Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 if (loginJob != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), color = c.text, strokeWidth = 2.dp)
@@ -856,17 +850,20 @@ private fun AccountCard(
                 error?.let { Text(it, fontSize = 12.5.sp, color = c.danger) }
             }
             AuthMode.COMPATIBLE -> CompatibleServerFields(settings, account, scope, onAccountChanged)
-            AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> {
+            AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val title = if (account.mode == AuthMode.API_KEY) tr("OpenAI API key", "OpenAI API 키") else ModelProviders.label(account.mode) + tr(" API key", " API 키")
                     Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
                     Text(tr("The key is stored encrypted on this device.", "키는 기기 안에 암호화해서 저장해요."), fontSize = 12.5.sp, color = c.textSub)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val fieldShape = RoundedCornerShape(14.dp)
                     Box(
                         Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .height(44.dp)
                             .clip(fieldShape)
                             .border(1.dp, c.inputBorder, fieldShape)
@@ -891,17 +888,16 @@ private fun AccountCard(
                             keySaved = true
                             onAccountChanged()
                         }
-                    }, height = 44.dp, radius = 12.dp, fontSize = 14)
+                    }, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14)
                 }
             }
         }
         // Board Settings: the way to the Usage screen.
-        UsageSummary(onOpenUsage)
+        Box(Modifier.padding(horizontal = 16.dp)) { UsageSummary(onOpenUsage) }
     }
 }
 
 /** Settings for [AuthMode.COMPATIBLE]: a known server or any address, and its key (none for a local server). */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo, scope: CoroutineScope, onAccountChanged: () -> Unit) {
     val c = pu
@@ -914,7 +910,10 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
         keyText = settings.providerKey(AuthMode.COMPATIBLE).first()
     }
     val preset = com.phoneuse.app.CompatibleEndpoints.PRESETS.firstOrNull { it.baseUrl == urlText.trim() }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Text(tr("OpenAI-compatible API", "OpenAI 호환 API"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
         Text(
             tr(
@@ -926,29 +925,28 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
     }
     val (hosted, onPhone) = com.phoneuse.app.CompatibleEndpoints.PRESETS.partition { it.needsKey }
     for ((title, group) in listOf(tr("Online services", "온라인 서비스") to hosted, tr("On this phone or the LAN", "이 폰·LAN에서 실행") to onPhone)) {
-        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (p in group) {
-                val on = p == preset
-                val chipShape = RoundedCornerShape(10.dp)
-                Text(
-                    p.name,
-                    Modifier
-                        .clip(chipShape)
-                        .background(if (on) c.accentSoft else androidx.compose.ui.graphics.Color.Transparent)
-                        .border(1.dp, if (on) c.accentBorder else c.inputBorder, chipShape)
-                        .clickable(role = Role.Button) {
-                            urlText = p.baseUrl
-                            saved = false
-                            urlError = null
-                        }
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
-                    fontSize = 13.5.sp, color = if (on) c.accentText else c.text2,
-                )
+        Text(
+            title,
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
+        )
+        Group {
+            for ((index, p) in group.withIndex()) {
+                ChoiceRow(p.name, p == preset, first = index == 0) {
+                    urlText = p.baseUrl
+                    saved = false
+                    urlError = null
+                }
             }
         }
     }
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+    Text(tr("Server address", "서버 주소"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
     CompatibleField(urlText, { urlText = it; saved = false; urlError = null }, "https://…/v1", secret = false)
+    Text(tr("API key", "API 키"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
     CompatibleField(
         keyText, { keyText = it; saved = false },
         if (preset?.needsKey == false) tr("API key (leave empty for a local server)", "API 키 (로컬 서버는 비워 두세요)") else tr("API key", "API 키"),
@@ -978,6 +976,7 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
             fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
         )
     }
+    }
 }
 
 @Composable
@@ -1004,6 +1003,28 @@ private fun CompatibleField(value: String, onChange: (String) -> Unit, placehold
             cursorBrush = SolidColor(c.accent),
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** A single-choice list row: label on the left, a radio on the right when [selected]. */
+@Composable
+private fun ChoiceRow(title: String, selected: Boolean, first: Boolean = false, onClick: () -> Unit) {
+    val c = pu
+    RowDivider(first)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title, Modifier.weight(1f), fontSize = 15.sp,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+            color = if (selected) c.accentText else c.text,
+        )
+        if (selected) PuRadio(true)
     }
 }
 
