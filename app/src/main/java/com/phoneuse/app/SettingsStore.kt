@@ -276,10 +276,13 @@ class SettingsStore internal constructor(
 
     /** Settings "답 소리 내어 읽기": replies are read aloud when a run ends; off by default. */
     val readAloud: Flow<Boolean> = store.data.map { it[READ_ALOUD] ?: false }
-    val screenContent: Flow<ScreenContent> = store.data.map { prefs -> enumOf(prefs[SCREEN_CONTENT], ScreenContent.TEXT_ONLY) }
+    val screenContent: Flow<ScreenContent> = flowOf(ScreenContent.TEXT_ONLY)
 
     /** Settings "폰 표면": the phone serves its tools over loopback MCP (see service/SurfaceSwitch); off until turned on. */
-    val mcpSurface: Flow<Boolean> = store.data.map { it[MCP_SURFACE] ?: false }
+    val mcpSurface: Flow<Boolean> = store.data.map { it[MCP_SURFACE] ?: true }
+
+    /** The bearer token an outside MCP agent must send; empty until [ensureMcpToken] makes one. */
+    val mcpToken: Flow<String> = store.data.map { it[MCP_TOKEN] ?: "" }
 
     val notificationsAsked: Flow<Boolean> = store.data.map { it[NOTIF_ASKED] ?: false }
 
@@ -504,6 +507,19 @@ class SettingsStore internal constructor(
         store.edit { it[RISK_JUDGE] = v }
     }
 
+    /** Returns the MCP bearer token, making and saving one on first use. */
+    suspend fun ensureMcpToken(): String {
+        val existing = store.data.first()[MCP_TOKEN]
+        if (!existing.isNullOrBlank()) return existing
+        val fresh = java.util.UUID.randomUUID().toString().replace("-", "")
+        var out = fresh
+        store.edit { prefs ->
+            val cur = prefs[MCP_TOKEN]
+            if (cur.isNullOrBlank()) prefs[MCP_TOKEN] = fresh else out = cur
+        }
+        return out
+    }
+
     suspend fun setMcpSurface(v: Boolean) {
         store.edit { it[MCP_SURFACE] = v }
     }
@@ -676,6 +692,7 @@ class SettingsStore internal constructor(
         /** 사용자 설정 starts with every category checked, so nothing is skipped until the user unchecks it. */
         val DEFAULT_CUSTOM_ASK: Set<RiskCategory> = RiskCategory.entries.toSet()
         private val RISK_JUDGE = booleanPreferencesKey("risk_judge")
+        private val MCP_TOKEN = stringPreferencesKey("mcp_token")
         private val UNDERSTAND_NOTIFICATIONS = booleanPreferencesKey("understand_notifications")
         private val UNDERSTAND_NOTICE = booleanPreferencesKey("understand_notice_shown")
         private val ASSIST_ACTION = stringPreferencesKey("assist_action")

@@ -84,9 +84,9 @@ class SurfaceSwitchTest {
         assertEquals(2, serving.stops)
     }
 
-    /** 기본: the surface starts off until a switch or a broadcast turns it on. */
-    @Test fun theSurfaceStartsOff() = runBlocking {
-        assertFalse(settings.mcpSurface.first())
+    /** 기본: the surface is on (token-protected) until the switch or a broadcast turns it off. */
+    @Test fun theSurfaceStartsOn() = runBlocking {
+        assertTrue(settings.mcpSurface.first())
     }
 
     /** 재진입: the re-entry while a serve is in flight does nothing — one serve, no stop, and the flag stays on. */

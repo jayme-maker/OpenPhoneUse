@@ -4,6 +4,8 @@ import com.phoneuse.understand.UnderstandScheduler
 import com.phoneuse.understand.UnderstandText
 import com.phoneuse.i18n.tr
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -45,10 +47,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.Color
-import com.phoneuse.app.ControlSpeed
 import com.phoneuse.app.FontSize
 import com.phoneuse.app.QuietHours
-import com.phoneuse.app.ScreenContent
 import com.phoneuse.app.UnfoldedLayout
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -187,8 +187,7 @@ fun SettingsScreen(
     LaunchedEffect(resumeTick) { permissions = Permissions.check(context) }
     var themeDialog by remember { mutableStateOf(false) }
     var deleteAllDialog by remember { mutableStateOf(false) }
-    var styleDialog by remember { mutableStateOf(false) }
-    var aboutDialog by remember { mutableStateOf(false) }
+    var userDialog by remember { mutableStateOf(false) }
     var choice by rememberSaveable { mutableStateOf<Choice?>(null) }
     var permissionsOpen by rememberSaveable { mutableStateOf(false) }
     var licensesOpen by rememberSaveable { mutableStateOf(false) }
@@ -209,8 +208,9 @@ fun SettingsScreen(
     val voice by settings.voiceLanguage.collectAsState(SettingsStore.DEFAULT_VOICE_LANGUAGE)
     val dictationWait by settings.dictationWaitSeconds.collectAsState(SettingsStore.DEFAULT_DICTATION_WAIT_SECONDS)
     val readAloud by settings.readAloud.collectAsState(false)
-    val screenContent by settings.screenContent.collectAsState(ScreenContent.TEXT_ONLY)
-    val surfaceOn by settings.mcpSurface.collectAsState(false)
+    val surfaceOn by settings.mcpSurface.collectAsState(true)
+    val mcpToken by settings.mcpToken.collectAsState("")
+    LaunchedEffect(surfaceOn) { if (surfaceOn) settings.ensureMcpToken() }
 
     if (permissionsOpen) {
         BackHandler { permissionsOpen = false }
@@ -280,41 +280,72 @@ fun SettingsScreen(
                 )
                 SwitchRow(
                     tr("Outside agent access", "외부 에이전트 연결"),
-                    tr("Lets outside agents use five phone tools over a local connection", "바깥 에이전트가 폰 도구 다섯을 이 폰 안의 주소로 쓰게 해요"),
+                    tr("Lets outside agents use five phone tools over a local connection with the MCP token", "바깥 에이전트가 MCP 토큰으로 폰 도구 다섯을 이 폰 안의 주소로 쓰게 해요"),
                     surfaceOn,
                 ) { v -> scope.launch { settings.setMcpSurface(v) } }
-                ValueRow(tr("Screen content sent to the model", "모델에 보내는 화면 내용"), label(SCREEN_LABELS, screenContent), onClick = { choice = Choice.SCREEN })
+                if (surfaceOn) {
+                    ValueRow(
+                        tr("MCP token", "MCP 토큰"),
+                        if (mcpToken.isBlank()) "…" else mcpToken.take(8) + "…",
+                        onClick = {
+                            if (mcpToken.isNotBlank()) {
+                                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("MCP token", mcpToken))
+                                Toast.makeText(context, tr("Copied the MCP token", "MCP 토큰을 복사했어요"), Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        sub = tr("External agents must send it as Authorization: Bearer", "바깥 에이전트는 Authorization: Bearer로 이 토큰을 보내야 해요"),
+                    )
+                }
             }
 
-            Section(tr("Behavior", "동작"))
+            Section(tr("User", "사용자"))
             Group {
-                ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
                 SubRow(
-                    tr("Tone and name", "말투와 호칭"),
-                    styleSummary(memory.personalization),
-                    onClick = { styleDialog = true },
+                    tr("User", "사용자"),
+                    listOf(styleSummary(memory.personalization), memory.personalization.about.trim())
+                        .filter { it.isNotEmpty() }
+                        .joinToString(" · "),
+                    onClick = { userDialog = true },
+                    first = true,
                 )
-                SubRow(
-                    tr("Tell me about you", "나에 대해 알려주기"),
-                    memory.personalization.about.trim().ifEmpty { tr("Job, where you live, interests", "직업, 사는 곳, 관심사") },
-                    onClick = { aboutDialog = true },
-                )
+            }
+
+            Section(tr("Memory", "메모리"))
+            Group {
                 SubRow(
                     tr("Manage memory", "메모리 관리"),
                     if (memory.enabled) tr("${memory.count} things remembered", "기억하고 있는 것 ${memory.count}개") else tr("Off · ${memory.count} things remembered", "꺼짐 · 기억하고 있는 것 ${memory.count}개"),
                     onClick = onOpenMemory,
+                    first = true,
                 )
-                ValueRow(tr("Keep chat history", "대화 기록 보관"), label(RETENTION_LABELS, retention), onClick = { choice = Choice.RETENTION })
-                SubRow(tr("Notification summary", "알림 요약"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요"), onClick = onOpenDigest)
-                SubRow(tr("Proactive help", "알아서 챙기기"), tr("Tells you before you ask · briefing, leaving, replies, anniversaries", "물어보기 전에 먼저 알려줘요 · 브리핑, 출발, 답장, 기념일"), onClick = onOpenNudges)
-                ValueRow(tr("Daily summary", "오늘 요약 받기"), summaryLabel(summaryMinute), onClick = { choice = Choice.SUMMARY }, mono = summaryMinute >= 0)
-                ValueRow(tr("Quiet hours", "방해하지 않는 시간"), quietLabel(quiet), onClick = { choice = Choice.QUIET }, mono = quiet.on)
-                ValueRow(tr("Theme", "테마"), THEME_OPTIONS.first { it.first == theme }.second, onClick = { themeDialog = true })
-                ValueRow(tr("Text size", "글자 크기"), label(FONT_LABELS, fontSize), onClick = { choice = Choice.FONT })
-                ValueRow(tr("On the unfolded screen", "펼친 화면에서"), label(UNFOLDED_LABELS, unfolded), onClick = { choice = Choice.UNFOLDED })
+            }
+
+            Section(tr("Behavior", "동작"))
+            Group {
+                ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST }, first = true)
                 ValueRow(tr("Speak by voice", "음성으로 말하기"), label(VOICE_LABELS, voice), onClick = { choice = Choice.VOICE })
                 ValueRow(tr("Dictation wait time", "받아쓰기 대기 시간"), label(DICTATION_WAIT_LABELS, dictationWait), onClick = { choice = Choice.DICTATION_WAIT })
                 SwitchRow(tr("Read answers aloud", "답 소리 내어 읽기"), tr("Reads the answer when a task finishes", "작업이 끝나면 답을 읽어 줘요"), readAloud) { v -> scope.launch { settings.setReadAloud(v) } }
+            }
+
+            Section(tr("Screen", "화면"))
+            Group {
+                ValueRow(tr("Theme", "테마"), THEME_OPTIONS.first { it.first == theme }.second, onClick = { themeDialog = true }, first = true)
+                ValueRow(tr("Text size", "글자 크기"), label(FONT_LABELS, fontSize), onClick = { choice = Choice.FONT })
+                ValueRow(tr("On the unfolded screen", "펼친 화면에서"), label(UNFOLDED_LABELS, unfolded), onClick = { choice = Choice.UNFOLDED })
+            }
+
+            Section(tr("Notifications", "알림"))
+            Group {
+                SubRow(tr("Notification summary", "알림 요약"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요"), onClick = onOpenDigest, first = true)
+                SubRow(tr("Proactive help", "알아서 챙기기"), tr("Tells you before you ask · briefing, leaving, replies, anniversaries", "물어보기 전에 먼저 알려줘요 · 브리핑, 출발, 답장, 기념일"), onClick = onOpenNudges)
+                ValueRow(tr("Daily summary", "오늘 요약 받기"), summaryLabel(summaryMinute), onClick = { choice = Choice.SUMMARY }, mono = summaryMinute >= 0)
+                ValueRow(tr("Quiet hours", "방해하지 않는 시간"), quietLabel(quiet), onClick = { choice = Choice.QUIET }, mono = quiet.on)
+            }
+
+            Section(tr("Chat", "대화"))
+            Group {
+                ValueRow(tr("Keep chat history", "대화 기록 보관"), label(RETENTION_LABELS, retention), onClick = { choice = Choice.RETENTION }, first = true)
             }
 
             Section(tr("About and your data", "정보와 내 데이터"))
@@ -433,13 +464,6 @@ fun SettingsScreen(
                 tr("Dictation wait time", "받아쓰기 대기 시간"), DICTATION_WAIT_LABELS, dictationWait, close,
                 note = tr("How long the mic waits for your first word. In the chat box and the floating panel it also waits this long through a pause.", "마이크가 첫마디를 기다리는 시간이에요. 채팅 입력창과 플로팅 패널에서는 말하다 멈췄을 때도 이만큼 기다려요."),
             ) { seconds -> scope.launch { settings.setDictationWaitSeconds(seconds) } }
-            Choice.SCREEN -> ChoiceDialog(
-                tr("Screen content sent to the model", "모델에 보내는 화면 내용"), SCREEN_LABELS, screenContent, close,
-                note = tr(
-                    "With ‘Text only’, reads carry the text and structure of the screen, not the capture — the model asks for a screenshot when the answer needs the visual. Screens made only of images get harder to handle.",
-                    "‘글자만’이면 읽기에 화면의 글자와 구조만 담겨요 — 캡처는 모델이 시각 확인이 필요할 때 요청해요. 그림으로만 된 화면은 다루기 어려워져요.",
-                ),
-            ) { v -> scope.launch { settings.setScreenContent(v) } }
         }
     }
     shorten?.let { (days, count) ->
@@ -481,13 +505,8 @@ fun SettingsScreen(
             onDismiss = { deleteAllDialog = false },
         )
     }
-    if (styleDialog) {
-        StyleDialog(memory.personalization, onSave = { p -> scope.launch { settings.setPersonalization(p) } }, onDismiss = { styleDialog = false })
-    }
-    if (aboutDialog) {
-        AboutDialog(memory.personalization.about, onSave = { text ->
-            scope.launch { settings.setPersonalization(memory.personalization.copy(about = text)) }
-        }, onDismiss = { aboutDialog = false })
+    if (userDialog) {
+        UserDialog(memory.personalization, onSave = { p -> scope.launch { settings.setPersonalization(p) } }, onDismiss = { userDialog = false })
     }
 }
 
@@ -553,60 +572,40 @@ private fun DialogField(value: String, onChange: (String) -> Unit, placeholder: 
 }
 
 @Composable
-private fun StyleDialog(initial: Personalization, onSave: (Personalization) -> Unit, onDismiss: () -> Unit) {
+private fun UserDialog(initial: Personalization, onSave: (Personalization) -> Unit, onDismiss: () -> Unit) {
     val c = pu
     var name by rememberSaveable { mutableStateOf(initial.callName) }
     var polite by rememberSaveable { mutableStateOf(initial.polite) }
     var length by rememberSaveable { mutableStateOf(initial.length) }
+    var about by rememberSaveable { mutableStateOf(initial.about) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
         shape = RoundedCornerShape(16.dp),
-        title = { Text(tr("Tone and name", "말투와 호칭"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
+        title = { Text(tr("User", "사용자"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(tr("Name to call you", "부를 이름"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 DialogField(name, { name = it.take(30) }, tr("e.g. Alex", "예: 지민님"), 48.dp, singleLine = true, label = tr("Name to call you", "부를 이름"))
                 Text(tr("Tone", "말투"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 Segmented(listOf(true to tr("Formal", "존댓말"), false to tr("Casual", "반말")), polite, { polite = it })
                 Text(tr("Answer length", "답 길이"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 Segmented(AnswerLength.entries.map { it to it.label }, length, { length = it })
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onSave(initial.copy(callName = name.trim(), polite = polite, length = length))
-                onDismiss()
-            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
-        },
-    )
-}
-
-@Composable
-private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    val c = pu
-    var text by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = c.surface,
-        shape = RoundedCornerShape(16.dp),
-        title = { Text(tr("Tell me about you", "나에 대해 알려주기"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("About you", "나에 대해"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 Text(tr("Always used when answering. Write only what you want me to know, like your job, where you live or your interests.", "답할 때 늘 참고해요. 직업, 사는 곳, 관심사처럼 알려주고 싶은 것만 써 주세요."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
                 DialogField(
-                    text,
-                    { text = it.take(Personalization.ABOUT_MAX) },
+                    about,
+                    { about = it.take(Personalization.ABOUT_MAX) },
                     tr("e.g. I work as a developer in Seattle. I hike on weekends.", "예: 판교에서 개발자로 일해요. 주말엔 등산을 다녀요."),
                     140.dp,
                     singleLine = false,
                     label = tr("About you", "나에 대해"),
                 )
                 Text(
-                    "${text.length} / ${Personalization.ABOUT_MAX}",
+                    "${about.length} / ${Personalization.ABOUT_MAX}",
                     Modifier.fillMaxWidth(),
                     style = MonoStyle,
                     fontSize = 12.sp,
@@ -617,7 +616,7 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
         },
         confirmButton = {
             TextButton(onClick = {
-                onSave(text.trim())
+                onSave(initial.copy(callName = name.trim(), polite = polite, length = length, about = about.trim()))
                 onDismiss()
             }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         },
@@ -626,7 +625,6 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
         },
     )
 }
-
 
 /** How a compatible server is named in the UI: its known service name, or its host. */
 private fun compatibleServiceLabel(baseUrl: String): String =

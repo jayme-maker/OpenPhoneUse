@@ -27,7 +27,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * the phone through `adb forward tcp:<port> tcp:<port>`; the service's debug receiver (DUMP permission, so adb
  * only) turns the surface on and off. Loopback-only, like the sign-in server in [com.phoneuse.auth].
  */
-class McpHttp(private val surface: McpSurface, private val port: Int) {
+class McpHttp(private val surface: McpSurface, private val port: Int, private val token: String = "") {
     @Volatile private var socket: ServerSocket? = null
 
     /** The bound port once [open] ran (the chosen one for port 0), else the requested port. */
@@ -109,10 +109,17 @@ class McpHttp(private val surface: McpSurface, private val port: Int) {
         val input = client.getInputStream().bufferedReader(Charsets.ISO_8859_1)
         val requestLine = input.readLine() ?: return
         var length = 0
+        var authorization: String? = null
         while (true) {
             val line = input.readLine() ?: break
             if (line.isEmpty()) break
             if (line.startsWith("content-length", true)) length = line.substringAfter(':').trim().toIntOrNull() ?: 0
+            if (line.startsWith("authorization:", true)) authorization = line.substringAfter(':').trim()
+        }
+        // Only a client holding the app's token may use the phone tools.
+        if (token.isNotBlank() && authorization != "Bearer $token") {
+            respond(client, 401, buildJsonObject { put("error", "unauthorized") }.toString())
+            return
         }
         // Only POST carries a message; GET (the server's stream) and DELETE (its session) may be refused.
         if (!requestLine.startsWith("POST ")) {
@@ -160,6 +167,7 @@ class McpHttp(private val surface: McpSurface, private val port: Int) {
         val reason = when (status) {
             200 -> "OK"
             202 -> "Accepted"
+            401 -> "Unauthorized"
             405 -> "Method Not Allowed"
             else -> "Bad Request"
         }
@@ -193,14 +201,16 @@ class McpHttp(private val surface: McpSurface, private val port: Int) {
          * live, so a serve keeps it instead of fighting for the port. A zombie socket (LISTEN, no answer) times
          * out: false.
          */
-        suspend fun healthy(port: Int = DEFAULT_PORT, ms: Int = HEALTH_MS): Boolean = withContext(Dispatchers.IO) {
+        suspend fun healthy(port: Int = DEFAULT_PORT, ms: Int = HEALTH_MS, token: String = ""): Boolean = withContext(Dispatchers.IO) {
             val body = """{"jsonrpc":"2.0","id":0,"method":"tools/list","params":{}}"""
+            val auth = if (token.isNotBlank()) "Authorization: Bearer $token\r\n" else ""
             try {
                 Socket().use { c ->
                     c.soTimeout = ms
                     c.connect(InetSocketAddress(InetAddress.getByName(LOOPBACK), port), ms)
                     c.getOutputStream().write(
-                        ("POST /mcp HTTP/1.1\r\nHost: $LOOPBACK:$port\r\nContent-Type: application/json\r\n" +
+                        ("POST /mcp HTTP/1.1\r\nHost: $LOOPBACK:$port\r\n$auth" +
+                            "Content-Type: application/json\r\n" +
                             "Content-Length: ${body.length}\r\nConnection: close\r\n\r\n$body").toByteArray(Charsets.ISO_8859_1),
                     )
                     c.getOutputStream().flush()

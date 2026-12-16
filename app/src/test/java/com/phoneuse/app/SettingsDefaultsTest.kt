@@ -42,11 +42,11 @@ class SettingsDefaultsTest {
         org.junit.Assert.assertTrue(SettingsStore.DEFAULT_SUMMARY_MINUTE in com.phoneuse.ui.settings.SUMMARY_OPTIONS)
     }
 
-    /** 글자만은 기본: the screen content defaults to text only, and a saved choice (전부 included) stays. */
-    @Test fun screenContentDefaultsToTextOnlyAndASavedChoiceStays() = runBlocking {
+    /** 화면 내용은 항상 글자만 + AI가 필요할 때 스크린샷 요청: no setting, a saved choice is ignored. */
+    @Test fun screenContentIsAlwaysTextOnly() = runBlocking {
         val prefs = MemoryPrefs()
         assertEquals(ScreenContent.TEXT_ONLY, SettingsStore(prefs, box).screenContent.first())
         SettingsStore(prefs, box).setScreenContent(ScreenContent.ALL)
-        assertEquals(ScreenContent.ALL, SettingsStore(prefs, box).screenContent.first())
+        assertEquals(ScreenContent.TEXT_ONLY, SettingsStore(prefs, box).screenContent.first())
     }
 }

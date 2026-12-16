@@ -369,7 +369,8 @@ class PhoneUseAccessibilityService : AccessibilityService() {
         return scope.launch {
             // The port may already carry a live server — this process's earlier serve, or one the system kept:
             // a tools/list answered means it serves, so keep it; only a zombie socket is fought for the port.
-            if (McpHttp.healthy(port)) {
+            val token = com.phoneuse.app.AppGraph.settings.ensureMcpToken()
+            if (McpHttp.healthy(port, token = token)) {
                 mcp = McpHttp.serving
                 setSurface(true)
                 Log.d(TAG, "DEBUG_MCP: port $port already serves (tools/list answered) — keeping the server there")
@@ -392,6 +393,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                     measure = { Log.d(TAG, it) },
                 ),
                 port,
+                token,
             )
             try {
                 http.openWithRetry()
