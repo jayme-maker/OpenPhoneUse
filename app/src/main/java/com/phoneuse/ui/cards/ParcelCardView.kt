@@ -48,7 +48,7 @@ fun ParcelCardView(card: ParcelCard, onAction: (CardAction) -> Unit, modifier: M
                     i == current -> if (current == BAR.lastIndex) c.primary else c.accent
                     else -> c.line
                 }
-                Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(color))
+                Box(Modifier.weight(1f).height(5.dp).background(color))
             }
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {

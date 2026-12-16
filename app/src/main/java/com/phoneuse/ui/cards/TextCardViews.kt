@@ -89,7 +89,6 @@ fun ResultsCardView(card: ResultsCard, onAction: (CardAction) -> Unit, modifier:
                     Text(
                         "· ${s.title}",
                         Modifier
-                            .clip(RoundedCornerShape(6.dp))
                             .clickable(role = Role.Button) { onAction(CardAction.OpenUrl(s.url)) }
                             .padding(vertical = 4.dp, horizontal = 2.dp),
                         fontSize = 12.5.sp,
@@ -172,28 +171,9 @@ private fun DigestGroupBox(group: DigestGroup, onAction: (CardAction) -> Unit) {
         "muted" -> c.textSub
         else -> c.text
     }
-    val shape = RoundedCornerShape(16.dp)
-    val line = c.line
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .then(
-                if (muted) {
-                    Modifier.drawBehind {
-                        val w = 1.dp.toPx()
-                        drawRoundRect(
-                            line,
-                            topLeft = Offset(w / 2, w / 2),
-                            size = Size(size.width - w, size.height - w),
-                            cornerRadius = CornerRadius(18.dp.toPx()),
-                            style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                        )
-                    }
-                } else {
-                    Modifier.background(c.surface).border(1.dp, c.line, shape)
-                },
-            )
             .semantics { contentDescription = group.label },
     ) {
         Text(
@@ -204,7 +184,6 @@ private fun DigestGroupBox(group: DigestGroup, onAction: (CardAction) -> Unit) {
             color = labelColor,
         )
         group.items.forEachIndexed { index, item ->
-            Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -230,7 +209,6 @@ private fun DigestGroupBox(group: DigestGroup, onAction: (CardAction) -> Unit) {
                 }
             }
         }
-        if (group.items.isNotEmpty()) Box(Modifier.height(3.dp))
     }
 }
 
@@ -272,7 +250,6 @@ fun StatCardView(card: StatCard, modifier: Modifier = Modifier) {
                         if (i == top) dark else light,
                         topLeft = Offset(i * slot + (slot - barW) / 2, base - h),
                         size = Size(barW, h),
-                        cornerRadius = CornerRadius(4.dp.toPx()),
                     )
                 }
                 drawLine(axis, Offset(0f, base + 0.5f), Offset(size.width, base + 0.5f), strokeWidth = 1.dp.toPx())

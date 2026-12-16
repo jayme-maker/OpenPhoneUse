@@ -107,7 +107,7 @@ private fun ParcelTile(t: TodayTile.Parcels, onClick: () -> Unit, modifier: Modi
                         i == current -> if (i == BAR_STAGES.lastIndex) c.primary else c.accent
                         else -> c.line
                     }
-                    Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(color))
+                    Box(Modifier.weight(1f).height(4.dp).background(color))
                 }
             }
         }
@@ -151,7 +151,6 @@ private fun EventsTile(t: TodayTile.Events, onEvent: (TodayTile.Events.Item) -> 
     Tile(modifier, gap = 0) {
         Text(tr("Upcoming", "남은 일정"), Modifier.padding(bottom = 8.dp), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
         for (item in t.items) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -207,14 +206,10 @@ private fun Tile(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = pu
-    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier
-            .clip(shape)
-            .background(c.surface)
-            .border(1.dp, c.line, shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClickLabel = clickLabel, onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 2.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(gap.dp),
         content = content,
     )

@@ -278,7 +278,7 @@ internal fun CardButton(
         modifier,
         kind = if (primary) ButtonKind.PRIMARY else ButtonKind.OUTLINE,
         height = height,
-        radius = 12.dp,
+        radius = 8.dp,
         fontSize = 14,
     )
 }
@@ -286,7 +286,7 @@ internal fun CardButton(
 /** A rounded pill (tone chips, photo filters); filled with the text colour when [on]. */
 @Composable
 internal fun Pill(text: String, on: Boolean, onClick: () -> Unit, height: Dp = 34.dp) {
-    val shape = RoundedCornerShape(height / 2)
+    val shape = RoundedCornerShape(8.dp)
     Box(
         Modifier
             .height(height)

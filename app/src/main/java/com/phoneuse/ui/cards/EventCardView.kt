@@ -52,15 +52,13 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
                         Modifier
                             .width(58.dp)
                             .fillMaxHeight()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(c.primary)
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.onPrimary)
-                        Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = c.onPrimary)
-                        Text(if (Lang.korean) "${start.monthValue}월" else start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
+                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.accentText)
+                        Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = c.text)
+                        Text(if (Lang.korean) "${start.monthValue}월" else start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), fontSize = 11.sp, color = c.textSub)
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
@@ -100,7 +98,6 @@ private fun timeRange(start: LocalDateTime?, end: LocalDateTime?, card: EventCar
 @Composable
 private fun FieldRow(key: String, value: String) {
     Column {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(pu.lineSoft))
         Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(key, Modifier.weight(1f), fontSize = 14.5.sp, color = pu.textSub)
             Text(value, fontSize = 14.5.sp, color = pu.text)
@@ -112,15 +109,11 @@ private fun FieldRow(key: String, value: String) {
 @Composable
 private fun ConflictBox(card: EventCard, start: LocalDateTime?, end: LocalDateTime?, onAction: (CardAction) -> Unit) {
     val c = pu
-    val shape = RoundedCornerShape(16.dp)
     val first = card.conflicts.first()
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.moneySoft)
-            .border(1.dp, c.moneyBorder, shape)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -176,7 +169,7 @@ private fun Block(text: String, top: androidx.compose.ui.unit.Dp, bottom: androi
         modifier
             .offset(y = top)
             .height((bottom - top).coerceAtLeast(18.dp))
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(2.dp))
             .background(bg)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         fontSize = 11.5.sp,

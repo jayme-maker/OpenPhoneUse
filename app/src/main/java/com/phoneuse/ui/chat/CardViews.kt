@@ -61,12 +61,9 @@ fun CardShell(
     radius: Dp = 12.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(radius)
     Column(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(pu.surface)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,

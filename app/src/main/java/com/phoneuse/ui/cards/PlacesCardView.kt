@@ -97,9 +97,6 @@ fun PlacesCardView(card: PlacesCard, onAction: (CardAction) -> Unit, modifier: M
                     .align(Alignment.TopEnd)
                     .padding(10.dp)
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(pu.surface)
-                    .border(1.dp, pu.inputBorder, RoundedCornerShape(12.dp))
                     .clickable(role = Role.Button) { full = true }
                     .semantics { contentDescription = tr("Enlarge map", "지도 크게 보기") },
                 contentAlignment = Alignment.Center,
@@ -123,7 +120,6 @@ private fun PlaceRow(index: Int, place: Place, selected: Boolean, onSelect: () -
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(if (selected) pu.accentSoft.copy(alpha = 0.45f).compositeOver(pu.surface) else pu.surface)
                 .clickable(onClickLabel = tr("Select ${place.name}", "${place.name} 선택"), onClick = onSelect)
                 .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -150,9 +146,6 @@ private fun PlaceRow(index: Int, place: Place, selected: Boolean, onSelect: () -
                         is CardAction.Dial -> Box(
                             Modifier
                                 .size(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(pu.surface)
-                                .border(1.dp, pu.inputBorder, RoundedCornerShape(12.dp))
                                 .clickable(role = Role.Button) { onAction(action) }
                                 .semantics { contentDescription = tr("Call ${place.name}", "${place.name}에 전화") },
                             contentAlignment = Alignment.Center,
@@ -204,11 +197,8 @@ private val OPEN_WORDS = listOf("영업 중", "영업중", "24시간", "open", "
 
 @Composable
 private fun NumberBadge(n: Int, highlighted: Boolean) {
-    Box(
-        Modifier.size(24.dp).clip(CircleShape).background(if (highlighted) pu.accent else pu.primary),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("$n", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (highlighted) androidx.compose.ui.graphics.Color.White else pu.onPrimary)
+    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+        Text("$n", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (highlighted) pu.accentText else pu.textSub)
     }
 }
 
@@ -245,13 +235,11 @@ private fun FullMap(
                 Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.clip(CircleShape).background(pu.surface)) {
-                    IconBtn(PuIcons.Close, tr("Close map", "지도 닫기"), onDismiss)
-                }
+                IconBtn(PuIcons.Close, tr("Close map", "지도 닫기"), onDismiss)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     card.title,
-                    Modifier.clip(RoundedCornerShape(12.dp)).background(pu.surface).padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = pu.text,

@@ -116,7 +116,6 @@ fun PhotosCardView(card: PhotosCard, onAction: (CardAction) -> Unit, modifier: M
             Text(
                 if (all) tr("Deselect", "선택 해제") else tr("Select all", "모두 선택"),
                 Modifier
-                    .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button) { selected = if (all) selected - shown.toSet() else (selected + shown).distinct() }
                     .padding(horizontal = 4.dp, vertical = 6.dp),
                 fontSize = 13.5.sp,
@@ -150,7 +149,7 @@ private fun PhotoTile(uri: String, number: Int, selected: Boolean, onToggle: () 
     Box(
         Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(c.bubble)
             .clickable(onClickLabel = if (selected) tr("Deselect", "선택 해제") else tr("Select", "선택")) { onToggle() }
             .semantics { contentDescription = tr("Photo $number", "사진 $number") + if (selected) tr(", selected", ", 선택됨") else "" },
@@ -167,7 +166,6 @@ private fun PhotoTile(uri: String, number: Int, selected: Boolean, onToggle: () 
                     .align(Alignment.TopEnd)
                     .padding(6.dp)
                     .size(22.dp)
-                    .border(2.dp, Color.White, CircleShape)
                     .clip(CircleShape)
                     .background(c.primary),
                 contentAlignment = Alignment.Center,
@@ -183,13 +181,13 @@ private fun MoreTile(more: Int, onClick: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(6.dp))
-            .background(pu.primary)
+            .clip(RoundedCornerShape(4.dp))
+            .background(pu.sunken)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = tr("Show $more more", "나머지 ${more}장 더 보기") },
         contentAlignment = Alignment.Center,
     ) {
-        Text("+$more", style = MonoStyle, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = pu.onPrimary)
+        Text("+$more", style = MonoStyle, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = pu.text)
     }
 }
 

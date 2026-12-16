@@ -261,7 +261,7 @@ fun PendingAttachments(list: List<Attachment>, busy: Boolean, onRemove: (Attachm
         items(list, key = { it.id }) { a ->
             Box(Modifier.padding(top = 6.dp, end = 6.dp)) {
                 if (a.kind == AttachmentKind.IMAGE) {
-                    AttachmentImage(a, Modifier.size(64.dp), RoundedCornerShape(12.dp))
+                    AttachmentImage(a, Modifier.size(64.dp), RoundedCornerShape(4.dp))
                 } else {
                     FileChip(a.name.orEmpty(), Modifier.height(64.dp).widthIn(max = 180.dp))
                 }
@@ -283,7 +283,7 @@ fun PendingAttachments(list: List<Attachment>, busy: Boolean, onRemove: (Attachm
         if (busy) {
             item(key = "busy") {
                 Box(
-                    Modifier.padding(top = 6.dp).size(64.dp).clip(RoundedCornerShape(12.dp)).background(c.sunken),
+                    Modifier.padding(top = 6.dp).size(64.dp).clip(RoundedCornerShape(4.dp)).background(c.sunken),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("…", fontSize = 15.sp, color = c.textSub)
@@ -341,10 +341,10 @@ fun UserAttachments(list: List<Attachment>) {
     val files = list.filter { it.kind == AttachmentKind.TEXT }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (images.size == 1) {
-            AttachmentImage(images[0], Modifier.size(176.dp, 140.dp), RoundedCornerShape(16.dp))
+            AttachmentImage(images[0], Modifier.size(176.dp, 140.dp), RoundedCornerShape(6.dp))
         } else if (images.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (a in images) AttachmentImage(a, Modifier.size(76.dp), RoundedCornerShape(12.dp), maxEdge = 76.dp)
+                for (a in images) AttachmentImage(a, Modifier.size(76.dp), RoundedCornerShape(4.dp), maxEdge = 76.dp)
             }
         }
         for (f in files) FileChip(f.name.orEmpty(), Modifier.widthIn(max = 260.dp).heightIn(min = 44.dp))

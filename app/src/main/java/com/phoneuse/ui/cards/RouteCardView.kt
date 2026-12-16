@@ -56,7 +56,6 @@ fun RouteCardView(card: RouteCard, onAction: (CardAction) -> Unit, modifier: Mod
                     if (card.summary.isNotBlank()) Text(card.summary, fontSize = 13.sp, color = c.textSub)
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
             Spacer(Modifier.height(16.dp))
             for (leg in card.legs) {
                 LegRow(leg.at, leg.label, leg.detail, dotColor(leg.kind, c), lineColor(leg.kind, c), dashed = leg.kind == "walk", last = false)
@@ -90,27 +89,14 @@ private fun LegRow(at: String, title: String, detail: String, dot: Color, line: 
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Text(at, Modifier.width(48.dp).padding(top = 1.dp), style = MonoStyle, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = c.text)
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.width(20.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.width(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier
-                    .padding(top = 3.dp)
-                    .size(12.dp)
+                    .padding(top = 6.dp)
+                    .size(8.dp)
                     .clip(CircleShape)
-                    .background(c.surface)
-                    .border(3.dp, dot, CircleShape),
+                    .background(dot),
             )
-            if (line != null) {
-                Canvas(Modifier.width(3.dp).weight(1f).heightIn(min = 26.dp)) {
-                    val x = size.width / 2
-                    drawLine(
-                        line,
-                        Offset(x, 0f),
-                        Offset(x, size.height),
-                        strokeWidth = size.width,
-                        pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())) else null,
-                    )
-                }
-            }
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).padding(bottom = if (last) 12.dp else 14.dp)) {

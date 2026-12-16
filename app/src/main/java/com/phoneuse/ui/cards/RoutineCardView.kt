@@ -32,7 +32,6 @@ import com.phoneuse.routine.RoutinePermissions
 import com.phoneuse.routine.RoutineSystem
 import com.phoneuse.routine.RoutineText
 import com.phoneuse.routine.Trigger
-import com.phoneuse.ui.routines.ActTag
 import com.phoneuse.ui.routines.InfoRow
 import com.phoneuse.ui.routines.RadiusMap
 import com.phoneuse.ui.routines.Steps
@@ -76,9 +75,7 @@ fun RoutineCardView(card: RoutineCard, onAction: (CardAction) -> Unit, modifier:
             val chips = RoutineText.conditionChips(routine.conditions)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 if (chips.isNotEmpty()) {
-                    FlowRow(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        for (chip in chips) ActTag(chip)
-                    }
+                    Text(chips.joinToString(" \u00b7 "), Modifier.padding(vertical = 4.dp), fontSize = 12.5.sp, color = c.textSub)
                 }
                 val ask = routine.action as? RoutineAction.Ask
                 if (ask != null) {
