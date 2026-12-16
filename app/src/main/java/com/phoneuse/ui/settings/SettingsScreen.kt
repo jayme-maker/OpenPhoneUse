@@ -690,8 +690,15 @@ private fun ConnectionTop(
 ) {
     val c = pu
     var open by rememberSaveable { mutableStateOf(false) }
-    // The ChatGPT plan rides on the plan's model; the others talk to a named one.
-    val summary = if (account.mode == AuthMode.CHATGPT || model.isBlank()) ModelProviders.label(account.mode) else modelDisplayName(model)
+    // Which API is in charge, then its model: the row alone should say what main is talking to.
+    val api = when (account.mode) {
+        AuthMode.COMPATIBLE -> listOfNotNull(
+            ModelProviders.label(account.mode),
+            account.compatibleBaseUrl.takeIf { it.isNotBlank() }?.let { com.phoneuse.app.CompatibleEndpoints.displayHost(it) },
+        ).joinToString(" · ")
+        else -> ModelProviders.label(account.mode)
+    }
+    val summary = if (model.isBlank()) api else "$api · ${modelDisplayName(model)}"
     Row(
         Modifier
             .fillMaxWidth()
@@ -795,7 +802,9 @@ private fun AccountCard(
     }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        var othersOpen by rememberSaveable { mutableStateOf(account.mode != AuthMode.CHATGPT) }
         val choose: (AuthMode) -> Unit = { mode ->
+            if (mode != AuthMode.CHATGPT) othersOpen = true
             scope.launch {
                 settings.setAuthMode(mode)
                 onAccountChanged()
@@ -803,11 +812,17 @@ private fun AccountCard(
         }
         Group {
             ChoiceRow(tr("ChatGPT subscription", "ChatGPT 구독"), account.mode == AuthMode.CHATGPT, first = true) { choose(AuthMode.CHATGPT) }
-            ChoiceRow(tr("OpenAI API key", "OpenAI API 키"), account.mode == AuthMode.API_KEY) { choose(AuthMode.API_KEY) }
-            for (mode in listOf(AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI)) {
-                ChoiceRow(ModelProviders.label(mode), account.mode == mode) { choose(mode) }
+            OthersChoiceRow(
+                selected = account.mode != AuthMode.CHATGPT,
+                currentLabel = if (account.mode != AuthMode.CHATGPT) ModelProviders.label(account.mode) else "",
+                open = othersOpen,
+                onClick = { othersOpen = !othersOpen },
+            )
+            if (othersOpen) {
+                for (mode in listOf(AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE)) {
+                    ChoiceRow(ModelProviders.label(mode), account.mode == mode) { choose(mode) }
+                }
             }
-            ChoiceRow(tr("Other", "기타"), account.mode == AuthMode.COMPATIBLE) { choose(AuthMode.COMPATIBLE) }
         }
         when (account.mode) {
             AuthMode.CHATGPT -> Column(
@@ -1372,6 +1387,35 @@ private fun CompatibleField(value: String, onChange: (String) -> Unit, placehold
 }
 
 /** A single-choice list row: label on the left, a radio on the right when [selected]. */
+/** The "기타" row: subscriptions stay on top, every API provider folds under here. */
+@Composable
+private fun OthersChoiceRow(selected: Boolean, currentLabel: String, open: Boolean, onClick: () -> Unit) {
+    val c = pu
+    RowDivider(false)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                tr("Others", "기타"), fontSize = 15.sp,
+                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                color = if (selected) c.accentText else c.text,
+            )
+            Text(
+                currentLabel.ifBlank { tr("OpenAI API key · Claude · Grok · Gemini · OpenAI-compatible", "OpenAI API 키 · Claude · Grok · Gemini · OpenAI 호환") },
+                fontSize = 12.5.sp, color = c.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(if (open) "⌄" else "›", fontSize = 13.5.sp, color = c.textSub)
+    }
+}
+
 @Composable
 private fun ChoiceRow(title: String, selected: Boolean, first: Boolean = false, onClick: () -> Unit) {
     val c = pu

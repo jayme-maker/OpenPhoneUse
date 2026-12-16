@@ -45,7 +45,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.phoneuse.app.MODEL_PRESETS
 import com.phoneuse.app.ModelSettings
 import com.phoneuse.app.ReasoningEffort
 import com.phoneuse.ui.theme.ButtonKind
@@ -63,12 +62,11 @@ val FAST_MODE_LABEL get() = tr("Fast mode", "빠른 모드")
 val REASONING_EFFORT_LABEL get() = tr("Reasoning effort", "추론 강도")
 
 /**
- * What the model list offers for the chosen provider: [presets] first, then the ids its own models endpoint
- * [listed] for the user's key ([listError] when that failed), whether fast mode applies, and whether requests use
- * the signed-in ChatGPT plan ([planUsage]).
+ * What the model list offers for the chosen provider: the ids its own models endpoint [listed] for the user's key
+ * ([listError] when that failed), whether fast mode applies, and whether requests use the signed-in ChatGPT plan
+ * ([planUsage]). A model outside the list can be typed in below it.
  */
 data class ModelChoices(
-    val presets: List<String> = MODEL_PRESETS,
     val listed: List<String> = emptyList(),
     val defaultModel: String = ModelSettings.DEFAULT_MODEL,
     val fastSupported: Boolean = true,
@@ -127,7 +125,7 @@ fun ModelSettingsContent(
     mono: FontFamily = FontFamily.Default,
 ) {
     val c = pu
-    val known = (choices.presets + choices.listed).distinct()
+    val known = choices.listed.distinct()
     var custom by remember { mutableStateOf(false) }
     var customText by remember { mutableStateOf(if (model in known) "" else model) }
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -221,7 +219,7 @@ fun ModelSettingsContent(
             ) {
                 Icon(PuIcons.Plus, null, tint = c.text2, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(tr("Enter manually", "직접 입력"), fontSize = 15.sp, color = c.text2)
+                Text(tr("Add manually", "직접 추가"), fontSize = 15.sp, color = c.text2)
             }
         } else {
             Row(

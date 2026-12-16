@@ -433,7 +433,7 @@ private fun AppRoot(
     val modelChoices by produceState(ModelChoices(), authMode, accountVersion) {
         val mode = authMode ?: return@produceState
         val base = ModelChoices(
-            presets = ModelProviders.presets(mode), defaultModel = ModelProviders.defaultModel(mode),
+            defaultModel = ModelProviders.defaultModel(mode),
             fastSupported = ModelProviders.supportsFast(mode),
             autoSupported = mode != com.phoneuse.app.AuthMode.COMPATIBLE,
         )
