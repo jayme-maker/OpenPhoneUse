@@ -3,6 +3,7 @@ package com.phoneuse.chat
 import com.phoneuse.cards.CardSpec
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -22,6 +23,8 @@ class InMemoryChatRepository(private val now: () -> Long = { System.currentTimeM
     override fun conversations(): Flow<List<Conversation>> =
         data.map { d -> d.conversations.sortedWith(compareByDescending<Conversation> { it.updatedAt }.thenByDescending { it.id }) }
             .distinctUntilChanged()
+
+    override suspend fun latest(): Conversation? = conversations().first().firstOrNull()
 
     override fun messages(conversationId: Long): Flow<List<ChatMessage>> =
         data.map { d -> d.messages.filter { it.conversationId == conversationId }.sortedBy { it.id } }

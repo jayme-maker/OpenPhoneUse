@@ -1,0 +1,84 @@
+Configuration 'debugCompileClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+Configuration 'debugRuntimeClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:prepareLibraryDefinitionsDebug UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+
+> Task :app:compileDebugKotlin FAILED
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:221:13 Unresolved reference 'STRIP_BASE_FLAGS'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:221:13 Argument type mismatch: actual type is 'BigInteger', but 'Int' was expected.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:221:79 None of the following candidates is applicable:
+
+fun or(p0: BigInteger!): BigInteger!:
+  Argument type mismatch: actual type is 'Int', but 'BigInteger!' was expected.
+  'infix' modifier is required on 'fun or(p0: BigInteger!): BigInteger!'.
+
+fun BigInteger.or(other: BigInteger): BigInteger:
+  Argument type mismatch: actual type is 'Int', but 'BigInteger' was expected.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:222:66 Argument type mismatch: actual type is 'Int', but 'BigInteger' was expected.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:487:19 Unresolved reference 'TAG'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:518:25 Unresolved reference 'NonCancellableMain'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:536:29 Unresolved reference 'NonCancellableMain'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:549:25 Unresolved reference 'NonCancellableMain'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:556:19 Unresolved reference 'APPLY_DELAY_MS'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:560:29 Unresolved reference 'NonCancellableMain'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:577:15 Unresolved reference 'APPLY_DELAY_MS'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:583:27 Unresolved reference 'APPLIED_TIMEOUT_MS'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:585:17 Suspension functions can only be called within coroutine body.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:605:21 Unresolved reference 'NonCancellableMain'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:606:15 Unresolved reference 'APPLY_DELAY_MS'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:743:19 Unresolved reference 'TAG'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:779:21 Unresolved reference 'service'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:780:39 Unresolved reference 'owner'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:781:48 Unresolved reference 'owner'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:782:44 Unresolved reference 'owner'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:791:71 Unresolved reference 'main'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:800:13 Modifier 'companion' is not applicable inside 'file'.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:800:29 Syntax error: Name expected.
+e: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:813:1 Syntax error: Expecting a top level declaration.
+
+[Incubating] Problems report is available at: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'STRIP_BASE_FLAGS'.
+         Location: C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:221
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 17s
+20 actionable tasks: 1 executed, 19 up-to-date

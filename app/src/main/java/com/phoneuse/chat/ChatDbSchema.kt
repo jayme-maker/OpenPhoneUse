@@ -6,7 +6,7 @@ package com.phoneuse.chat
  * [create] (as v3 does), so a new and an upgraded database end up with the same schema.
  */
 object ChatDbSchema {
-    const val VERSION = 11
+    const val VERSION = 12
 
     /** Version 2 as created: conversations and messages, with cards_json. */
     private val v2: List<String> = listOf(
@@ -131,6 +131,13 @@ object ChatDbSchema {
             "summary TEXT NOT NULL, conversation_id INTEGER, started_at INTEGER NOT NULL, ended_at INTEGER NOT NULL)",
     )
 
+    /**
+     * v12: the app becomes single-session (B45, owner directive) — one continuous conversation, no list. The
+     * old conversations and messages are deleted; the task-memory tables above stay (B44 memory material).
+     * The FTS indexes follow the deletes through their triggers.
+     */
+    private val v12: List<String> = listOf("DELETE FROM messages", "DELETE FROM conversations")
+
     /** On upgrade only: notifications from the last 48 hours wait for analysis, older ones are skipped. */
     private val v8Seed: List<String> = listOf(
         "INSERT INTO notification_facts (key, posted_at, status, ready_at) SELECT key, posted_at, " +
@@ -139,7 +146,7 @@ object ChatDbSchema {
     )
 
     /** The current schema, for a fresh install: the same statements an upgrade runs, so both end up equal. */
-    val create: List<String> = v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11
+    val create: List<String> = v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11 + v12
 
     /**
      * After deleting everything (Settings "모든 데이터 지우기"): merges the full-text segments so deleted text
@@ -164,6 +171,7 @@ object ChatDbSchema {
         9 to v9,
         10 to v10,
         11 to v11,
+        12 to v12,
     )
 
     /** The statements that take a database from [from] to [to], in order. */

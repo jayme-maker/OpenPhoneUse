@@ -15,6 +15,9 @@ import kotlinx.serialization.json.put
 /** Stored conversations. Flows re-emit after every write; [conversations] is newest-updated first. */
 interface ChatRepository {
     fun conversations(): Flow<List<Conversation>>
+
+    /** The single conversation of the single-session app: the newest one, or null when there is none yet. */
+    suspend fun latest(): Conversation?
     fun messages(conversationId: Long): Flow<List<ChatMessage>>
     suspend fun createConversation(title: String): Long
     /**

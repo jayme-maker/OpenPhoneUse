@@ -81,10 +81,10 @@ enum class ChatPaneLayout {
 }
 
 /**
- * The chat screen: a plain top bar (대화 목록, 새 대화) or the progress header while the agent runs, the home
- * screen or the conversation, a question card when the agent asks, and the composer. Lays itself out above
- * the keyboard. The composer draft ([input]) is owned by the caller so it survives moving between layouts
- * (fold/unfold).
+ * The chat screen: the progress header while the agent runs or the app name, the home screen or the one
+ * continuous conversation, a question card when the agent asks, and the composer. Single session (B45):
+ * there is no conversation list and no new-chat button. Lays itself out above the keyboard. The composer
+ * draft ([input]) is owned by the caller so it survives moving between layouts (fold/unfold).
  */
 @Composable
 fun ChatScreen(
@@ -93,8 +93,6 @@ fun ChatScreen(
     attach: AttachActions,
     model: String,
     fast: Boolean,
-    showMenuButton: Boolean,
-    onMenu: () -> Unit,
     onModelChip: () -> Unit,
     input: TextFieldValue,
     onInput: (TextFieldValue) -> Unit,
@@ -113,7 +111,7 @@ fun ChatScreen(
 ) {
     val c = pu
     val messages by vm.messages.collectAsState()
-    val conversations by vm.conversations.collectAsState()
+    val latest by vm.latest.collectAsState()
     val live by vm.live.collectAsState()
     val running by vm.running.collectAsState()
     val runningHere by vm.runningHere.collectAsState()
@@ -174,8 +172,8 @@ fun ChatScreen(
         if (progress || running) {
             ProgressHeader(onStop = { vm.stop() })
         } else {
-            // Model choice lives in Settings now; the header is just the list button and new chat.
-            TopBar(showMenuButton, onMenu, onNewChat = { vm.newChat() })
+            // Single session: no list button, no new chat; the header is just the app name.
+            TopBar()
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -199,12 +197,12 @@ fun ChatScreen(
                 val proactive = remember { ProactiveSystem.get(context) }
                 val nudgeLog by proactive.log.entries.collectAsState()
                 HomeContent(
-                    latest = conversations.firstOrNull(),
+                    latest = latest,
                     onQuickAction = { qa ->
                         onInput(TextFieldValue(qa.prompt, TextRange(qa.prompt.length)))
                         focusRequest++
                     },
-                    onContinue = { vm.select(it) },
+                    onContinue = { },
                     modifier = Modifier.fillMaxSize(),
                     tiles = tiles,
                     tileActions = TodayTileActions(
@@ -309,18 +307,12 @@ fun ChatScreen(
 }
 
 @Composable
-private fun TopBar(
-    showMenuButton: Boolean,
-    onMenu: () -> Unit,
-    onNewChat: () -> Unit,
-) {
+private fun TopBar() {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
+        Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showMenuButton) IconBtn(PuIcons.Menu, tr("Conversations", "대화 목록"), onMenu)
-        Spacer(Modifier.weight(1f))
-        IconBtn(PuIcons.Plus, tr("New chat", "새 대화"), onNewChat)
+        Text(tr("Nungil", "눈길"), fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, color = pu.text)
     }
 }
 

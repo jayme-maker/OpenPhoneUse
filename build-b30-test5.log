@@ -1,0 +1,107 @@
+Configuration 'debugCompileClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+Configuration 'debugRuntimeClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:prepareLibraryDefinitionsDebug UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/app/AppGraph.kt:75:24 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/app/AppGraph.kt:76:24 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/app/ScreenAwake.kt:32:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/app/ScreenAwake.kt:36:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/app/ScreenAwake.kt:37:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/assist/AssistSend.kt:76:28 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/assist/AssistSend.kt:76:72 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/assist/PhoneUseSession.kt:173:13 'fun setDecorFitsSystemWindows(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/assist/PhoneUseSession.kt:545:13 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/auth/LoopbackLogin.kt:44:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/auth/PlanAuth.kt:320:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/auth/PlanAuth.kt:551:51 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/auth/PlanAuth.kt:579:25 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/cards/CardJson.kt:61:21 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/cards/CardJson.kt:62:49 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/cards/CardSpec.kt:290:5 The companion object of serializable class 'ParcelCard' is private, which makes the generated 'Companion.serializer' function inaccessible from other classes, from 'serializer<T>()', and from reflective serializer lookup. Make the companion object non-private.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/mcp/HttpCalls.kt:52:22 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/mcp/HttpCalls.kt:59:22 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/mcp/McpClient.kt:239:28 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/mcp/McpClient.kt:293:45 Cast is redundant.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/mcp/McpHttp.kt:78:13 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ChatCompletionsClient.kt:241:51 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ChatCompletionsClient.kt:244:43 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ChatCompletionsClient.kt:385:45 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ClaudeClient.kt:86:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ModelTurn'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ClaudeClient.kt:295:29 The corresponding parameter in the supertype 'Handler' is named 'value'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ClaudeClient.kt:362:31 Unused return value of 'getOrPut'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ClaudeClient.kt:393:88 'fun errorType(): Optional<ErrorType>' is deprecated. Use type() instead.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/ClaudeClient.kt:457:29 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/OpenAiResponsesClient.kt:250:51 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/model/OpenAiResponsesClient.kt:257:43 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:262:48 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/overlay/OverlayManager.kt:442:49 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/phone/Geocoder.kt:172:40 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/phone/PhotosTool.kt:107:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/routine/RoutineDeviceWatcher.kt:78:19 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/routine/RoutineDeviceWatcher.kt:81:18 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/routine/RoutineDeviceWatcher.kt:83:19 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/service/PhoneUseAccessibilityService.kt:76:24 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/service/PhoneUseAccessibilityService.kt:183:24 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/service/PhoneUseAccessibilityService.kt:494:15 Unused return value of 'invoke'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/MainActivity.kt:527:34 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/MainActivity.kt:531:81 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/MainActivity.kt:532:81 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/MainActivity.kt:862:31 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/chat/ChatScreen.kt:139:31 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/settings/SettingsScreen.kt:711:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/settings/SettingsScreen.kt:829:35 'fun CoroutineScope.launch(context: NonCancellable, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a NonCancellable to `launch` breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/usage/UsageScreen.kt:181:13 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/usage/UsageScreen.kt:182:13 Expression is unused.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/ui/voice/VoiceInput.kt:79:9 Unused return value of 'invoke'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/understand/Judgment.kt:110:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/understand/UnderstandRun.kt:102:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/voice/DictationSession.kt:57:13 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/voice/DictationSession.kt:61:13 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/voice/VoiceRecognizer.kt:147:21 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/widget/BriefWork.kt:79:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/widget/BriefWork.kt:93:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/widget/BriefWork.kt:134:9 Unused return value of 'runCatching'.
+w: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/app/src/main/java/com/phoneuse/widget/QuickAskActivity.kt:104:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'QuickAskMode'.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:compressDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:extractDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///C:/Users/J/orca/workspaces/OpenPhoneUse/agent-desktop-android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 37s
+28 actionable tasks: 7 executed, 21 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html

@@ -37,10 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +59,7 @@ import com.phoneuse.app.ModelProviders
 import com.phoneuse.app.ReasoningEffort
 import com.phoneuse.app.SettingsStore
 import com.phoneuse.app.ThemeMode
+import com.phoneuse.chat.MessageRole
 import com.phoneuse.ui.chat.ChatPaneLayout
 import com.phoneuse.ui.chat.ChatPaneState
 import com.phoneuse.ui.cards.CardStateStore
@@ -76,7 +73,6 @@ import com.phoneuse.ui.chat.ConversationDrafts
 import com.phoneuse.ui.chat.appendSpeech
 import com.phoneuse.ui.chat.rememberAttachActions
 import com.phoneuse.ui.chat.rememberConversationDraft
-import com.phoneuse.ui.chat.DrawerContent
 import com.phoneuse.ui.chat.ModelChoices
 import com.phoneuse.ui.chat.ModelSheet
 import com.phoneuse.ui.chat.asChatRunner
@@ -122,15 +118,12 @@ private enum class Screen { CHAT, SETTINGS, USAGE, MEMORY, CONNECTORS, DIGEST, R
 /** Width from which the conversation list stays on screen (unfolded Fold, tablets). */
 private val WIDE = FoldLayoutPolicy.WIDE_DP.dp
 
-/** The conversation list as a rail (two-pane, and very wide screens beside the result pane). */
-private val LIST_RAIL = 300.dp
-
 class MainActivity : ComponentActivity() {
     /** Bumped on every resume so screens re-read state changed in system settings. */
     private var resumeTick by mutableIntStateOf(0)
 
-    /** A conversation to show, from [open]'s intent; cleared once the chat has switched to it. */
-    private var openRequest by mutableStateOf<OpenRequest?>(null)
+    /** A result notification was tapped: show the newest answer from its start; cleared once the chat has switched to it. */
+    private var revealRequest by mutableStateOf(false)
 
     /** A screen a notification opens (usage, today, …); cleared once shown. */
     private var screenRequest by mutableStateOf<AppScreen?>(null)
@@ -144,7 +137,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) openRequest = conversationOf(intent)
+        if (savedInstanceState == null) revealRequest = conversationOf(intent)
         if (savedInstanceState == null) nudgeRequest = nudgeOf(intent)
         if (savedInstanceState == null) screenRequest = screenOf(intent)
         if (savedInstanceState == null) promptRequest = WidgetLinks.promptOf(this, intent)
@@ -178,7 +171,7 @@ class MainActivity : ComponentActivity() {
             PhoneUseTheme(dark, fontSize.scale) {
                 // Card state by card, above every layout: a card keeps its selection when it moves between
                 // the chat, the unfolded result pane and flex mode.
-                AppRoot(theme, resumeTick, openRequest, nudgeRequest, { nudgeRequest = null }, screenRequest, { screenRequest = null }, promptRequest, { promptRequest = null }) { openRequest = null }
+                AppRoot(theme, resumeTick, revealRequest, nudgeRequest, { nudgeRequest = null }, screenRequest, { screenRequest = null }, promptRequest, { promptRequest = null }) { revealRequest = false }
             }
         }
     }
@@ -186,7 +179,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        conversationOf(intent)?.let { openRequest = it }
+        conversationOf(intent).let { revealRequest = it }
         nudgeOf(intent)?.let { nudgeRequest = it }
         screenOf(intent)?.let { screenRequest = it }
         WidgetLinks.promptOf(this, intent)?.let { promptRequest = it }
@@ -209,10 +202,10 @@ class MainActivity : ComponentActivity() {
     }
 
     // MainActivity is exported (the launcher); extras count only with our own signature (LaunchToken).
-    private fun conversationOf(intent: Intent?): OpenRequest? {
-        val id = intent?.getLongExtra(EXTRA_CONVERSATION, -1L)?.takeIf { it >= 0 } ?: return null
-        if (!LaunchToken.of(this).verify(LaunchToken.conversation(id), intent.getStringExtra(LaunchToken.EXTRA))) return null
-        return OpenRequest(id, intent.getBooleanExtra(EXTRA_REVEAL, false))
+    private fun conversationOf(intent: Intent?): Boolean {
+        val id = intent?.getLongExtra(EXTRA_CONVERSATION, -1L)?.takeIf { it >= 0 } ?: return false
+        if (!LaunchToken.of(this).verify(LaunchToken.conversation(id), intent.getStringExtra(LaunchToken.EXTRA))) return false
+        return intent.getBooleanExtra(EXTRA_REVEAL, false)
     }
 
     private fun screenOf(intent: Intent?): AppScreen? {
@@ -239,8 +232,8 @@ class MainActivity : ComponentActivity() {
             private set
 
         /**
-         * Brings the chat to the front showing [conversationId] (after a run that operated another app).
-         * Callable from the accessibility service or the application context.
+         * Brings the chat to the front (after a run that operated another app); the single conversation is
+         * already on screen. Callable from the accessibility service or the application context.
          */
         fun open(context: Context, conversationId: Long) {
             context.startActivity(openIntent(context, conversationId))
@@ -275,9 +268,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** A conversation to open; [reveal] shows the start of its newest answer. */
-private data class OpenRequest(val id: Long, val reveal: Boolean)
-
 internal suspend fun loadAccount(settings: SettingsStore): AccountInfo {
     val plan = com.phoneuse.auth.SettingsPlanStore(settings).load()
     val mode = settings.authMode.first()
@@ -296,7 +286,7 @@ internal suspend fun loadAccount(settings: SettingsStore): AccountInfo {
 private fun AppRoot(
     theme: ThemeMode,
     resumeTick: Int,
-    openRequest: OpenRequest?,
+    revealRequest: Boolean,
     nudgeRequest: Pair<String, Int>?,
     onNudgeHandled: () -> Unit,
     screenRequest: AppScreen?,
@@ -375,10 +365,11 @@ private fun AppRoot(
     // Coming back after a run that operated another app: show that conversation.
     // The chat pane's scroll state; a result notification asks it to show the answer's start.
     val chatPaneState = remember(vm) { ChatPaneState() }
-    LaunchedEffect(openRequest) {
-        val request = openRequest ?: return@LaunchedEffect
-        vm.select(request.id)
-        if (request.reveal) chatPaneState.reveal = request.id
+    LaunchedEffect(revealRequest) {
+        if (!revealRequest) return@LaunchedEffect
+        // Single session: the one conversation is already on screen; a result notification only asks for
+        // its newest answer's start.
+        if (vm.messages.value.lastOrNull()?.role == MessageRole.ASSISTANT) chatPaneState.reveal = vm.current.value
         screen = Screen.CHAT
         onOpenHandled()
     }
@@ -537,7 +528,7 @@ private fun AppRoot(
         )
     }
 
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val draftState = rememberConversationDraft(current)
     BackHandler(enabled = screen == Screen.SETTINGS) { screen = Screen.CHAT }
     BackHandler(enabled = screen == Screen.USAGE) { screen = Screen.SETTINGS }
     BackHandler(enabled = screen == Screen.MEMORY) { screen = memoryFrom }
@@ -546,8 +537,6 @@ private fun AppRoot(
     BackHandler(enabled = screen == Screen.ROUTINES) { screen = Screen.CHAT }
     BackHandler(enabled = screen == Screen.NUDGES) { screen = Screen.SETTINGS }
     val routineList by remember { com.phoneuse.routine.RoutineSystem.get(context).store.routines }.collectAsState()
-
-    val draftState = rememberConversationDraft(current)
     // A home-screen widget's prompt: started like text from the composer (typed) or a card button (chips, tiles),
     // so every confirmation still applies. While a run is going it waits in the composer instead.
     LaunchedEffect(promptRequest) {
@@ -570,7 +559,7 @@ private fun AppRoot(
     // The picker and import scope survive even when a fold layout temporarily has no chat pane.
     val attach = rememberAttachActions(vm, chatPaneState)
     val chatPane = remember(vm, attach) {
-        movableContentOf { showMenu: Boolean, modifier: Modifier, layout: ChatPaneLayout, composer: Pair<Long?, ConversationDraft> ->
+        movableContentOf { modifier: Modifier, layout: ChatPaneLayout, composer: Pair<Long?, ConversationDraft> ->
             val (owner, ownerDraft) = composer
             ChatScreen(
                 vm = vm,
@@ -578,8 +567,6 @@ private fun AppRoot(
                 attach = attach,
                 model = model,
                 fast = fast && authMode?.let { ModelProviders.supportsFast(it) } == true,
-                showMenuButton = showMenu,
-                onMenu = { scope.launch { drawerState.open() } },
                 onModelChip = { sheetOpen = true },
                 input = ownerDraft.value,
                 onInput = { ownerDraft.value = it },
@@ -626,43 +613,6 @@ private fun AppRoot(
             hasCard = resultCard != null && unfoldedLayout == com.phoneuse.app.UnfoldedLayout.SIDE_BY_SIDE,
             runningHere = runningHere,
             asking = asking != null,
-        )
-        // The list is in the drawer on the phone layout, the progress layout and the result pane without a rail.
-        val hasDrawer = when (fold.mode) {
-            FoldMode.PHONE, FoldMode.SPLIT_PROGRESS -> true
-            FoldMode.RESULT_PANE -> !fold.listRail
-            FoldMode.TWO_PANE, FoldMode.FLEX -> false
-        }
-        // Back closes the drawer only where the drawer exists; unfolding with it open just closes it.
-        BackHandler(enabled = screen == Screen.CHAT && hasDrawer && drawerState.isOpen) { scope.launch { drawerState.close() } }
-        LaunchedEffect(hasDrawer) {
-            if (!hasDrawer && drawerState.isOpen) drawerState.snapTo(DrawerValue.Closed)
-        }
-
-        @Composable
-        fun drawer(modifier: Modifier) = DrawerContent(
-            conversations = conversations,
-            current = current,
-            accountLine = account.summary,
-            onNewChat = {
-                vm.newChat()
-                scope.launch { drawerState.close() }
-            },
-            onSelect = {
-                vm.select(it)
-                scope.launch { drawerState.close() }
-            },
-            onDelete = { vm.delete(it) },
-            onSettings = {
-                screen = Screen.SETTINGS
-                scope.launch { drawerState.close() }
-            },
-            modifier = modifier,
-            onRoutines = {
-                screen = Screen.ROUTINES
-                scope.launch { drawerState.close() }
-            },
-            routinesOn = routineList.count { it.enabled },
         )
 
         @Composable
@@ -780,32 +730,10 @@ private fun AppRoot(
             }
             Screen.CHAT -> {
                 val card = resultCard
-                @Composable
-                fun withDrawer(content: @Composable () -> Unit) = ModalNavigationDrawer(
-                    drawerState = drawerState,
-                    gesturesEnabled = drawerState.isOpen,
-                    scrimColor = c.scrim,
-                    drawerContent = {
-                        ModalDrawerSheet(
-                            drawerState = drawerState,
-                            modifier = Modifier.width(318.dp),
-                            drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
-                            drawerContainerColor = c.surface,
-                            windowInsets = WindowInsets(0, 0, 0, 0),
-                        ) {
-                            drawer(Modifier.fillMaxWidth())
-                        }
-                    },
-                    content = content,
-                )
                 when {
                     fold.mode == FoldMode.TWO_PANE -> Row(Modifier.fillMaxSize()) {
-                        Box(Modifier.width(LIST_RAIL).fillMaxHeight().background(c.surface)) {
-                            drawer(Modifier.fillMaxWidth())
-                        }
-                        Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
                         Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(topInsets), contentAlignment = Alignment.TopCenter) {
-                            chatPane(false, Modifier.widthIn(max = 560.dp), ChatPaneLayout.NORMAL, current to draftState)
+                            chatPane(Modifier.widthIn(max = 560.dp), ChatPaneLayout.NORMAL, current to draftState)
                         }
                     }
                     // Board UnfoldedFlex: the whole screen; opening the device flat again returns to the chat.
@@ -825,27 +753,19 @@ private fun AppRoot(
                     )
                     // Board Unfolded / UnfoldedPhotos: the chat, then the conversation's last card large.
                     fold.mode == FoldMode.RESULT_PANE && card != null -> {
-                        @Composable
-                        fun panes() = Row(Modifier.fillMaxSize()) {
-                            if (fold.listRail) {
-                                Box(Modifier.width(LIST_RAIL).fillMaxHeight().background(c.surface)) {
-                                    drawer(Modifier.fillMaxWidth())
-                                }
-                                Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
-                            }
+                        Row(Modifier.fillMaxSize()) {
                             Box(Modifier.width(chatColumn).fillMaxHeight().windowInsetsPadding(topInsets)) {
-                                chatPane(!fold.listRail, Modifier.fillMaxSize(), ChatPaneLayout.BESIDE_RESULT, current to draftState)
+                                chatPane(Modifier.fillMaxSize(), ChatPaneLayout.BESIDE_RESULT, current to draftState)
                             }
                             Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
                             ResultPane(card, onResultAction, Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(topInsets))
                         }
-                        if (fold.listRail) panes() else withDrawer { panes() }
                     }
-                    else -> withDrawer {
+                    else -> {
                         Box(Modifier.fillMaxSize().background(c.bg).windowInsetsPadding(topInsets)) {
                             // Board UnfoldedSplit: a small window beside the app being operated shows the progress only.
                             val layout = if (fold.mode == FoldMode.SPLIT_PROGRESS) ChatPaneLayout.PROGRESS else ChatPaneLayout.NORMAL
-                            chatPane(true, Modifier.fillMaxSize(), layout, current to draftState)
+                            chatPane(Modifier.fillMaxSize(), layout, current to draftState)
                         }
                     }
                 }

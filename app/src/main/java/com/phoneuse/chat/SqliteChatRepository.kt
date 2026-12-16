@@ -30,6 +30,12 @@ class SqliteChatRepository(private val helper: ChatDb, private val attachmentsDi
         }
     }.flowOn(Dispatchers.IO)
 
+    override suspend fun latest(): Conversation? = withContext(Dispatchers.IO) {
+        helper.readableDatabase.query(
+            "conversations", arrayOf("id", "title", "updated_at"), null, null, null, null, "updated_at DESC, id DESC", "1",
+        ).use { c -> if (c.moveToNext()) Conversation(c.getLong(0), c.getString(1), c.getLong(2)) else null }
+    }
+
     override fun messages(conversationId: Long): Flow<List<ChatMessage>> = version.map {
         helper.readableDatabase.query(
             "messages",

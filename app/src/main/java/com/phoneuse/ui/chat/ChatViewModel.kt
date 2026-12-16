@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -97,6 +98,11 @@ class ChatViewModel(
 
     val conversations: StateFlow<List<Conversation>> =
         repo.conversations().stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** The single conversation of the single-session app: the newest one, or null when there is none yet. */
+    val latest: StateFlow<Conversation?> = conversations
+        .map { it.firstOrNull() }
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     val messages: StateFlow<List<ChatMessage>> = _current
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repo.messages(id) }

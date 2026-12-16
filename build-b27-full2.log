@@ -37,3 +37,13 @@ Run with --info for a stacktrace.
 > Task :app:compressDebugJavaRes UP-TO-DATE
 > Task :app:compressDebugUnitTestJavaRes UP-TO-DATE
 > Task :app:extractDebugUnitTestJavaRes UP-TO-DATE
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.sqlite.SQLiteJDBCLoader in an unnamed module (file:/C:/Users/J/.gradle/caches/modules-2/files-2.1/org.xerial/sqlite-jdbc/3.54.1.0/b74a59de3ae1dbab7c550fe7c46099980261a676/sqlite-jdbc-3.54.1.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 57s
+28 actionable tasks: 1 executed, 27 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
