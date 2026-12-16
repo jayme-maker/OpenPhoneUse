@@ -66,7 +66,7 @@ class CompatibleEndpointsTest {
             "Qwen" to "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/",
             "MiniMax" to "https://api.minimax.io/v1/",
             "Hugging Face" to "https://router.huggingface.co/v1/",
-            "NVIDIA" to "https://integrate.api.nvidia.com/v1/",
+            "NVIDIA NIM" to "https://integrate.api.nvidia.com/v1/",
             "SambaNova" to "https://api.sambanova.ai/v1/",
             "DeepInfra" to "https://api.deepinfra.com/v1/openai/",
             "Nebius" to "https://api.tokenfactory.nebius.com/v1/",

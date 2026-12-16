@@ -31,7 +31,7 @@ object CompatibleEndpoints {
         Preset("Qwen", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/"),
         Preset("MiniMax", "https://api.minimax.io/v1/"),
         Preset("Hugging Face", "https://router.huggingface.co/v1/"),
-        Preset("NVIDIA", "https://integrate.api.nvidia.com/v1/"),
+        Preset("NVIDIA NIM", "https://integrate.api.nvidia.com/v1/"),
         Preset("SambaNova", "https://api.sambanova.ai/v1/"),
         Preset("DeepInfra", "https://api.deepinfra.com/v1/openai/"),
         Preset("Nebius", "https://api.tokenfactory.nebius.com/v1/"),
@@ -52,6 +52,15 @@ object CompatibleEndpoints {
         Preset("llama.cpp", "http://localhost:8080/v1/", needsKey = false),
         Preset("Jan", "http://localhost:1337/v1/", needsKey = false),
     )
+
+    /** The name a hosted service's key is stored under: its host with punctuation turned into underscores. */
+    fun serviceKey(baseUrl: String): String {
+        val host = baseUrl.trim().substringAfter("://").substringBefore("/")
+        return "service_" + host.lowercase().replace(Regex("[^a-z0-9]"), "_")
+    }
+
+    /** The known server with this address, if any. */
+    fun presetFor(baseUrl: String): Preset? = PRESETS.firstOrNull { it.baseUrl == baseUrl.trim() }
 
     /** The hosts plain http may reach; keep in step with network_security_config.xml. */
     val CLEARTEXT_HOSTS = setOf("localhost", "127.0.0.1", "10.0.2.2", "192.168.1.217", "192.168.1.161", "192.168.1.105", "192.168.1.162")

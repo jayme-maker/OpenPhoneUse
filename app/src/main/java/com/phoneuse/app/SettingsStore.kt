@@ -118,6 +118,50 @@ class SettingsStore internal constructor(
     val compatibleBaseUrl: Flow<String> = store.data.map { it[COMPATIBLE_BASE_URL] ?: "" }
 
     /**
+     * The keys saved for the hosted OpenAI-compatible services, by [CompatibleEndpoints.serviceKey]. The key of
+     * the active server is mirrored into [AuthMode.COMPATIBLE]'s own secret so the backend keeps one path.
+     */
+    val compatibleServiceKeys: Flow<Map<String, String>> = store.data
+        .onStart { migrateCompatibleServiceKey() }
+        .map { prefs ->
+            prefs.asMap().entries.mapNotNull { (k, v) ->
+                val name = k.name
+                if (!name.startsWith(SERVICE_SECRET_PREFIX)) return@mapNotNull null
+                val sealed = v as? String ?: return@mapNotNull null
+                val opened = runCatching { secrets.open(sealed) }.getOrNull() ?: return@mapNotNull null
+                name.removePrefix(SERVICE_SECRET_PREFIX) to opened
+            }.toMap()
+        }
+
+    /** The key saved for one hosted compatible service; empty when none. */
+    fun compatibleServiceKey(baseUrl: String): Flow<String> = store.data
+        .onStart { migrateCompatibleServiceKey() }
+        .map { prefs -> prefs[secretKey(CompatibleEndpoints.serviceKey(baseUrl))]?.let { secrets.open(it) } ?: "" }
+
+    /** Saves a hosted compatible service's key; the active server's key is also written to the legacy secret. */
+    suspend fun setCompatibleServiceKey(baseUrl: String, v: String) {
+        val key = v.trim()
+        writeSecret(CompatibleEndpoints.serviceKey(baseUrl), key.ifEmpty { null })
+        if (compatibleBaseUrl.first() == baseUrl) setProviderKey(AuthMode.COMPATIBLE, key)
+    }
+
+    /** Makes a hosted compatible service main: its address and saved key become the active compatible server. */
+    suspend fun selectCompatibleService(baseUrl: String) {
+        val key = readSecret(CompatibleEndpoints.serviceKey(baseUrl)).orEmpty()
+        setCompatibleBaseUrl(baseUrl)
+        setProviderKey(AuthMode.COMPATIBLE, key)
+    }
+
+    /** Copies the pre-split compatible key onto its service's own entry once, so NVIDIA already counts as saved. */
+    private suspend fun migrateCompatibleServiceKey() {
+        val prefs = store.data.first()
+        val base = prefs[COMPATIBLE_BASE_URL]?.takeIf { it.isNotBlank() } ?: return
+        val legacy = prefs[secretKey(ModelProviders.KEY_COMPATIBLE)] ?: return
+        val service = CompatibleEndpoints.serviceKey(base)
+        if (prefs[secretKey(service)] == null) store.edit { it[secretKey(service)] = legacy }
+    }
+
+    /**
      * Saves [baseUrl] (already [CompatibleEndpoints.parse]d). Another server has other model ids, so the model
      * picked for the old one and the one its list offered are dropped.
      */
@@ -566,6 +610,8 @@ class SettingsStore internal constructor(
         /** The fast helper's model: quick, with a large quota. */
         const val HELPER_MODEL = ROUTINE_LIGHT_MODEL
         const val KEY_API = "api_key"
+        /** Preference name prefix of per-service compatible keys ("secret_" + [CompatibleEndpoints.serviceKey]). */
+        const val SERVICE_SECRET_PREFIX = "secret_service_"
         /** Sign in with ChatGPT plan usage: the sign-in, each account's registration and this install's host id. */
         const val KEY_PLAN_TOKENS = "chatgpt_plan_tokens"
         const val KEY_PLAN_REGISTRATIONS = "chatgpt_plan_registrations"

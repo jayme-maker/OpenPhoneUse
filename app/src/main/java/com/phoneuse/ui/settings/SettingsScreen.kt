@@ -674,9 +674,14 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
 }
 
 
+/** How a compatible server is named in the UI: its known service name, or its host. */
+private fun compatibleServiceLabel(baseUrl: String): String =
+    com.phoneuse.app.CompatibleEndpoints.presetFor(baseUrl)?.name
+        ?: com.phoneuse.app.CompatibleEndpoints.displayHost(baseUrl)
+
 /**
- * The first row of Connection: main's summary with its 편집 button. Tapping it unfolds, in order, the account
- * choice list, the chosen mode's form ([AccountCard]) and the profile chain ([ProfileSection]).
+ * The first row of Connection: main's provider (a picker of the registered APIs only) and its model, with the
+ * 편집 button that unfolds the API and subscription settings ([AccountCard]) and the profile chain ([ProfileSection]).
  */
 @Composable
 private fun ConnectionTop(
@@ -690,31 +695,86 @@ private fun ConnectionTop(
 ) {
     val c = pu
     var open by rememberSaveable { mutableStateOf(false) }
-    // Which API is in charge, then its model: the row alone should say what main is talking to.
-    val api = when (account.mode) {
-        AuthMode.COMPATIBLE -> listOfNotNull(
-            ModelProviders.label(account.mode),
-            account.compatibleBaseUrl.takeIf { it.isNotBlank() }?.let { com.phoneuse.app.CompatibleEndpoints.displayHost(it) },
-        ).joinToString(" · ")
-        else -> ModelProviders.label(account.mode)
+    var pickProvider by remember { mutableStateOf(false) }
+    val apiKey by settings.providerKey(AuthMode.API_KEY).collectAsState("")
+    val claudeKey by settings.providerKey(AuthMode.CLAUDE).collectAsState("")
+    val grokKey by settings.providerKey(AuthMode.GROK).collectAsState("")
+    val geminiKey by settings.providerKey(AuthMode.GEMINI).collectAsState("")
+    val serviceKeys by settings.compatibleServiceKeys.collectAsState(emptyMap())
+    val compatibleUrl by settings.compatibleBaseUrl.collectAsState("")
+    // Only APIs that actually hold credentials (or are signed in) are offered for main.
+    val hosted = com.phoneuse.app.CompatibleEndpoints.PRESETS.filter { it.needsKey }
+    val registered = buildList {
+        if (account.chatGptSignedIn) add(AuthMode.CHATGPT.name to ModelProviders.label(AuthMode.CHATGPT))
+        if (apiKey.isNotBlank()) add(AuthMode.API_KEY.name to ModelProviders.label(AuthMode.API_KEY))
+        if (claudeKey.isNotBlank()) add(AuthMode.CLAUDE.name to ModelProviders.label(AuthMode.CLAUDE))
+        if (grokKey.isNotBlank()) add(AuthMode.GROK.name to ModelProviders.label(AuthMode.GROK))
+        if (geminiKey.isNotBlank()) add(AuthMode.GEMINI.name to ModelProviders.label(AuthMode.GEMINI))
+        for (preset in hosted) {
+            if (serviceKeys[com.phoneuse.app.CompatibleEndpoints.serviceKey(preset.baseUrl)].orEmpty().isNotBlank()) {
+                add("${AuthMode.COMPATIBLE.name}:${preset.baseUrl}" to preset.name)
+            }
+        }
+        // A custom address or a local server in use stays selectable too.
+        if (compatibleUrl.isNotBlank() && hosted.none { it.baseUrl == compatibleUrl } &&
+            (serviceKeys[com.phoneuse.app.CompatibleEndpoints.serviceKey(compatibleUrl)].orEmpty().isNotBlank() ||
+                com.phoneuse.app.CompatibleEndpoints.presetFor(compatibleUrl)?.needsKey == false)
+        ) {
+            add("${AuthMode.COMPATIBLE.name}:$compatibleUrl" to compatibleServiceLabel(compatibleUrl))
+        }
     }
-    val summary = if (model.isBlank()) api else "$api · ${modelDisplayName(model)}"
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clickable(role = Role.Button) { open = !open }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val currentKey = if (account.mode == AuthMode.COMPATIBLE) "${AuthMode.COMPATIBLE.name}:$compatibleUrl" else account.mode.name
+    val providerLabel = registered.firstOrNull { it.first == currentKey }?.second
+        ?: if (account.mode == AuthMode.COMPATIBLE) compatibleServiceLabel(compatibleUrl) else ModelProviders.label(account.mode)
+    val pick: (String) -> Unit = { key ->
+        scope.launch {
+            if (key.startsWith("${AuthMode.COMPATIBLE.name}:")) {
+                settings.selectCompatibleService(key.removePrefix("${AuthMode.COMPATIBLE.name}:"))
+            } else {
+                settings.setAuthMode(AuthMode.valueOf(key))
+            }
+            onAccountChanged()
+        }
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = 6.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                tr("Main", "메인"),
+                Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
+                fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
+            )
+            Spacer(Modifier.width(10.dp))
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button) { pickProvider = true }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(providerLabel, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.width(4.dp))
+                Text("▾", fontSize = 13.sp, color = c.textSub)
+            }
+            TextButton(onClick = { open = !open }) { Text(tr("Edit", "편집"), color = c.text, fontSize = 13.5.sp) }
+        }
         Text(
-            tr("Main", "메인"),
-            Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
-            fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
+            if (model.isBlank()) tr("Choose a model", "모델을 골라 주세요") else modelDisplayName(model),
+            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            fontSize = 13.sp, color = c.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.width(10.dp))
-        Text(summary, Modifier.weight(1f), fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        TextButton(onClick = { open = !open }) { Text(tr("Edit", "편집"), color = c.text, fontSize = 13.5.sp) }
+    }
+    if (pickProvider) {
+        ChoiceDialog(
+            tr("Main API", "메인 API"),
+            registered,
+            currentKey,
+            onDismiss = { pickProvider = false },
+            note = if (registered.isEmpty()) tr("No API is registered yet. Save an API key under Edit first.", "등록된 API가 없어요. 편집에서 API 키를 먼저 저장해 주세요.") else null,
+        ) { key -> pick(key) }
     }
     if (open) {
         AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
@@ -739,14 +799,28 @@ private fun AccountCard(
     var keySaved by remember { mutableStateOf(false) }
     var signingOut by remember { mutableStateOf(false) }
     var planWelcome by rememberSaveable { mutableStateOf(false) }
+    // Which provider's editor is open: "chatgpt", a mode name, or "compat:<baseUrl>".
+    val initialOpen = if (account.mode == AuthMode.COMPATIBLE) "compat:${account.compatibleBaseUrl}" else account.mode.name
+    var expanded by rememberSaveable { mutableStateOf<String?>(initialOpen) }
+    var servicesOpen by rememberSaveable { mutableStateOf(false) }
     val planStore = remember(settings) { com.phoneuse.auth.SettingsPlanStore(settings) }
     val savedAccounts by androidx.compose.runtime.produceState(emptyList<com.phoneuse.auth.PlanRegistration>(), account, loginJob) {
         // Off the main thread: reading them decrypts with the Keystore.
         value = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planStore.registrations() } }.getOrDefault(value)
     }
-    LaunchedEffect(account.mode) {
-        keyText = settings.providerKey(account.mode).first()
+    val apiKey by settings.providerKey(AuthMode.API_KEY).collectAsState("")
+    val claudeKey by settings.providerKey(AuthMode.CLAUDE).collectAsState("")
+    val grokKey by settings.providerKey(AuthMode.GROK).collectAsState("")
+    val geminiKey by settings.providerKey(AuthMode.GEMINI).collectAsState("")
+    val serviceKeys by settings.compatibleServiceKeys.collectAsState(emptyMap())
+    LaunchedEffect(expanded) {
         keySaved = false
+        val target = expanded ?: return@LaunchedEffect
+        keyText = when {
+            target == "chatgpt" -> ""
+            target.startsWith("compat:") -> settings.compatibleServiceKey(target.removePrefix("compat:")).first()
+            else -> settings.providerKey(AuthMode.valueOf(target)).first()
+        }
     }
     val openUsage = {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.phoneuse.auth.PlanConfig.MANAGE_USAGE_URL))) }
@@ -801,31 +875,20 @@ private fun AccountCard(
         )
     }
 
+    val hosted = com.phoneuse.app.CompatibleEndpoints.PRESETS.filter { it.needsKey }
+    val nvidia = hosted.firstOrNull { it.baseUrl == "https://integrate.api.nvidia.com/v1/" }
+    val otherServices = hosted.filter { it.baseUrl != nvidia?.baseUrl }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        var othersOpen by rememberSaveable { mutableStateOf(account.mode != AuthMode.CHATGPT) }
-        val choose: (AuthMode) -> Unit = { mode ->
-            if (mode != AuthMode.CHATGPT) othersOpen = true
-            scope.launch {
-                settings.setAuthMode(mode)
-                onAccountChanged()
-            }
-        }
         Group {
-            ChoiceRow(tr("ChatGPT subscription", "ChatGPT 구독"), account.mode == AuthMode.CHATGPT, first = true) { choose(AuthMode.CHATGPT) }
-            OthersChoiceRow(
-                selected = account.mode != AuthMode.CHATGPT,
-                currentLabel = if (account.mode != AuthMode.CHATGPT) ModelProviders.label(account.mode) else "",
-                open = othersOpen,
-                onClick = { othersOpen = !othersOpen },
-            )
-            if (othersOpen) {
-                for (mode in listOf(AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE)) {
-                    ChoiceRow(ModelProviders.label(mode), account.mode == mode) { choose(mode) }
-                }
-            }
+            ProviderRow(
+                title = ModelProviders.label(AuthMode.CHATGPT),
+                subtitle = if (account.chatGptSignedIn) (account.email ?: tr("Signed in", "로그인됨")) else tr("Sign in needed", "로그인이 필요해요"),
+                registered = account.chatGptSignedIn,
+                expanded = expanded == "chatgpt",
+                first = true,
+            ) { expanded = if (expanded == "chatgpt") null else "chatgpt" }
         }
-        when (account.mode) {
-            AuthMode.CHATGPT -> Column(
+        if (expanded == "chatgpt") Column(
                 Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -913,46 +976,103 @@ private fun AccountCard(
                 }
                 error?.let { Text(it, fontSize = 12.5.sp, color = c.danger) }
             }
-            AuthMode.COMPATIBLE -> CompatibleServerFields(settings, account, scope, onAccountChanged)
-            AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> Column(
-                Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val title = if (account.mode == AuthMode.API_KEY) tr("OpenAI API key", "OpenAI API 키") else ModelProviders.label(account.mode) + tr(" API key", " API 키")
-                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
-                    Text(tr("The key is stored encrypted on this device.", "키는 기기 안에 암호화해서 저장해요."), fontSize = 12.5.sp, color = c.textSub)
+        Group {
+            val builtIns = listOf(
+                AuthMode.API_KEY to apiKey,
+                AuthMode.CLAUDE to claudeKey,
+                AuthMode.GROK to grokKey,
+                AuthMode.GEMINI to geminiKey,
+            )
+            for ((mode, key) in builtIns) {
+                ProviderRow(
+                    title = ModelProviders.label(mode),
+                    subtitle = if (key.isNotBlank()) tr("Registered", "등록됨") else tr("Not registered", "미등록"),
+                    registered = key.isNotBlank(),
+                    expanded = expanded == mode.name,
+                ) { expanded = if (expanded == mode.name) null else mode.name }
+                if (expanded == mode.name) {
+                    ProviderKeyEditor(
+                        keyText = keyText,
+                        onKeyChange = { keyText = it; keySaved = false },
+                        hint = ModelProviders.keyHint(mode),
+                        saved = keySaved,
+                        onSave = {
+                            scope.launch {
+                                settings.setProviderKey(mode, keyText)
+                                keySaved = true
+                                onAccountChanged()
+                            }
+                        },
+                    )
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val fieldShape = RoundedCornerShape(14.dp)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(44.dp)
-                            .clip(fieldShape)
-                            .border(1.dp, c.inputBorder, fieldShape)
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        if (keyText.isEmpty()) Text(ModelProviders.keyHint(account.mode), fontSize = 15.sp, color = c.textSub)
-                        BasicTextField(
-                            keyText,
-                            { keyText = it; keySaved = false },
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                            textStyle = TextStyle(fontFamily = PlexSans, fontSize = 15.sp, color = c.text),
-                            cursorBrush = SolidColor(c.accent),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+            }
+            if (nvidia != null) {
+                val key = serviceKeys[com.phoneuse.app.CompatibleEndpoints.serviceKey(nvidia.baseUrl)].orEmpty()
+                val target = "compat:${nvidia.baseUrl}"
+                ProviderRow(
+                    title = nvidia.name,
+                    subtitle = if (key.isNotBlank()) tr("Registered", "등록됨") else tr("Not registered", "미등록"),
+                    registered = key.isNotBlank(),
+                    expanded = expanded == target,
+                ) { expanded = if (expanded == target) null else target }
+                if (expanded == target) {
+                    ProviderKeyEditor(
+                        keyText = keyText,
+                        onKeyChange = { keyText = it; keySaved = false },
+                        hint = "nvapi-…",
+                        saved = keySaved,
+                        onSave = {
+                            scope.launch {
+                                settings.setCompatibleServiceKey(nvidia.baseUrl, keyText)
+                                keySaved = true
+                                onAccountChanged()
+                            }
+                        },
+                    )
+                }
+            }
+            if (otherServices.isNotEmpty()) {
+                RowDivider(false)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(role = Role.Button) { servicesOpen = !servicesOpen }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Services", "서비스 목록"), fontSize = 15.sp, color = c.text)
+                        Text(tr("More API services you can register", "더 등록할 수 있는 API 서비스"), fontSize = 12.5.sp, color = c.textSub)
                     }
-                    PuButton(if (keySaved) tr("Saved", "저장됨") else tr("Save", "저장"), {
-                        scope.launch {
-                            settings.setProviderKey(account.mode, keyText)
-                            keySaved = true
-                            onAccountChanged()
+                    Text("${otherServices.size}${tr(" items", "개")} ${if (servicesOpen) "⌄" else "›"}", fontSize = 13.5.sp, color = c.textSub)
+                }
+                if (servicesOpen) {
+                    for (preset in otherServices) {
+                        val key = serviceKeys[com.phoneuse.app.CompatibleEndpoints.serviceKey(preset.baseUrl)].orEmpty()
+                        val target = "compat:${preset.baseUrl}"
+                        ProviderRow(
+                            title = preset.name,
+                            subtitle = if (key.isNotBlank()) tr("Registered", "등록됨") else tr("Not registered", "미등록"),
+                            registered = key.isNotBlank(),
+                            expanded = expanded == target,
+                        ) { expanded = if (expanded == target) null else target }
+                        if (expanded == target) {
+                            ProviderKeyEditor(
+                                keyText = keyText,
+                                onKeyChange = { keyText = it; keySaved = false },
+                                hint = ModelProviders.keyHint(AuthMode.COMPATIBLE),
+                                saved = keySaved,
+                                onSave = {
+                                    scope.launch {
+                                        settings.setCompatibleServiceKey(preset.baseUrl, keyText)
+                                        keySaved = true
+                                        onAccountChanged()
+                                    }
+                                },
+                            )
                         }
-                    }, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14)
+                    }
                 }
             }
         }
@@ -1289,76 +1409,6 @@ private fun PresetList(saveKey: String, selectedUrl: String, onPick: (String) ->
     }
 }
 
-/** Settings for [AuthMode.COMPATIBLE]: a known server or any address, and its key (none for a local server). */
-@Composable
-private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo, scope: CoroutineScope, onAccountChanged: () -> Unit) {
-    val c = pu
-    var urlText by rememberSaveable { mutableStateOf(account.compatibleBaseUrl) }
-    var keyText by rememberSaveable { mutableStateOf("") }
-    var saved by remember { mutableStateOf(false) }
-    var urlError by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        urlText = settings.compatibleBaseUrl.first()
-        keyText = settings.providerKey(AuthMode.COMPATIBLE).first()
-    }
-    val preset = com.phoneuse.app.CompatibleEndpoints.PRESETS.firstOrNull { it.baseUrl == urlText.trim() }
-    Column(
-        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(tr("OpenAI-compatible API", "OpenAI 호환 API"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
-        Text(
-            tr(
-                "Any server with an OpenAI-style API: pick one below or enter its address. The model must support tool calling. If it can't read images, set what is sent to the model to text only.",
-                "OpenAI 방식 API를 쓰는 곳이면 연결할 수 있어요. 아래에서 고르거나 주소를 넣어 주세요. 모델이 도구 호출을 지원해야 해요. 이미지를 못 읽는 모델이면 '모델에 보내는 화면 내용'을 텍스트만으로 바꿔 주세요.",
-            ),
-            fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
-        )
-    }
-    PresetList("main-presets", urlText) {
-        urlText = it
-        saved = false
-        urlError = null
-    }
-    Column(
-        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-    Text(tr("Server address", "서버 주소"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
-    CompatibleField(urlText, { urlText = it; saved = false; urlError = null }, "https://…/v1", secret = false)
-    Text(tr("API key", "API 키"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
-    CompatibleField(
-        keyText, { keyText = it; saved = false },
-        if (preset?.needsKey == false) tr("API key (leave empty for a local server)", "API 키 (로컬 서버는 비워 두세요)") else tr("API key", "API 키"),
-        secret = true,
-    )
-    urlError?.let { Text(it, fontSize = 12.5.sp, color = c.danger) }
-    PuButton(if (saved) tr("Saved", "저장됨") else tr("Save", "저장"), {
-        when (val parsed = com.phoneuse.app.CompatibleEndpoints.parse(urlText)) {
-            is com.phoneuse.app.CompatibleEndpoints.Parsed.Ok -> scope.launch {
-                settings.setCompatibleBaseUrl(parsed.baseUrl)
-                settings.setProviderKey(AuthMode.COMPATIBLE, keyText)
-                urlText = parsed.baseUrl
-                saved = true
-                onAccountChanged()
-            }
-            com.phoneuse.app.CompatibleEndpoints.Parsed.NeedsHttps -> urlError = tr(
-                "Plain http works only for a server on this phone (localhost). Use https for other servers.",
-                "http 주소는 이 폰 안의 서버(localhost)만 쓸 수 있어요. 다른 서버는 https 주소를 넣어 주세요.",
-            )
-            com.phoneuse.app.CompatibleEndpoints.Parsed.Invalid -> urlError =
-                tr("Enter the server address, e.g. https://openrouter.ai/api/v1", "서버 주소를 넣어 주세요. 예: https://openrouter.ai/api/v1")
-        }
-    }, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14)
-    if (account.compatibleBaseUrl.isNotBlank() && !account.hasModel) {
-        Text(
-            tr("Next, choose a model from the model menu on the chat screen.", "이제 대화 화면의 모델 메뉴에서 모델을 골라 주세요."),
-            fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
-        )
-    }
-    }
-}
-
 @Composable
 private fun CompatibleField(value: String, onChange: (String) -> Unit, placeholder: String, secret: Boolean) {
     val c = pu
@@ -1387,11 +1437,11 @@ private fun CompatibleField(value: String, onChange: (String) -> Unit, placehold
 }
 
 /** A single-choice list row: label on the left, a radio on the right when [selected]. */
-/** The "기타" row: subscriptions stay on top, every API provider folds under here. */
+/** A provider row: tapping opens its key/sign-in editor; registered ones are marked. */
 @Composable
-private fun OthersChoiceRow(selected: Boolean, currentLabel: String, open: Boolean, onClick: () -> Unit) {
+private fun ProviderRow(title: String, subtitle: String, registered: Boolean, expanded: Boolean, first: Boolean = false, onClick: () -> Unit) {
     val c = pu
-    RowDivider(false)
+    RowDivider(first)
     Row(
         Modifier
             .fillMaxWidth()
@@ -1401,18 +1451,45 @@ private fun OthersChoiceRow(selected: Boolean, currentLabel: String, open: Boole
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(
-                tr("Others", "기타"), fontSize = 15.sp,
-                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-                color = if (selected) c.accentText else c.text,
-            )
-            Text(
-                currentLabel.ifBlank { tr("OpenAI API key · Claude · Grok · Gemini · OpenAI-compatible", "OpenAI API 키 · Claude · Grok · Gemini · OpenAI 호환") },
-                fontSize = 12.5.sp, color = c.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            Text(title, fontSize = 15.sp, color = c.text)
+            Text(subtitle, fontSize = 12.5.sp, color = if (registered) c.textSub else c.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
-        Text(if (open) "⌄" else "›", fontSize = 13.5.sp, color = c.textSub)
+        Text(if (expanded) "⌄" else "›", fontSize = 13.5.sp, color = c.textSub)
+    }
+}
+
+/** The inline API key field under a [ProviderRow]. */
+@Composable
+private fun ProviderKeyEditor(keyText: String, onKeyChange: (String) -> Unit, hint: String, saved: Boolean, onSave: () -> Unit) {
+    val c = pu
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val fieldShape = RoundedCornerShape(14.dp)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .clip(fieldShape)
+                .border(1.dp, c.inputBorder, fieldShape)
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (keyText.isEmpty()) Text(hint, fontSize = 15.sp, color = c.textSub)
+            BasicTextField(
+                keyText,
+                onKeyChange,
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                textStyle = TextStyle(fontFamily = PlexSans, fontSize = 15.sp, color = c.text),
+                cursorBrush = SolidColor(c.accent),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        PuButton(if (saved) tr("Saved", "저장됨") else tr("Save", "저장"), onSave, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14)
     }
 }
 

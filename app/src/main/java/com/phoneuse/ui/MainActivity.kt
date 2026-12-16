@@ -461,7 +461,11 @@ private fun AppRoot(
             val listed = ModelProviders.listModels(mode, key, AppGraph.http, baseUrl)
             // A newer model of the default's family becomes the default, unless one was picked.
             settings.rememberListedModels(mode, listed)
-            shown.copy(listed = listed, defaultModel = ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel)
+            // A compatible server has no built-in default: take the first model it lists when none was picked.
+            if (mode == com.phoneuse.app.AuthMode.COMPATIBLE && listed.isNotEmpty() && settings.model.first().isBlank()) {
+                settings.setModel(listed.first())
+            }
+            shown.copy(listed = listed, defaultModel = ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel.ifBlank { listed.firstOrNull().orEmpty() })
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
