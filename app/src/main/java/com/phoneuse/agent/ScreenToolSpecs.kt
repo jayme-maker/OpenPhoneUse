@@ -74,6 +74,9 @@ internal object ScreenToolSpecs {
             " Auto mode: runs without a card unless the screen says it sends, pays, deletes or grants access."
         else " Auto mode: this tool may still show an approval card."
         PermissionMode.FULL -> " Full mode: runs without a card while the send and money limits hold; past them a card returns."
+        PermissionMode.CUSTOM -> if (tool in AUTO_TOOLS)
+            " Custom mode: runs without a card unless the screen says it sends, pays, deletes or grants access you chose to confirm."
+        else " Custom mode: this tool may still show an approval card."
     }
 
     val all: List<ToolSpec> = listOf(

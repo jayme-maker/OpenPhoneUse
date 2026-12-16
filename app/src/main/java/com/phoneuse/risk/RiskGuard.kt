@@ -4,12 +4,13 @@ package com.phoneuse.risk
 enum class RiskCategory { MONEY, SECURITY, DELETE, SEND, CHANGE }
 
 /**
- * The Settings "권한 모드" (DESIGN-CLICKPHONE §3): [CONSERVATIVE] keeps today's cards, [AUTO] lets reading,
- * typing, opening apps and setting changes go without one while sends, money, deletes and security steps still
- * ask (an approval the user already gave for the same contact, app and action is remembered), and [FULL] lets
- * everything go within the send and money limits ([agent/FullLimits]) — beyond them the card returns.
+ * Settings "권한 모드" (DESIGN-CLICKPHONE §3): [CONSERVATIVE] asks before every phone action, [AUTO] lets
+ * reading, typing, opening apps and setting changes go without one while sends, money, deletes and security
+ * steps still ask (the AI risk judge decides what is risky), [FULL] lets everything go within the send and
+ * money limits ([agent/FullLimits]) — beyond them the card returns — and [CUSTOM] asks only for the categories
+ * the user checked in Settings.
  */
-enum class PermissionMode { CONSERVATIVE, AUTO, FULL }
+enum class PermissionMode { CONSERVATIVE, AUTO, FULL, CUSTOM }
 
 /**
  * A keyword match and how sure it is. A [strong] match (high-precision words: 결제, 송금, 삭제, 비밀번호, a price-only
@@ -31,10 +32,17 @@ object RiskGuard {
      * without the switch. CONSERVATIVE keeps today's rule; AUTO cards the four risky categories and a CHANGE
      * only while tainted (setting changes go on their own); FULL cards nothing — the limits catch it instead.
      */
-    fun carded(category: RiskCategory, mode: PermissionMode, mustAsk: Boolean, tainted: Boolean): Boolean = when (mode) {
+    fun carded(
+        category: RiskCategory,
+        mode: PermissionMode,
+        mustAsk: Boolean,
+        tainted: Boolean,
+        custom: Set<RiskCategory> = emptySet(),
+    ): Boolean = when (mode) {
         PermissionMode.CONSERVATIVE -> mustAsk || tainted || category !in SWITCHABLE
         PermissionMode.AUTO -> category in ALWAYS_CARD || (category == RiskCategory.CHANGE && tainted)
         PermissionMode.FULL -> false
+        PermissionMode.CUSTOM -> category in custom || tainted
     }
 
     /** The largest money amount named in [text] ("₩4,900", "1,200円"), or 0 when none; digits only, one sum per card. */

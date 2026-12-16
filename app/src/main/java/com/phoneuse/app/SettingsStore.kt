@@ -8,11 +8,13 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.phoneuse.agent.AnswerLength
 import com.phoneuse.agent.ApprovalScope
 import com.phoneuse.agent.Personalization
 import com.phoneuse.risk.PermissionMode
+import com.phoneuse.risk.RiskCategory
 import com.phoneuse.security.KeystoreSecretBox
 import com.phoneuse.security.SecretBox
 import kotlinx.coroutines.Dispatchers
@@ -233,6 +235,12 @@ class SettingsStore internal constructor(
 
     /** How far an approval in 자동 mode is remembered (§2): this task, while the app is open (default), or forever. */
     val approvalScope: Flow<ApprovalScope> = store.data.map { prefs -> enumOf(prefs[APPROVAL_SCOPE], ApprovalScope.APP) }
+
+    /** Settings "권한 모드" = 사용자 설정: the categories that ask for a card; the rest run without one. */
+    val customAsk: Flow<Set<RiskCategory>> = store.data.map { prefs ->
+        val names = prefs[CUSTOM_ASK] ?: DEFAULT_CUSTOM_ASK.map { it.name }.toSet()
+        names.mapNotNull { name -> RiskCategory.entries.firstOrNull { it.name == name } }.toSet()
+    }
 
     /**
      * Settings "AI 안전 검사": the acting model's own declaration of what a tap or typing will do counts on top of the
@@ -538,6 +546,14 @@ class SettingsStore internal constructor(
         store.edit { it[APPROVAL_SCOPE] = v.name }
     }
 
+    suspend fun setCustomAskCategory(category: RiskCategory, ask: Boolean) {
+        store.edit { prefs ->
+            val current = (prefs[CUSTOM_ASK] ?: DEFAULT_CUSTOM_ASK.map { it.name }.toSet()).toMutableSet()
+            if (ask) current += category.name else current -= category.name
+            prefs[CUSTOM_ASK] = current
+        }
+    }
+
     suspend fun setAssistAction(v: AssistAction) {
         store.edit { it[ASSIST_ACTION] = v.name }
     }
@@ -656,6 +672,9 @@ class SettingsStore internal constructor(
         private val CONFIRM_SEND = booleanPreferencesKey("confirm_send")
         private val PERMISSION_MODE = stringPreferencesKey("permission_mode")
         private val APPROVAL_SCOPE = stringPreferencesKey("approval_scope")
+        private val CUSTOM_ASK = stringSetPreferencesKey("custom_ask")
+        /** 사용자 설정 starts with every category checked, so nothing is skipped until the user unchecks it. */
+        val DEFAULT_CUSTOM_ASK: Set<RiskCategory> = RiskCategory.entries.toSet()
         private val RISK_JUDGE = booleanPreferencesKey("risk_judge")
         private val UNDERSTAND_NOTIFICATIONS = booleanPreferencesKey("understand_notifications")
         private val UNDERSTAND_NOTICE = booleanPreferencesKey("understand_notice_shown")

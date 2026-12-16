@@ -54,6 +54,14 @@ class PolicyTableTest {
         }
     }
 
+    @Test fun customAsksOnlyForTheCheckedCategories() {
+        val checked = setOf(RiskCategory.MONEY, RiskCategory.DELETE)
+        for (cat in categories) {
+            assertEquals("$cat", cat in checked, RiskGuard.carded(cat, PermissionMode.CUSTOM, true, false, checked))
+            assertTrue("$cat tainted", RiskGuard.carded(cat, PermissionMode.CUSTOM, false, true, checked))
+        }
+    }
+
     @Test fun theSwitchAndTheTaintAreTheTwoHalves() {
         // 보수: the switch alone skips a SEND or a CHANGE; the taint alone never does.
         assertFalse(RiskGuard.carded(RiskCategory.SEND, PermissionMode.CONSERVATIVE, false, false))

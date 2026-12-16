@@ -34,6 +34,7 @@ class ConfirmPolicyGate(
     private val claimed: Boolean = false,
     private val confirmSend: () -> Boolean,
     private val mode: () -> PermissionMode = { PermissionMode.CONSERVATIVE },
+    private val custom: () -> Set<RiskCategory> = { emptySet() },
     private val tainted: () -> Boolean = { false },
     private val memory: Approvals? = null,
     private val limits: FullLimits? = null,
@@ -44,7 +45,7 @@ class ConfirmPolicyGate(
     /** This gate for one call: [userAuthorized] is whether that call claimed user_authorized. */
     fun forClaim(userAuthorized: Boolean): ConfirmPolicyGate =
         if (userAuthorized == claimed) this
-        else ConfirmPolicyGate(inner, userAuthorized, confirmSend, mode, tainted, memory, limits, watching, pkg, onHandoff)
+        else ConfirmPolicyGate(inner, userAuthorized, confirmSend, mode, custom, tainted, memory, limits, watching, pkg, onHandoff)
 
     override fun onTakeover(cb: () -> Unit) = inner.onTakeover(cb)
 
@@ -56,6 +57,10 @@ class ConfirmPolicyGate(
         if (mode() == PermissionMode.AUTO && !tainted() && !watching() &&
             memory?.hit(category, summary, pkg()) == true
         ) return true
+        // Custom mode asks only for the categories the user checked (a tainted run still asks).
+        if (mode() == PermissionMode.CUSTOM) {
+            return if (RiskGuard.carded(category, PermissionMode.CUSTOM, false, tainted(), custom())) carded(category, summary) else true
+        }
         return when {
             category == RiskCategory.SEND && !claimed -> carded(category, summary)
             RiskGuard.carded(category, mode(), confirmSend(), tainted()) -> carded(category, summary)

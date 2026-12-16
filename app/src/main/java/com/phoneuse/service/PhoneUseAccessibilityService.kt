@@ -387,6 +387,7 @@ class PhoneUseAccessibilityService : AccessibilityService() {
                         // The served specs carry the mode's note too, so an outside agent knows what asks (§5-d).
                         permissionMode = com.phoneuse.app.AppGraph.settings.permissionMode.first(),
                         approvalScope = com.phoneuse.app.AppGraph.settings.approvalScope.first(),
+                        customAsk = com.phoneuse.app.AppGraph.settings.customAsk.first(),
                     ),
                     measure = { Log.d(TAG, it) },
                 ),

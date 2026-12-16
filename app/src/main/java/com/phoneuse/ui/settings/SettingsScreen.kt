@@ -198,10 +198,8 @@ fun SettingsScreen(
     var shorten by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val modelAuto by settings.modelAuto.collectAsState(true)
     val retention by settings.retentionDays.collectAsState(0)
-    val confirmSend by settings.confirmSend.collectAsState(true)
     val permissionMode by settings.permissionMode.collectAsState(com.phoneuse.risk.PermissionMode.CONSERVATIVE)
-    val approvalScope by settings.approvalScope.collectAsState(com.phoneuse.agent.ApprovalScope.APP)
-    val riskJudge by settings.riskJudge.collectAsState(true)
+    val customAsk by settings.customAsk.collectAsState(emptySet())
     val understand by settings.understandNotifications.collectAsState(true)
     val assistAction by settings.assistAction.collectAsState(SettingsStore.DEFAULT_ASSIST_ACTION)
     val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
@@ -218,7 +216,7 @@ fun SettingsScreen(
     if (permissionsOpen) {
         BackHandler { permissionsOpen = false }
         PermissionsPage(
-            permissions, settings, scope, permissionMode, approvalScope, confirmSend, riskJudge,
+            permissions, settings, scope, permissionMode, customAsk,
             onBack = { permissionsOpen = false }, modifier = modifier,
         )
         return
@@ -278,7 +276,7 @@ fun SettingsScreen(
                     tr("Permissions", "권한"),
                     if (missing == 0) tr("All allowed", "모두 허용") else tr("$missing needed", "${missing}개 필요"),
                     onClick = { permissionsOpen = true },
-                    sub = tr("Phone permissions, permission mode, safety checks", "폰 권한, 권한 모드, 안전 검사"),
+                    sub = tr("Phone permissions and permission mode", "폰 권한과 권한 모드"),
                     dot = if (missing == 0) c.success else c.accentText,
                     first = true,
                 )
@@ -1205,16 +1203,13 @@ private fun PermissionsPage(
     settings: SettingsStore,
     scope: CoroutineScope,
     permissionMode: com.phoneuse.risk.PermissionMode,
-    approvalScope: com.phoneuse.agent.ApprovalScope,
-    confirmSend: Boolean,
-    riskJudge: Boolean,
+    customAsk: Set<com.phoneuse.risk.RiskCategory>,
     onBack: () -> Unit,
     modifier: Modifier,
 ) {
     val c = pu
     val context = LocalContext.current
     var permissionChoice by remember { mutableStateOf(false) }
-    var scopeChoice by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().background(c.bg)) {
         Row(
             Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
@@ -1242,25 +1237,15 @@ private fun PermissionsPage(
                     onClick = { permissionChoice = true },
                     first = true,
                 )
-                ValueRow(
-                    tr("Approval memory", "승인 기억 범위"), label(SCOPE_LABELS, approvalScope),
-                    onClick = { scopeChoice = true },
-                    sub = tr("In auto mode, how long one approval is remembered", "자동 모드에서 승인 한 번을 어디까지 기억할까요"),
-                )
-                // Money, security and deletion are the user's always-confirm scope.
-                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"))
-                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
-                LockRow(tr("Confirm before deleting", "삭제 전 확인"))
-                SwitchRow(
-                    tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                    tr("Asks before sending, calling or posting. Off: texts still confirm", "보내기·전화·게시 전에 물어봐요. 꺼도 문자는 확인해요"),
-                    confirmSend,
-                ) { v -> scope.launch { settings.setConfirmSend(v) } }
-                SwitchRow(
-                    tr("AI safety check", "AI 안전 검사"),
-                    tr("The AI watches the screen and asks before paying, sending or deleting", "AI가 화면을 보고 결제·전송·삭제 전에 확인받아요"),
-                    riskJudge,
-                ) { v -> scope.launch { settings.setRiskJudge(v) } }
+                if (permissionMode == com.phoneuse.risk.PermissionMode.CUSTOM) {
+                    for ((cat, name) in RISK_LABELS) {
+                        SwitchRow(
+                            name,
+                            tr("Ask before this action", "이 작업은 묻기"),
+                            cat in customAsk,
+                        ) { ask -> scope.launch { settings.setCustomAskCategory(cat, ask) } }
+                    }
+                }
             }
         }
     }
@@ -1269,20 +1254,10 @@ private fun PermissionsPage(
             tr("Permission mode", "권한 모드"), PERMISSION_LABELS, permissionMode,
             onDismiss = { permissionChoice = false },
             note = tr(
-                "Ask every time: ask before phone actions. Auto: reading, typing and opening apps go ahead; sending, paying and deleting still ask. All allowed: everything goes ahead within the send and money limits.",
-                "매번 묻기: 폰 조작 전에 매번 물어요. 자동: 읽기·입력·앱 열기는 묻지 않고, 보내기·결제·삭제는 물어요. 전부 허용: 전송·금액 한도 안에서는 전부 자동으로 해요.",
+                "Ask every time: asks before every action. Auto: the AI judges what is risky (payments, deletes, sends, security) and asks only then. All allowed: does everything without asking, within the send and money limits. Custom: asks only for the items you check below.",
+                "매번 묻기: 모든 작업 전에 매번 물어요. 자동: AI가 결제·삭제·전송·보안처럼 위험한 동작인지 판단해서 물어요. 전부 허용: 전송·금액 한도 안에서 묻지 않고 다 해요(위험할 수 있어요). 사용자 설정: 아래에서 체크한 항목만 물어요.",
             ),
         ) { v -> scope.launch { settings.setPermissionMode(v) } }
-    }
-    if (scopeChoice) {
-        ChoiceDialog(
-            tr("Approval memory", "승인 기억 범위"), SCOPE_LABELS, approvalScope,
-            onDismiss = { scopeChoice = false },
-            note = tr(
-                "In auto mode, how long an approval is remembered: this task, while the app is open, or forever.",
-                "자동 모드에서 승인 한 번을 어디까지 기억할까요: 이번 작업, 앱 켜진 동안, 영구.",
-            ),
-        ) { v -> scope.launch { settings.setApprovalScope(v) } }
     }
 }
 
@@ -1353,25 +1328,6 @@ private fun SwitchRow(
             Text(sub, fontSize = 12.5.sp, color = c.textSub)
         }
         PuSwitch(checked, onChange, title, enabled = enabled)
-    }
-}
-
-@Composable
-private fun LockRow(title: String, first: Boolean = false) {
-    val c = pu
-    RowDivider(first)
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, Modifier.weight(1f), fontSize = 15.sp, color = c.text)
-        Text(
-            tr("Always", "항상"),
-            Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
-            fontSize = 11.5.sp,
-            fontWeight = FontWeight.Bold,
-            color = c.textSub,
-        )
     }
 }
 

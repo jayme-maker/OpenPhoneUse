@@ -141,6 +141,8 @@ class ToolExecutor(
     permissionMode: PermissionMode = PermissionMode.CONSERVATIVE,
     /** How far an approval in [PermissionMode.AUTO] is remembered (§2): this task, the app's stay open, or forever. */
     approvalScope: ApprovalScope = ApprovalScope.APP,
+    /** Settings "권한 모드" = 사용자 설정: the categories that still ask for a card. */
+    customAsk: Set<RiskCategory> = emptySet(),
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
@@ -176,6 +178,7 @@ class ToolExecutor(
         gate,
         confirmSend = { confirmSend || tainted() },
         mode = { mode },
+        custom = { customAsk },
         tainted = ::tainted,
         memory = approvals,
         limits = limits,
