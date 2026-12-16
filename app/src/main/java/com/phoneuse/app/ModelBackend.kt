@@ -47,18 +47,75 @@ sealed interface ModelBackend {
 }
 
 /**
+ * [primary] (the legacy chosen backend, i.e. profile 0) first, then each fallback profile's compatible backend with
+ * its own model; a call priced for the LIGHT slot's model routes to the light chain instead. Every fallback switch
+ * is logged. ChatGPT-plan mode never gets wrapped (see [chosenBackend]).
+ */
+class ChainedBackend(
+    private val primary: ModelBackend,
+    private val fallbacks: List<Pair<ModelBackend, String>>,
+    private val lightChain: List<Pair<ModelBackend, String>> = emptyList(),
+    private val lightSlotModel: String? = null,
+) : ModelBackend {
+    override val mode: AuthMode get() = primary.mode
+    override val lightModel: String? get() = lightSlotModel ?: primary.lightModel
+
+    override fun client(options: ModelOptions, http: OkHttpClient): ModelClient {
+        val chain = if (lightSlotModel != null && options.model == lightSlotModel && lightChain.isNotEmpty()) {
+            lightChain
+        } else {
+            listOf(primary to options.model) + fallbacks
+        }
+        val clients = chain.map { (backend, model) -> backend.client(options.copy(model = model), http) }
+        if (clients.size == 1) return clients.single()
+        return FallbackModelClient(clients) { next, e ->
+            android.util.Log.w(TAG, "model fallback to profile #$next failed-over: ${e.message}")
+        }
+    }
+
+    private companion object { const val TAG = "ModelChain" }
+}
+
+/**
  * The provider and sign-in these settings choose, or null when it has nothing configured (signed out, no key).
  * [planAuth] is the caller's one plan sign-in.
  */
-internal suspend fun SettingsStore.chosenBackend(planAuth: ModelAuth): ModelBackend? = when (val mode = authMode.first()) {
-    AuthMode.CHATGPT -> if (SettingsPlanStore(this).load() != null) ModelBackend.OpenAi(mode, planAuth, lightModel.first()) else null
-    AuthMode.API_KEY -> apiKey.first().takeIf { it.isNotBlank() }?.let { ModelBackend.OpenAi(mode, ApiKeyAuth(it), lightModel.first()) }
-    AuthMode.CLAUDE -> providerKey(mode).first().takeIf { it.isNotBlank() }?.let { ModelBackend.Claude(it, lightModel.first()) }
-    AuthMode.GROK, AuthMode.GEMINI -> providerKey(mode).first().takeIf { it.isNotBlank() }?.let { key ->
-        ModelBackend.Chat(mode, ModelProviders.endpoint(mode)!!, key)
+internal suspend fun SettingsStore.chosenBackend(planAuth: ModelAuth): ModelBackend? {
+    val mode = authMode.first()
+    val primary: ModelBackend = when (mode) {
+        AuthMode.CHATGPT -> if (SettingsPlanStore(this).load() != null) ModelBackend.OpenAi(mode, planAuth, lightModel.first()) else return null
+        AuthMode.API_KEY -> apiKey.first().takeIf { it.isNotBlank() }?.let { ModelBackend.OpenAi(mode, ApiKeyAuth(it), lightModel.first()) } ?: return null
+        AuthMode.CLAUDE -> providerKey(mode).first().takeIf { it.isNotBlank() }?.let { ModelBackend.Claude(it, lightModel.first()) } ?: return null
+        AuthMode.GROK, AuthMode.GEMINI -> providerKey(mode).first().takeIf { it.isNotBlank() }?.let { key ->
+            ModelBackend.Chat(mode, ModelProviders.endpoint(mode)!!, key)
+        } ?: return null
+        // A local server may take no key; a server and a model are what it needs.
+        AuthMode.COMPATIBLE -> compatibleBaseUrl.first().takeIf { it.isNotBlank() && model.first().isNotBlank() }?.let { base ->
+            ModelBackend.Chat(mode, ModelProviders.compatibleEndpoint(base), providerKey(mode).first())
+        } ?: return null
     }
-    // A local server may take no key; a server and a model are what it needs.
-    AuthMode.COMPATIBLE -> compatibleBaseUrl.first().takeIf { it.isNotBlank() && model.first().isNotBlank() }?.let { base ->
-        ModelBackend.Chat(mode, ModelProviders.compatibleEndpoint(base), providerKey(mode).first())
+    // Profile chains are address+key compatible backends only; the ChatGPT plan mode stays single-backend.
+    if (mode == AuthMode.CHATGPT) return primary
+    val profiles = modelProfiles.first()
+    val mainId = profiles.firstOrNull()?.id
+    suspend fun profileBackend(p: ModelProfile): Pair<ModelBackend, String>? =
+        if (p.baseUrl.isBlank() || p.model.isBlank()) null
+        else ModelBackend.Chat(AuthMode.COMPATIBLE, ModelProviders.compatibleEndpoint(p.baseUrl), profileKey(p.id) ?: "") to p.model
+
+    val mainChain = resolveChain(profiles, slotProfileId(ModelSlot.MAIN))
+    // Profile 0 is served by [primary] (the legacy settings); the rest of the chain follows as fallbacks.
+    val fallbacks = mainChain.filter { it.id != mainId }.mapNotNull { profileBackend(it) }
+
+    val lightId = slotProfileId(ModelSlot.LIGHT)
+    val lightProfile = profiles.firstOrNull { it.id == lightId }
+    val lightChain = if (lightProfile == null || lightProfile.id == mainId) {
+        emptyList()
+    } else {
+        val head = profileBackend(lightProfile)
+        val rest = resolveChain(profiles, lightId).filter { it.id != mainId && it.id != lightId }.mapNotNull { profileBackend(it) }
+        listOfNotNull(head) + rest
     }
+    if (fallbacks.isEmpty() && lightChain.isEmpty()) return primary
+    // shortcut: a MAIN slot pointing off profile 0 puts that backend first among fallbacks behind primary; B40b owns slot UI semantics.
+    return ChainedBackend(primary, fallbacks, lightChain, lightChain.firstOrNull()?.second)
 }

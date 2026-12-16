@@ -94,9 +94,11 @@ class SettingsStore internal constructor(
      */
     val helperModel: Flow<Boolean> = store.data.map { it[HELPER] ?: true }
 
-    /** The model a routine run should use. */
+    /** The model a routine run should use; the LIGHT slot profile (when set, non-plan mode) replaces the provider light model. */
     val routineModel: Flow<String> = store.data.map { prefs ->
-        ModelProviders.routineModel(prefs, modeOf(prefs), light = prefs[ROUTINE_LIGHT] == true)
+        val mode = modeOf(prefs)
+        val slotModel = if (prefs[ROUTINE_LIGHT] == true && mode != AuthMode.CHATGPT) slotProfileModel(prefs) else null
+        slotModel ?: ModelProviders.routineModel(prefs, mode, light = prefs[ROUTINE_LIGHT] == true)
     }
 
     /** The API key of [mode] (Claude, Grok, Gemini or OpenAI); empty when none is saved. */
@@ -304,8 +306,74 @@ class SettingsStore internal constructor(
         }
     }
 
-    /** The quick model of the chosen provider, following its newest; null = it has none. */
-    val lightModel: Flow<String?> = store.data.map { ModelProviders.lightModel(it, modeOf(it)) }
+    /**
+     * The quick model of the chosen provider, following its newest; null = it has none. A LIGHT slot profile
+     * (compatible chains only, never the ChatGPT plan) replaces it — [ChainedBackend] routes that model to it.
+     */
+    val lightModel: Flow<String?> = store.data.map { prefs ->
+        if (modeOf(prefs) != AuthMode.CHATGPT) slotProfileModel(prefs) ?: ModelProviders.lightModel(prefs, modeOf(prefs))
+        else ModelProviders.lightModel(prefs, modeOf(prefs))
+    }
+
+    /** The LIGHT slot profile's model from [prefs] alone, or null when unset/unknown. */
+    private fun slotProfileModel(prefs: Preferences): String? {
+        val id = prefs[slotKey(ModelSlot.LIGHT)] ?: return null
+        return decodeProfiles(prefs[MODEL_PROFILES])?.firstOrNull { it.id == id }?.model?.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * The profile fallback chain (index 0 = main). Until B40b's settings UI manages it, it is seeded once from the
+     * existing single-model settings (and those legacy keys stay untouched, so the current settings screen keeps
+     * working); afterwards this list is the stored source. Migrate-on-first-read runs before the value is emitted.
+     */
+    val modelProfiles: Flow<List<ModelProfile>> = store.data
+        .onStart { ensureProfilesMigrated() }
+        .map { prefs -> decodeProfiles(prefs[MODEL_PROFILES]) ?: listOf(migratedMain(prefs)) }
+
+    /** The profile [slot] points at, or null = follow the main chain head. */
+    fun slotProfile(slot: ModelSlot): Flow<String?> = store.data.map { it[slotKey(slot)] }
+
+    suspend fun slotProfileId(slot: ModelSlot): String? = store.data.first()[slotKey(slot)]
+
+    /** This slot's chain: slot profile first, then the main chain (see [resolveChain]). */
+    suspend fun resolveChain(slot: ModelSlot): List<ModelProfile> =
+        resolveChain(modelProfiles.first(), slotProfileId(slot))
+
+    /** A profile's API key, from the same encrypted secret storage as the provider keys ("profile_<id>"). */
+    suspend fun profileKey(id: String): String? = readSecret("profile_$id")
+
+    /** Replaces the stored chain; [apiKeys] holds plaintext keys to seal per profile id (B40b calls this). */
+    suspend fun setModelProfiles(profiles: List<ModelProfile>, apiKeys: Map<String, String> = emptyMap()) {
+        apiKeys.forEach { (id, key) -> writeSecret("profile_$id", key.trim().ifEmpty { null }) }
+        store.edit { it[MODEL_PROFILES] = encodeProfiles(profiles) }
+    }
+
+    /** Points [slot] at [profileId]; null = follow the main chain head. */
+    suspend fun setSlotProfile(slot: ModelSlot, profileId: String?) {
+        store.edit { prefs -> if (profileId.isNullOrBlank()) prefs.remove(slotKey(slot)) else prefs[slotKey(slot)] = profileId }
+    }
+
+    /** The single "main" profile synthesized from the legacy single-model settings of [prefs]. */
+    private fun migratedMain(prefs: Preferences): ModelProfile {
+        val mode = modeOf(prefs)
+        val baseUrl = when (mode) {
+            AuthMode.COMPATIBLE -> prefs[COMPATIBLE_BASE_URL] ?: ""
+            AuthMode.GROK -> ModelProviders.XAI_BASE_URL
+            AuthMode.GEMINI -> ModelProviders.GEMINI_BASE_URL
+            else -> ""
+        }
+        return ModelProfile(id = "main", label = "Main", baseUrl = baseUrl, model = ModelProviders.chosenModel(prefs, mode))
+    }
+
+    /** Seeds the profile list once (index 0 mirroring the legacy settings, key copied under "profile_main"). Idempotent. */
+    private suspend fun ensureProfilesMigrated() {
+        val prefs = store.data.first()
+        if (prefs[MODEL_PROFILES] != null) return
+        val main = migratedMain(prefs)
+        val legacyKey = ModelProviders.secretName(modeOf(prefs))?.let { readSecret(it) }
+        if (!legacyKey.isNullOrBlank() && prefs[secretKey("profile_main")] == null) writeSecret("profile_main", legacyKey)
+        store.edit { it[MODEL_PROFILES] = encodeProfiles(listOf(main)) }
+    }
 
     private fun modeOf(prefs: Preferences): AuthMode =
         prefs[AUTH_MODE]?.let { s -> AuthMode.entries.firstOrNull { it.name == s } } ?: AuthMode.CHATGPT
@@ -519,6 +587,9 @@ class SettingsStore internal constructor(
         private val READ_ALOUD = booleanPreferencesKey("read_aloud")
         private val SCREEN_CONTENT = stringPreferencesKey("screen_content")
         private val MCP_SURFACE = booleanPreferencesKey("mcp_surface")
+        private val MODEL_PROFILES = stringPreferencesKey("model_profiles")
+
+        private fun slotKey(slot: ModelSlot) = stringPreferencesKey("slot_" + slot.name.lowercase())
 
         private inline fun <reified E : Enum<E>> enumOf(name: String?, default: E): E =
             name?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: default
