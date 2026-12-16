@@ -92,7 +92,7 @@ class SettingsStore internal constructor(
     }
 
     /** The model-hosted web search tool; on by default. */
-    val webSearch: Flow<Boolean> = store.data.map { it[WEB_SEARCH] ?: true }
+    val webSearch: Flow<Boolean> = flowOf(true)
 
     /** Board Usage: routines run on [ROUTINE_LIGHT_MODEL] instead of the chosen model; off by default. */
     val routineLightModel: Flow<Boolean> = store.data.map { it[ROUTINE_LIGHT] ?: false }
@@ -200,10 +200,10 @@ class SettingsStore internal constructor(
     }
 
     /** Board Memory "기억 끄기": memories are neither put into the prompt nor saved; on by default. */
-    val memoryEnabled: Flow<Boolean> = store.data.map { it[MEMORY_ON] ?: true }
+    val memoryEnabled: Flow<Boolean> = flowOf(true)
 
     /** Settings "대화에서 자동으로 기억": the prompt asks the model to remember new facts; on by default. */
-    val autoRemember: Flow<Boolean> = store.data.map { it[AUTO_REMEMBER] ?: true }
+    val autoRemember: Flow<Boolean> = flowOf(true)
 
     /** Settings "말투와 호칭" and "나에 대해 알려주기". */
     val personalization: Flow<Personalization> = store.data.map { prefs ->

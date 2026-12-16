@@ -202,7 +202,6 @@ fun SettingsScreen(
     val customAsk by settings.customAsk.collectAsState(emptySet())
     val understand by settings.understandNotifications.collectAsState(true)
     val assistAction by settings.assistAction.collectAsState(SettingsStore.DEFAULT_ASSIST_ACTION)
-    val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
     val summaryMinute by settings.summaryMinute.collectAsState(SettingsStore.DEFAULT_SUMMARY_MINUTE)
     val quiet by settings.quietHours.collectAsState(QuietHours())
     val fontSize by settings.fontSize.collectAsState(FontSize.DEFAULT)
@@ -216,7 +215,7 @@ fun SettingsScreen(
     if (permissionsOpen) {
         BackHandler { permissionsOpen = false }
         PermissionsPage(
-            permissions, settings, scope, permissionMode, customAsk,
+            permissions, settings, scope, account, permissionMode, customAsk, understand,
             onBack = { permissionsOpen = false }, modifier = modifier,
         )
         return
@@ -264,7 +263,6 @@ fun SettingsScreen(
                 ValueRow(tr("Default model", "기본 모델"), modelValue, onClick = onOpenModelSheet, first = true)
                 if (ModelProviders.supportsFast(account.mode)) SwitchRow(FAST_MODE_LABEL, tr("Faster answers, uses your plan or credits faster", "답이 빨라지고 요금제나 크레딧을 더 빨리 써요"), fast) { v -> scope.launch { settings.setFastMode(v) } }
                 ValueRow(REASONING_EFFORT_LABEL, EFFORT_OPTIONS.first { it.first == effort }.second, onClick = onOpenModelSheet)
-                SwitchRow(tr("Web search", "웹 검색"), tr("Looks things up on the web when needed and shows sources", "필요하면 웹에서 찾아보고 출처를 보여줘요"), webSearch) { v -> scope.launch { settings.setWebSearch(v) } }
                 SubRow(tr("Connectors", "커넥터"), connectorsSummary.ifEmpty { tr("Google, Notion, MCP servers", "Google, Notion, MCP 서버") }, onClick = onOpenConnectors)
                 ValueRow(tr("Usage", "사용량"), "›", onClick = onOpenUsage)
             }
@@ -286,14 +284,10 @@ fun SettingsScreen(
                     surfaceOn,
                 ) { v -> scope.launch { settings.setMcpSurface(v) } }
                 ValueRow(tr("Screen content sent to the model", "모델에 보내는 화면 내용"), label(SCREEN_LABELS, screenContent), onClick = { choice = Choice.SCREEN })
-                SwitchRow(UnderstandText.TITLE, UnderstandText.subtitle(account.mode), understand) { v ->
-                    scope.launch { UnderstandScheduler.setEnabled(context, v) }
-                }
             }
 
             Section(tr("Behavior", "동작"))
             Group {
-                ValueRow(tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED }, first = true)
                 ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
                 SubRow(
                     tr("Tone and name", "말투와 호칭"),
@@ -310,13 +304,6 @@ fun SettingsScreen(
                     if (memory.enabled) tr("${memory.count} things remembered", "기억하고 있는 것 ${memory.count}개") else tr("Off · ${memory.count} things remembered", "꺼짐 · 기억하고 있는 것 ${memory.count}개"),
                     onClick = onOpenMemory,
                 )
-                SwitchRow(tr("Use memory", "기억 사용"), tr("Uses what it remembered when answering", "답할 때 기억해 둔 것을 참고해요"), memory.enabled) { v -> scope.launch { settings.setMemoryEnabled(v) } }
-                SwitchRow(
-                    tr("Remember from chats automatically", "대화에서 자동으로 기억"),
-                    tr("Saves new things you share, like family, places and tastes", "가족, 장소, 취향처럼 새로 알려준 것을 저장해요"),
-                    memory.autoRemember,
-                    enabled = memory.enabled,
-                ) { v -> scope.launch { settings.setAutoRemember(v) } }
                 ValueRow(tr("Keep chat history", "대화 기록 보관"), label(RETENTION_LABELS, retention), onClick = { choice = Choice.RETENTION })
                 SubRow(tr("Notification summary", "알림 요약"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요"), onClick = onOpenDigest)
                 SubRow(tr("Proactive help", "알아서 챙기기"), tr("Tells you before you ask · briefing, leaving, replies, anniversaries", "물어보기 전에 먼저 알려줘요 · 브리핑, 출발, 답장, 기념일"), onClick = onOpenNudges)
@@ -431,10 +418,6 @@ fun SettingsScreen(
                 tr("Press and hold side button", "측면 버튼 길게 누르기"), ASSIST_LABELS, assistAction, close,
                 note = tr("‘Ideas for this screen’ sends the text on screen to a light model, which suggests things to do. Nothing happens before you press.", "‘이 화면으로 할 일’은 지금 화면의 글자를 가벼운 모델에 보내 할 만한 일을 골라 줘요. 누르기 전에는 아무것도 하지 않아요."),
             ) { v -> scope.launch { settings.setAssistAction(v) } }
-            Choice.SPEED -> ChoiceDialog(
-                tr("Control speed", "조작 속도"), SPEED_LABELS, speed, close,
-                note = tr("How long it waits for the screen to change. If it keeps mis-tapping on a slow phone or app, try ‘Slow’.", "화면이 바뀌기를 기다리는 시간이에요. 느린 폰이나 앱에서 자꾸 헛누르면 ‘천천히’로 바꿔 보세요."),
-            ) { v -> scope.launch { settings.setControlSpeed(v) } }
             Choice.SUMMARY -> ChoiceDialog(
                 tr("Daily summary", "오늘 요약 받기"), SUMMARY_OPTIONS.map { it to summaryLabel(it) }, summaryMinute, close,
                 note = tr("Counts the day's notifications as replies, money and parcels.", "하루 동안 온 알림을 답장 필요 · 돈 · 택배로 세어 알려줘요."),
@@ -1202,8 +1185,10 @@ private fun PermissionsPage(
     permissions: List<PermissionStatus>,
     settings: SettingsStore,
     scope: CoroutineScope,
+    account: AccountInfo,
     permissionMode: com.phoneuse.risk.PermissionMode,
     customAsk: Set<com.phoneuse.risk.RiskCategory>,
+    understand: Boolean,
     onBack: () -> Unit,
     modifier: Modifier,
 ) {
@@ -1246,6 +1231,14 @@ private fun PermissionsPage(
                         ) { ask -> scope.launch { settings.setCustomAskCategory(cat, ask) } }
                     }
                 }
+            }
+            Section(tr("Notifications", "알림"))
+            Group {
+                SwitchRow(
+                    UnderstandText.TITLE,
+                    UnderstandText.subtitle(account.mode),
+                    understand,
+                ) { v -> scope.launch { UnderstandScheduler.setEnabled(context, v) } }
             }
         }
     }
