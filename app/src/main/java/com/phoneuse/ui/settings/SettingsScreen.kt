@@ -246,8 +246,7 @@ fun SettingsScreen(
                 .padding(top = 6.dp, bottom = 24.dp),
         ) {
             Section(tr("Connection", "연결"))
-            ProfileSection(settings, http, account, scope, onAccountChanged)
-            AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
+            ConnectionTop(settings, http, account, model, scope, onAccountChanged, onOpenUsage)
             Group {
                 // An OpenAI-compatible server has no default to follow: until one is picked there is nothing to show.
                 val modelValue = when {
@@ -675,6 +674,47 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
 }
 
 
+/**
+ * The first row of Connection: main's summary with its 편집 button. Tapping it unfolds, in order, the account
+ * choice list, the chosen mode's form ([AccountCard]) and the profile chain ([ProfileSection]).
+ */
+@Composable
+private fun ConnectionTop(
+    settings: SettingsStore,
+    http: OkHttpClient,
+    account: AccountInfo,
+    model: String,
+    scope: CoroutineScope,
+    onAccountChanged: () -> Unit,
+    onOpenUsage: () -> Unit,
+) {
+    val c = pu
+    var open by rememberSaveable { mutableStateOf(false) }
+    // The ChatGPT plan rides on the plan's model; the others talk to a named one.
+    val summary = if (account.mode == AuthMode.CHATGPT || model.isBlank()) ModelProviders.label(account.mode) else modelDisplayName(model)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button) { open = !open }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            tr("Main", "메인"),
+            Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
+            fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(summary, Modifier.weight(1f), fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TextButton(onClick = { open = !open }) { Text(tr("Edit", "편집"), color = c.text, fontSize = 13.5.sp) }
+    }
+    if (open) {
+        AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
+        ProfileSection(settings, http, account, scope, onAccountChanged)
+    }
+}
+
 @Composable
 private fun AccountCard(
     settings: SettingsStore,
@@ -907,7 +947,7 @@ private fun AccountCard(
 }
 
 /**
- * The model-profile chain (main first, then fallbacks in order) at the top of Connection, the add form
+ * The model-profile chain (main first, then fallbacks in order) under Connection's main row, the add form
  * (test-gated), the main profile's inline edit (saved through the legacy keys, which mirror profile 0), and
  * the LIGHT slot's profilechoice. Profiles are OpenAI-compatible endpoints (address + key + model).
  */
