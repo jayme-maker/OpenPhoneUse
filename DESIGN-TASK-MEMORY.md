@@ -24,6 +24,7 @@
 | 행동에서 추론한 것 | "아마 아침 알람을 선호" | **10분 지연 큐** |
 | 스킬 후보(절차) | 성공한 반복 작업 흐름 | **10분 지연 큐** (검증·중복 확인 후) |
 | 애매한 답·가설 | "아마 이걸 원한 것 같다" | **10분 지연 큐** |
+| 민감정보(비밀번호·카드·계좌 등) | "집 주소 저장해둬" | 일반 메모리 금지 — **암호화 금고(SecretVault)에 별도 저장** |
 
 - 태스크가 실패·중단·미완료면 아무것도 승격하지 않는다.
 - 저장은 기존 `remember` 도구(신뢰도 fact/guess)와 메모리 저장소를 확장해 쓴다.
@@ -46,8 +47,15 @@
 - 실패·취소·중단·카드 거부된 작업은 결과 요약에도 "실패/취소"로만 남기고 메모리로 승격하지 않는다.
 
 ### 3.4 민감정보·taint
-- 비밀번호·인증번호·카드번호·계좌번호 등은 어느 경로로도 저장하지 않는다(기존 `MemorySecrets.refusal` 유지·확장).
-- 외부 화면·알림·메시지·웹에서 읽은 내용(taint)은 즉시 저장 금지 — 지연 큐로만, 출처를 표시하고, 사용자가 확인·삭제할 수 있게.
+- 일반 메모리(`remember`)에는 비밀번호·인증번호·카드번호·계좌번호 등을 절대 저장하지 않는다(`MemorySecrets.refusal` 유지·확장). 요약 카드·스킬·프롬프트·내보내기에도 넣지 않는다.
+- 민감정보는 **별도 암호화 금고(SecretVault)** 에만 저장한다: 기존 `SecretBox`(Android Keystore AES-GCM)로 암호화, 일반 메모리 DB와 분리된 저장소.
+- **AI는 금고 항목의 이름표(라벨)와 종류만 안다** ("집 주소", "신한카드 끝 4자리"). 값은 프롬프트·모델 응답·대화 기록·로그에 남기지 않는다.
+- AI가 필요하면 `use_secret(label, 대상 필드)` 도구로 요청 → 승인 카드 → 앱이 금고에서 꺼내 **대상 화면 필드에 직접 입력**(접근성 입력)하고 모델에는 "사용됨"만 보고한다.
+- 항목별 사용 정책: `매번 확인 / 태스크당 한 번 / 허용`. 사용 이력(언제·어느 앱·어느 태스크) 감사 로그를 남긴다.
+- 저장 경로: 사용자가 명시적으로 말했거나 저장 카드에서 확인한 것만 저장. 화면·알림·메시지·웹에서 읽은 값(taint)은 금고 자동 저장 금지.
+- 비밀번호 입력 자체는 기존 직접입력 핸드오프(`handToUser`)를 우선한다 — 에이전트가 값 자체를 모르는 쪽이 더 안전.
+- 금고 화면: 항목 보기(마스킹, 필요 시 기기 인증)·이름변경·삭제·사용 이력 확인.
+- 외부 화면·알림·메시지·웹에서 읽은 일반 내용(taint)은 즉시 저장 금지 — 지연 큐로만, 출처를 표시하고, 사용자가 확인·삭제할 수 있게.
 - 스킬 텍스트는 명령이 아니라 참고 자료로만 프롬프트에 넣는다(화면에서 읽은 문장이 지시처럼 실행되지 않게).
 
 ### 3.5 중복 합치기
@@ -62,6 +70,8 @@ TaskRecord(id, goal, status[RUNNING|SUCCESS|FAILED|CANCELLED], steps, resultSumm
 PendingMemory(id, kind[MEMORY|SKILL], text, confidence[FACT|GUESS], provenance[USER|ACTION|THIRD_PARTY],
               targetKey?, dueAt, createdAt)
 Skill(id, name, app?, steps[], preconditions[], sourceTaskId, createdAt)
+SecretEntry(id, label, kind[ADDRESS|CARD|ACCOUNT|ID|OTHER], valueEncrypted, usePolicy[ASK_EVERY_TIME|ASK_ONCE_PER_TASK|ALLOW],
+            createdAt, lastUsedAt, useLog[])
 ```
 
 - `PendingMemory.targetKey`로 3.1 취소·번복과 3.5 중복을 판단한다.
@@ -70,7 +80,7 @@ Skill(id, name, app?, steps[], preconditions[], sourceTaskId, createdAt)
 ## 5. 흐름
 
 1. 사용자 요청 → 태스크 생성(새 컨텍스트: 개인화 + 관련 메모리 + 스킬 + 최근 작업 요약).
-2. 실행(승인 카드·핸드오프·taint는 태스크가 살아있는 동안만 유지).
+2. 실행(승인 카드·핸드오프·taint는 태스크가 살아있는 동안만 유지). 민감정보가 필요하면 모델은 라벨로 `use_secret` 요청 → 승인 카드 → 앱이 금고에서 직접 입력, 값은 모델로 전달하지 않음.
 3. 종료:
    - `SUCCESS` → 결과 요약 카드 저장 + 확실한 사실은 즉시 메모리 저장, 추론·스킬 후보는 `PendingMemory`에 `dueAt = now + 10분`.
    - 실패/취소 → 요약만 남기고 승격 없음. 같은 대상의 대기 항목은 취소.
@@ -80,6 +90,7 @@ Skill(id, name, app?, steps[], preconditions[], sourceTaskId, createdAt)
 ## 6. 코드 지점 (현재 저장소 기준)
 
 - 메모리: `memory/Memory.kt`, `memory/SqliteMemoryStore.kt`, `agent/MemoryModule.kt`(remember/forget/recall 도구), `memory/MemorySecrets.kt`.
+- 민감정보 금고: `security/SecretBox.kt`(Keystore AES-GCM) 위에 새 `SecretVault` 저장소 + `use_secret` 도구 + 금고 관리 화면.
 - 태스크 종료: `app/AgentRunner.kt`(런 종료·메시지 저장 지점), `agent/AgentLoop` 종료 상태.
 - 프롬프트 컨텍스트: `agent/AgentPrompt.kt`(개인화·기억 블록·자동 기억 규칙).
 - 지연 큐: `app/SettingsStore.kt`의 DataStore 또는 `SqliteMemoryStore` 옆 새 테이블 + WorkManager/앱 진입 flush.
@@ -90,6 +101,7 @@ Skill(id, name, app?, steps[], preconditions[], sourceTaskId, createdAt)
 - 태스크 끝: "무엇을 했는지" 요약 카드(만진 앱·보낸 것·바꾼 설정·되돌리기 가능 여부).
 - 새 태스크 시작 시 "기억 N개 참고해서 시작" 한 줄 표시(선택).
 - 메모리 관리 화면에서 지연 대기 중 항목과 스킬을 보고 지우거나 수정 가능.
+- 금고 화면에서 민감정보 항목(라벨·마스킹 값·사용 정책·사용 이력)을 보고 지우거나 수정 가능. 민감정보 사용 승인 카드에는 라벨과 대상 필드만 표시.
 - 번복 시 "아까 한 작업을 되돌렸어요"처럼 요약 카드에 표시.
 
 ## 8. 범위 밖 (나중)
