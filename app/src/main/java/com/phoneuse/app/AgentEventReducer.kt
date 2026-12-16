@@ -40,6 +40,7 @@ fun reduce(state: AgentUiState, event: AgentEvent): AgentUiState {
         }
         is AgentEvent.StepDetail, is AgentEvent.StepObserved -> state
         is AgentEvent.Log -> withLine(state, event.text)
+        is AgentEvent.ModelFallback -> withLine(state, tr("Switched to fallback ${event.index}: ${event.model}", "폴백${event.index}으로 전환됨: ${event.model}"))
         is AgentEvent.Usage -> state
         is AgentEvent.Card -> state
         is AgentEvent.Searching -> withLine(state, tr("Web search", "웹 검색") + (event.queries.firstOrNull()?.let { ": $it" } ?: ""))
@@ -73,6 +74,7 @@ fun toastOf(event: AgentEvent): Pair<ToastKind, String>? = when (event) {
         event.plan.items.firstOrNull { it.status == PlanStatus.IN_PROGRESS }?.label ?: event.plan.heading
         )
     is AgentEvent.Searching -> ToastKind.WORK to tr("Web search", "웹 검색")
+    is AgentEvent.ModelFallback -> ToastKind.WARN to tr("Switched to fallback ${event.index}: ${event.model}", "폴백${event.index}으로 전환됨: ${event.model}")
     is AgentEvent.Remembered -> ToastKind.WORK to tr("Remembered: ${event.memory.text}", "기억: ${event.memory.text}")
     is AgentEvent.Forgot -> ToastKind.WORK to tr("Forgot: ${event.memory.text}", "기억 지움: ${event.memory.text}")
     is AgentEvent.DeviceTaskDone -> ToastKind.GOOD to event.actions.joinToString(" · ")

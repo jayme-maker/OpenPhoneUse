@@ -56,9 +56,12 @@ class ChainedBackend(
     private val fallbacks: List<Pair<ModelBackend, String>>,
     private val lightChain: List<Pair<ModelBackend, String>> = emptyList(),
     private val lightSlotModel: String? = null,
+    private val onFallback: (nextIndex: Int, model: String) -> Unit = { _, _ -> },
 ) : ModelBackend {
     override val mode: AuthMode get() = primary.mode
     override val lightModel: String? get() = lightSlotModel ?: primary.lightModel
+    // shortcut: each fallback model is announced once per run; a second switch to it stays in the log only.
+    private val announced = mutableSetOf<String>()
 
     override fun client(options: ModelOptions, http: OkHttpClient): ModelClient {
         val chain = if (lightSlotModel != null && options.model == lightSlotModel && lightChain.isNotEmpty()) {
@@ -70,6 +73,10 @@ class ChainedBackend(
         if (clients.size == 1) return clients.single()
         return FallbackModelClient(clients) { next, e ->
             android.util.Log.w(TAG, "model fallback to profile #$next failed-over: ${e.message}")
+            val model = chain[next].second
+            synchronized(announced) {
+                if (announced.add(model)) onFallback(next, model)
+            }
         }
     }
 
@@ -80,7 +87,10 @@ class ChainedBackend(
  * The provider and sign-in these settings choose, or null when it has nothing configured (signed out, no key).
  * [planAuth] is the caller's one plan sign-in.
  */
-internal suspend fun SettingsStore.chosenBackend(planAuth: ModelAuth): ModelBackend? {
+internal suspend fun SettingsStore.chosenBackend(
+    planAuth: ModelAuth,
+    onFallback: (nextIndex: Int, model: String) -> Unit = { _, _ -> },
+): ModelBackend? {
     val mode = authMode.first()
     val primary: ModelBackend = when (mode) {
         AuthMode.CHATGPT -> if (SettingsPlanStore(this).load() != null) ModelBackend.OpenAi(mode, planAuth, lightModel.first()) else return null
@@ -117,5 +127,5 @@ internal suspend fun SettingsStore.chosenBackend(planAuth: ModelAuth): ModelBack
     }
     if (fallbacks.isEmpty() && lightChain.isEmpty()) return primary
     // shortcut: a MAIN slot pointing off profile 0 puts that backend first among fallbacks behind primary; B40b owns slot UI semantics.
-    return ChainedBackend(primary, fallbacks, lightChain, lightChain.firstOrNull()?.second)
+    return ChainedBackend(primary, fallbacks, lightChain, lightChain.firstOrNull()?.second, onFallback)
 }

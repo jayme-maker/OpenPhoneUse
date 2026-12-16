@@ -111,4 +111,18 @@ class ModelChainTest {
         assertTrue(runCatching { run(cancelling) }.exceptionOrNull() is CancellationException)
         assertEquals(0, second.calls)
     }
+
+    @Test fun mainSyncReplacesOnlyProfile0FieldsGiven() {
+        val synced = mainSynced(profiles, baseUrl = "https://new/v1/", model = null)
+        assertEquals(p0.copy(baseUrl = "https://new/v1/"), synced.first())
+        assertEquals(listOf(p1, p2), synced.drop(1))
+        assertEquals(p0.copy(model = "m-new"), mainSynced(profiles, null, "m-new").first())
+    }
+
+    @Test fun mainSyncSeedsMainWhenChainEmpty() {
+        assertEquals(
+            listOf(ModelProfile("main", "Main", "https://a/v1/", "m-main")),
+            mainSynced(emptyList(), "https://a/v1/", "m-main"),
+        )
+    }
 }

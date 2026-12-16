@@ -79,7 +79,15 @@ import com.phoneuse.agent.AnswerLength
 import com.phoneuse.agent.Personalization
 import com.phoneuse.app.AuthMode
 import com.phoneuse.app.ReasoningEffort
+import com.phoneuse.app.ModelProfile
 import com.phoneuse.app.ModelProviders
+import com.phoneuse.app.ModelSlot
+import com.phoneuse.model.ChatCompletionsClient
+import com.phoneuse.model.InputItem
+import com.phoneuse.model.ModelOptions
+import com.phoneuse.model.ToolSpec
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import com.phoneuse.app.SettingsStore
 import com.phoneuse.app.ThemeMode
 import com.phoneuse.ui.chat.DeleteDialog
@@ -238,6 +246,7 @@ fun SettingsScreen(
                 .padding(top = 6.dp, bottom = 24.dp),
         ) {
             Section(tr("Connection", "연결"))
+            ProfileSection(settings, http, account, scope, onAccountChanged)
             AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
             Group {
                 // An OpenAI-compatible server has no default to follow: until one is picked there is nothing to show.
@@ -897,6 +906,334 @@ private fun AccountCard(
     }
 }
 
+/**
+ * The model-profile chain (main first, then fallbacks in order) at the top of Connection, the add form
+ * (test-gated), the main profile's inline edit (saved through the legacy keys, which mirror profile 0), and
+ * the LIGHT slot's profilechoice. Profiles are OpenAI-compatible endpoints (address + key + model).
+ */
+@Composable
+private fun ProfileSection(
+    settings: SettingsStore,
+    http: OkHttpClient,
+    account: AccountInfo,
+    scope: CoroutineScope,
+    onAccountChanged: () -> Unit,
+) {
+    val c = pu
+    val profiles by settings.modelProfiles.collectAsState(emptyList())
+    val lightSlot by settings.slotProfile(ModelSlot.LIGHT).collectAsState(null)
+    var lightDialog by remember { mutableStateOf(false) }
+    var testingId by remember { mutableStateOf<String?>(null) }
+    var rowNotes by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    // Main edit fields; loaded when the edit opens.
+    var editOpen by remember { mutableStateOf(false) }
+    var editUrl by rememberSaveable { mutableStateOf("") }
+    var editKey by rememberSaveable { mutableStateOf("") }
+    var editModel by rememberSaveable { mutableStateOf("") }
+    var editError by remember { mutableStateOf<String?>(null) }
+    // Add-form fields.
+    var addOpen by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var url by rememberSaveable { mutableStateOf("") }
+    var key by rememberSaveable { mutableStateOf("") }
+    var model by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var addNote by remember { mutableStateOf<String?>(null) }
+    var testedFor by remember { mutableStateOf<String?>(null) }
+    var modelOptions by remember { mutableStateOf<List<String>?>(null) }
+    val snapshot = "$url|$key|$model"
+    val tested = testedFor == snapshot && model.isNotBlank()
+
+    suspend fun ping(baseUrl: String, apiKey: String, modelId: String): String {
+        val client = ChatCompletionsClient(
+            ModelProviders.compatibleEndpoint(baseUrl), apiKey,
+            ModelOptions(modelId, fast = false, effort = "low"), http,
+        )
+        val tool = ToolSpec("ping", "Connection check tool", JsonObject(mapOf("type" to JsonPrimitive("object"), "properties" to JsonObject(emptyMap()))))
+        val turn = client.next("ping", listOf(InputItem.UserText("ping")), listOf(tool)) {}
+        // A server that cannot take tools rejects this call; one that accepts it may still answer with text.
+        return if (turn.calls.isNotEmpty()) tr("Connected · tool call OK", "연결됨 · 도구 호출 확인") else tr("Connected · tools parameter accepted", "연결됨 · 도구 파라미터 수락 확인")
+    }
+
+    suspend fun testProfile(p: ModelProfile): String {
+        val apiKey = settings.profileKey(p.id) ?: settings.providerKey(account.mode).first()
+        val parsed = com.phoneuse.app.CompatibleEndpoints.parse(p.baseUrl)
+        return if (p.baseUrl.isNotBlank() && parsed is com.phoneuse.app.CompatibleEndpoints.Parsed.Ok) {
+            ModelProviders.listModels(AuthMode.COMPATIBLE, apiKey, http, parsed.baseUrl)
+            if (p.model.isBlank()) tr("Connected · model list OK", "연결됨 · 모델 목록 확인") else ping(parsed.baseUrl, apiKey, p.model)
+        } else {
+            ModelProviders.listModels(account.mode, apiKey, http)
+            tr("Connected · model list OK", "연결됨 · 모델 목록 확인")
+        }
+    }
+
+    Group {
+        profiles.forEachIndexed { index, p ->
+            RowDivider(index > 0)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (index == 0) tr("Main", "메인") else tr("Fallback $index", "폴백$index"),
+                    Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
+                    fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(p.model.ifBlank { p.label }.ifBlank { tr("No model", "모델 없음") }, fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val sub = listOfNotNull(
+                        p.baseUrl.takeIf { it.isNotBlank() }?.let { com.phoneuse.app.CompatibleEndpoints.displayHost(it) },
+                        p.label.takeIf { it.isNotBlank() && it != p.model },
+                    ).joinToString(" · ")
+                    if (sub.isNotEmpty()) Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(
+                    enabled = testingId == null,
+                    onClick = {
+                        testingId = p.id
+                        scope.launch {
+                            val note = try {
+                                testProfile(p)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                e.message ?: tr("Couldn't connect", "연결하지 못했어요")
+                            }
+                            testingId = null
+                            rowNotes = rowNotes + (p.id to note)
+                        }
+                    },
+                ) { Text(if (testingId == p.id) tr("Testing…", "테스트 중…") else tr("Test", "테스트"), color = c.text, fontSize = 13.5.sp) }
+                if (index == 0) {
+                    TextButton(onClick = {
+                        editOpen = !editOpen
+                        editError = null
+                        if (editOpen) {
+                            editUrl = p.baseUrl
+                            editModel = p.model
+                            scope.launch { editKey = settings.profileKey(p.id) ?: settings.providerKey(account.mode).first() }
+                        }
+                    }) { Text(tr("Edit", "편집"), color = c.text, fontSize = 13.5.sp) }
+                } else {
+                    TextButton(onClick = {
+                        scope.launch {
+                            if (lightSlot == p.id) settings.setSlotProfile(ModelSlot.LIGHT, null)
+                            settings.writeSecret("profile_${p.id}", null)
+                            settings.setModelProfiles(profiles.filter { it.id != p.id })
+                        }
+                    }) { Text(tr("Delete", "삭제"), color = c.danger, fontSize = 13.5.sp) }
+                }
+            }
+            rowNotes[p.id]?.let { note ->
+                Text(
+                    note,
+                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    fontSize = 12.5.sp,
+                    color = if (note.startsWith("연결") || note.startsWith("Connected")) c.success else c.danger,
+                )
+            }
+            if (index == 0 && editOpen) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (account.mode == AuthMode.COMPATIBLE) {
+                        Text(tr("Server address", "서버 주소"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                        CompatibleField(editUrl, { editUrl = it }, "https://…/v1", secret = false)
+                    }
+                    Text(tr("API key", "API 키"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                    CompatibleField(editKey, { editKey = it }, tr("API key", "API 키"), secret = true)
+                    Text(tr("Model", "모델"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                    CompatibleField(editModel, { editModel = it }, tr("Model", "모델"), secret = false)
+                    editError?.let { Text(it, fontSize = 12.5.sp, color = c.danger) }
+                    PuButton(tr("Save", "저장"), {
+                        scope.launch {
+                            // The legacy setters mirror profile 0 (syncMainProfile), so this form and the one below agree.
+                            var parsedUrl: String? = null
+                            var valid = true
+                            if (account.mode == AuthMode.COMPATIBLE) {
+                                when (val parsed = com.phoneuse.app.CompatibleEndpoints.parse(editUrl)) {
+                                    is com.phoneuse.app.CompatibleEndpoints.Parsed.Ok -> parsedUrl = parsed.baseUrl
+                                    else -> {
+                                        editError = tr("Enter the server address, e.g. https://openrouter.ai/api/v1", "서버 주소를 넣어 주세요. 예: https://openrouter.ai/api/v1")
+                                        valid = false
+                                    }
+                                }
+                            }
+                            if (valid) {
+                                parsedUrl?.let { settings.setCompatibleBaseUrl(it) }
+                                if (account.mode != AuthMode.CHATGPT) settings.setProviderKey(account.mode, editKey)
+                                settings.setModel(editModel)
+                                editOpen = false
+                                onAccountChanged()
+                            }
+                        }
+                    }, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14)
+                }
+            }
+        }
+        RowDivider(profiles.isEmpty())
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clickable(role = Role.Button) { addOpen = !addOpen; addNote = null }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(tr("Add profile", "프로필 추가"), Modifier.weight(1f), fontSize = 15.sp, color = c.accentText)
+            Text(if (addOpen) "⌄" else "›", fontSize = 13.5.sp, color = c.textSub)
+        }
+    }
+
+    if (addOpen) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(tr("Name (optional)", "이름 (선택)"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+            CompatibleField(name, { name = it }, tr("e.g. Backup server", "예: 예비 서버"), secret = false)
+        }
+        PresetList("add-presets", url) { url = it }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(tr("Server address", "서버 주소"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+            CompatibleField(url, { url = it }, "https://…/v1", secret = false)
+            Text(tr("API key", "API 키"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+            CompatibleField(key, { key = it }, tr("API key", "API 키"), secret = true)
+            Text(tr("Model", "모델"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+            CompatibleField(model, { model = it }, tr("Model id", "모델 ID"), secret = false)
+            addNote?.let { Text(it, fontSize = 12.5.sp, color = if (it.startsWith("연결") || it.startsWith("Connected")) c.success else c.danger) }
+            fun parsedUrl(): String? = when (val parsed = com.phoneuse.app.CompatibleEndpoints.parse(url)) {
+                is com.phoneuse.app.CompatibleEndpoints.Parsed.Ok -> parsed.baseUrl
+                com.phoneuse.app.CompatibleEndpoints.Parsed.NeedsHttps -> {
+                    addNote = tr("Plain http works only for a server on this phone (localhost). Use https for other servers.", "http 주소는 이 폰 안의 서버(localhost)만 쓸 수 있어요. 다른 서버는 https 주소를 넣어 주세요.")
+                    null
+                }
+                com.phoneuse.app.CompatibleEndpoints.Parsed.Invalid -> {
+                    addNote = tr("Enter the server address, e.g. https://openrouter.ai/api/v1", "서버 주소를 넣어 주세요. 예: https://openrouter.ai/api/v1")
+                    null
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PuButton(tr("Load models", "모델 목록 불러오기"), {
+                    val baseUrl = parsedUrl() ?: return@PuButton
+                    busy = true
+                    addNote = null
+                    scope.launch {
+                        try {
+                            val listed = ModelProviders.listModels(AuthMode.COMPATIBLE, key.trim(), http, baseUrl)
+                            busy = false
+                            if (listed.isEmpty()) addNote = tr("That server listed no models", "서버가 모델을 알려 주지 않았어요") else modelOptions = listed
+                        } catch (e: CancellationException) {
+                            busy = false
+                            throw e
+                        } catch (e: Exception) {
+                            busy = false
+                            addNote = e.message ?: tr("Couldn't load the model list", "모델 목록을 불러오지 못했어요")
+                        }
+                    }
+                }, Modifier.weight(1f), kind = ButtonKind.OUTLINE, height = 44.dp, radius = 12.dp, fontSize = 13, enabled = !busy)
+                PuButton(if (tested) tr("Connected", "연결됨") else tr("Test", "테스트"), {
+                    val baseUrl = parsedUrl() ?: return@PuButton
+                    if (model.isBlank()) {
+                        addNote = tr("Enter a model id first", "모델 ID를 먼저 넣어 주세요")
+                        return@PuButton
+                    }
+                    busy = true
+                    addNote = null
+                    scope.launch {
+                        try {
+                            ModelProviders.listModels(AuthMode.COMPATIBLE, key.trim(), http, baseUrl)
+                            val note = ping(baseUrl, key.trim(), model.trim())
+                            busy = false
+                            testedFor = snapshot
+                            addNote = note
+                        } catch (e: CancellationException) {
+                            busy = false
+                            throw e
+                        } catch (e: Exception) {
+                            busy = false
+                            testedFor = null
+                            addNote = e.message ?: tr("Couldn't connect", "연결하지 못했어요")
+                        }
+                    }
+                }, Modifier.weight(1f), height = 44.dp, radius = 12.dp, fontSize = 13, enabled = !busy, loading = busy)
+            }
+            PuButton(tr("Add", "추가"), {
+                val baseUrl = parsedUrl() ?: return@PuButton
+                val id = "p" + System.currentTimeMillis().toString(36)
+                val profile = ModelProfile(
+                    id = id,
+                    label = name.trim().ifBlank { com.phoneuse.app.CompatibleEndpoints.displayHost(baseUrl) },
+                    baseUrl = baseUrl,
+                    model = model.trim(),
+                )
+                // Right behind the main profile: the first fallback a switch reaches.
+                val updated = profiles.toMutableList().apply { add(1.coerceAtMost(size), profile) }
+                scope.launch {
+                    settings.setModelProfiles(updated, mapOf(id to key.trim()))
+                    name = ""; url = ""; key = ""; model = ""
+                    testedFor = null; addNote = null; addOpen = false
+                }
+            }, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14, enabled = tested && !busy)
+        }
+    }
+
+    Group {
+        val lightLabel = lightSlot?.let { id -> profiles.firstOrNull { it.id == id } }
+            ?.let { it.label.ifBlank { it.model } }
+            ?: tr("Follow main", "메인 따라감")
+        ValueRow(tr("Light-call model", "가벼운 호출용 모델"), lightLabel, onClick = { lightDialog = true }, first = true)
+    }
+    if (lightDialog) {
+        val options = listOf<Pair<String?, String>>(null to tr("None (follow main)", "없음 (메인 따라감)")) +
+            profiles.map { it.id to listOf(it.label, it.model).filter { s -> s.isNotBlank() }.distinct().joinToString(" · ") }
+        ChoiceDialog(tr("Light-call model", "가벼운 호출용 모델"), options, lightSlot, onDismiss = { lightDialog = false }) { id ->
+            scope.launch { settings.setSlotProfile(ModelSlot.LIGHT, id) }
+        }
+    }
+    modelOptions?.let { listed ->
+        ChoiceDialog(tr("Models", "모델"), listed.map { it to it }, model, onDismiss = { modelOptions = null }) { model = it }
+    }
+}
+
+/** The known compatible servers, collapsed behind a "서비스 목록" row until opened. */
+@Composable
+private fun PresetList(saveKey: String, selectedUrl: String, onPick: (String) -> Unit) {
+    val c = pu
+    var open by rememberSaveable(saveKey) { mutableStateOf(false) }
+    val presets = com.phoneuse.app.CompatibleEndpoints.PRESETS
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 44.dp)
+            .clickable(role = Role.Button) { open = !open }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(tr("Services", "서비스 목록"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
+        Text("${presets.size}${tr(" items", "개")} ${if (open) "⌄" else "›"}", fontSize = 13.5.sp, color = c.textSub)
+    }
+    if (!open) return
+    val (hosted, onPhone) = presets.partition { it.needsKey }
+    for ((title, group) in listOf(tr("Online services", "온라인 서비스") to hosted, tr("On this phone or the LAN", "이 폰·LAN에서 실행") to onPhone)) {
+        Text(
+            title,
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
+        )
+        Group {
+            for ((index, p) in group.withIndex()) {
+                ChoiceRow(p.name, p.baseUrl == selectedUrl.trim(), first = index == 0) { onPick(p.baseUrl) }
+            }
+        }
+    }
+}
+
 /** Settings for [AuthMode.COMPATIBLE]: a known server or any address, and its key (none for a local server). */
 @Composable
 private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo, scope: CoroutineScope, onAccountChanged: () -> Unit) {
@@ -923,22 +1260,10 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
             fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
         )
     }
-    val (hosted, onPhone) = com.phoneuse.app.CompatibleEndpoints.PRESETS.partition { it.needsKey }
-    for ((title, group) in listOf(tr("Online services", "온라인 서비스") to hosted, tr("On this phone or the LAN", "이 폰·LAN에서 실행") to onPhone)) {
-        Text(
-            title,
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
-        )
-        Group {
-            for ((index, p) in group.withIndex()) {
-                ChoiceRow(p.name, p == preset, first = index == 0) {
-                    urlText = p.baseUrl
-                    saved = false
-                    urlError = null
-                }
-            }
-        }
+    PresetList("main-presets", urlText) {
+        urlText = it
+        saved = false
+        urlError = null
     }
     Column(
         Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

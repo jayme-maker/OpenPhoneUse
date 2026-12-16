@@ -95,6 +95,8 @@ sealed interface AgentEvent {
         /** The run got stuck here (finish said so, or the steps ran out): [actions] are a dead-end tip. */
         val deadEnd: Boolean = false,
     ) : AgentEvent
+    /** The model chain switched to fallback profile [index] (1 = first fallback) running [model]; sent by the runner, not the loop. */
+    data class ModelFallback(val index: Int, val model: String) : AgentEvent
     data class Usage(val step: Int, val inputTokens: Int, val outputTokens: Int, val millis: Long, val cachedTokens: Int = 0) : AgentEvent
     /** [stayInApp]: the model's finish said the result is the other app on screen (see ReturnPolicy). */
     data class Finished(val summary: String, val stayInApp: Boolean = false) : AgentEvent

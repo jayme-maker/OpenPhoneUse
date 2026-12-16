@@ -415,7 +415,9 @@ class AgentRunner(
                 return
             }
 
-            val backend = resolveBackend()
+            val backend = settings.chosenBackend(planAuth) { next, fallbackModel ->
+                overlay.update(AgentEvent.ModelFallback(next, fallbackModel))
+            }
             if (backend == null) {
                 finishing = true
                 st.reply = msg.notSignedIn
@@ -582,6 +584,7 @@ class AgentRunner(
                     is AgentEvent.StepObserved -> st.runSteps.observed(event.stepId, event.observation)
                     // This text was also streamed as deltas; it is kept once, as a step.
                     is AgentEvent.Log -> st.runSteps.append(event.text)
+                    is AgentEvent.ModelFallback -> st.runSteps.append(tr("Switched to fallback ${event.index}: ${event.model}", "폴백${event.index}으로 전환됨: ${event.model}"))
                     is AgentEvent.Card -> st.runCards += event.card
                     is AgentEvent.Remembered -> st.remembered += event.memory
                     is AgentEvent.Forgot -> st.forgotten += event.memory

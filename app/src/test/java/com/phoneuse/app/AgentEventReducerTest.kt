@@ -136,6 +136,13 @@ class AgentEventReducerTest {
         assertEquals(ToastKind.GOOD, reduce(tapped, AgentEvent.Finished("끝")).toast?.kind)
     }
 
+    @Test fun fallbackSwitchToastsTheModelItSwitchedTo() {
+        val switched = reduce(start, AgentEvent.ModelFallback(1, "m-fb"))
+        assertEquals(ToastKind.WARN, switched.toast?.kind)
+        assertEquals("폴백1으로 전환됨: m-fb", switched.toast?.text)
+        assertEquals("폴백1으로 전환됨: m-fb", switched.lines.last())
+    }
+
     @Test fun thePlanToastsTheStepItIsOn() {
         val plan = PlanRevision(
             listOf(

@@ -60,6 +60,13 @@ data class QuietHours(val on: Boolean = true, val startMin: Int = 23 * 60, val e
     }
 }
 
+/** [profiles] with profile 0's address/model replaced (null keeps the field); a missing head is seeded. */
+internal fun mainSynced(profiles: List<ModelProfile>, baseUrl: String?, model: String?): List<ModelProfile> {
+    if (profiles.isEmpty()) return listOf(ModelProfile(id = "main", label = "Main", baseUrl = baseUrl ?: "", model = model ?: ""))
+    val head = profiles.first()
+    return listOf(head.copy(baseUrl = baseUrl ?: head.baseUrl, model = model ?: head.model)) + profiles.drop(1)
+}
+
 class SettingsStore internal constructor(
     private val store: DataStore<Preferences>,
     private val secrets: SecretBox,
@@ -115,18 +122,35 @@ class SettingsStore internal constructor(
      * picked for the old one and the one its list offered are dropped.
      */
     suspend fun setCompatibleBaseUrl(baseUrl: String) {
+        var changed = false
         store.edit { prefs ->
             if (prefs[COMPATIBLE_BASE_URL] == baseUrl) return@edit
+            changed = true
             prefs[COMPATIBLE_BASE_URL] = baseUrl
             prefs.remove(ModelProviders.modelPref(AuthMode.COMPATIBLE))
             prefs.remove(ModelProviders.autoPref(AuthMode.COMPATIBLE))
             prefs.remove(ModelProviders.autoLightPref(AuthMode.COMPATIBLE))
         }
+        // The server changed, so its model ids are gone with them: profile 0 mirrors the legacy keys (B40 risk 1).
+        if (changed) syncMainProfile(baseUrl = baseUrl, model = "")
     }
 
     suspend fun setProviderKey(mode: AuthMode, v: String) {
         val name = ModelProviders.secretName(mode) ?: return
-        if (name == KEY_API) setApiKey(v) else writeSecret(name, v.trim().ifEmpty { null })
+        if (name == KEY_API) {
+            setApiKey(v)
+            return
+        }
+        writeSecret(name, v.trim().ifEmpty { null })
+        syncMainProfile(
+            baseUrl = when (mode) {
+                AuthMode.GROK -> ModelProviders.XAI_BASE_URL
+                AuthMode.GEMINI -> ModelProviders.GEMINI_BASE_URL
+                AuthMode.COMPATIBLE, AuthMode.CHATGPT -> null
+                else -> ""
+            },
+            apiKey = v.trim(),
+        )
     }
 
     /** Board Memory "기억 끄기": memories are neither put into the prompt nor saved; on by default. */
@@ -277,6 +301,7 @@ class SettingsStore internal constructor(
         val key = v.trim()
         writeSecret(KEY_API, key.ifEmpty { null })
         store.edit { it.remove(LEGACY_API_KEY) }
+        syncMainProfile(apiKey = key)
     }
 
     /** Keeps [v] as the chosen model, also when it is today's newest; empty = back to [setModelAuto]. */
@@ -286,11 +311,14 @@ class SettingsStore internal constructor(
             val id = v.trim()
             if (id.isEmpty()) prefs.remove(key) else prefs[key] = id
         }
+        syncMainProfile(model = v.trim())
     }
 
     /** "자동": no model is kept, so the newest of the default's family is used (see [ModelUpgrade]). */
     suspend fun setModelAuto() {
         store.edit { prefs -> prefs.remove(ModelProviders.modelPref(modeOf(prefs))) }
+        val prefs = store.data.first()
+        syncMainProfile(model = ModelProviders.chosenModel(prefs, modeOf(prefs)))
     }
 
     /** True while no model is chosen and the newest is followed. */
@@ -346,6 +374,17 @@ class SettingsStore internal constructor(
     suspend fun setModelProfiles(profiles: List<ModelProfile>, apiKeys: Map<String, String> = emptyMap()) {
         apiKeys.forEach { (id, key) -> writeSecret("profile_$id", key.trim().ifEmpty { null }) }
         store.edit { it[MODEL_PROFILES] = encodeProfiles(profiles) }
+    }
+
+    /**
+     * Mirrors the legacy single-model keys into profile 0 (null = keep that field): the legacy backend serves the
+     * main profile, so a stale profile 0 would keep pointing the chain display and slots at the old settings.
+     * Every legacy setter above calls this, so the settings form, the model sheet and this edit share one path.
+     */
+    suspend fun syncMainProfile(baseUrl: String? = null, model: String? = null, apiKey: String? = null) {
+        val profiles = modelProfiles.first()
+        val updated = mainSynced(profiles, baseUrl, model)
+        setModelProfiles(updated, if (apiKey == null) emptyMap() else mapOf(updated.first().id to apiKey))
     }
 
     /** Points [slot] at [profileId]; null = follow the main chain head. */
