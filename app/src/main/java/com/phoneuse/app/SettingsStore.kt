@@ -129,7 +129,7 @@ class SettingsStore internal constructor(
                 if (!name.startsWith(SERVICE_SECRET_PREFIX)) return@mapNotNull null
                 val sealed = v as? String ?: return@mapNotNull null
                 val opened = runCatching { secrets.open(sealed) }.getOrNull() ?: return@mapNotNull null
-                name.removePrefix(SERVICE_SECRET_PREFIX) to opened
+                "service_" + name.removePrefix(SERVICE_SECRET_PREFIX) to opened
             }.toMap()
         }
 

@@ -192,6 +192,7 @@ fun SettingsScreen(
     var choice by rememberSaveable { mutableStateOf<Choice?>(null) }
     var permissionsOpen by rememberSaveable { mutableStateOf(false) }
     var licensesOpen by rememberSaveable { mutableStateOf(false) }
+    var apiSettingsOpen by rememberSaveable { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     // A shorter retention that would delete conversations at once: (days, how many) until confirmed.
     var shorten by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -224,6 +225,11 @@ fun SettingsScreen(
         LicensesPage(onBack = { licensesOpen = false }, modifier = modifier)
         return
     }
+    if (apiSettingsOpen) {
+        BackHandler { apiSettingsOpen = false }
+        ApiSettingsPage(settings, http, account, scope, onAccountChanged, onOpenUsage, onBack = { apiSettingsOpen = false }, modifier = modifier)
+        return
+    }
 
     Column(
         modifier
@@ -246,7 +252,7 @@ fun SettingsScreen(
                 .padding(top = 6.dp, bottom = 24.dp),
         ) {
             Section(tr("Connection", "연결"))
-            ConnectionTop(settings, http, account, model, scope, onAccountChanged, onOpenUsage)
+            ConnectionTop(settings, account, model, scope, onAccountChanged) { apiSettingsOpen = true }
             Group {
                 // An OpenAI-compatible server has no default to follow: until one is picked there is nothing to show.
                 val modelValue = when {
@@ -681,20 +687,18 @@ private fun compatibleServiceLabel(baseUrl: String): String =
 
 /**
  * The first row of Connection: main's provider (a picker of the registered APIs only) and its model, with the
- * 편집 button that unfolds the API and subscription settings ([AccountCard]) and the profile chain ([ProfileSection]).
+ * 편집 button that opens the API settings page ([ApiSettingsPage]).
  */
 @Composable
 private fun ConnectionTop(
     settings: SettingsStore,
-    http: OkHttpClient,
     account: AccountInfo,
     model: String,
     scope: CoroutineScope,
     onAccountChanged: () -> Unit,
-    onOpenUsage: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     val c = pu
-    var open by rememberSaveable { mutableStateOf(false) }
     var pickProvider by remember { mutableStateOf(false) }
     val apiKey by settings.providerKey(AuthMode.API_KEY).collectAsState("")
     val claudeKey by settings.providerKey(AuthMode.CLAUDE).collectAsState("")
@@ -759,7 +763,7 @@ private fun ConnectionTop(
                 Spacer(Modifier.width(4.dp))
                 Text("▾", fontSize = 13.sp, color = c.textSub)
             }
-            TextButton(onClick = { open = !open }) { Text(tr("Edit", "편집"), color = c.text, fontSize = 13.5.sp) }
+            TextButton(onClick = onEdit) { Text(tr("Edit", "편집"), color = c.text, fontSize = 13.5.sp) }
         }
         Text(
             if (model.isBlank()) tr("Choose a model", "모델을 골라 주세요") else modelDisplayName(model),
@@ -776,9 +780,47 @@ private fun ConnectionTop(
             note = if (registered.isEmpty()) tr("No API is registered yet. Save an API key under Edit first.", "등록된 API가 없어요. 편집에서 API 키를 먼저 저장해 주세요.") else null,
         ) { key -> pick(key) }
     }
-    if (open) {
-        AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
-        ProfileSection(settings, http, account, scope, onAccountChanged)
+}
+
+/**
+ * API settings: subscriptions first (ChatGPT), then every API provider's key editor ([AccountCard]) and the
+ * profile chain ([ProfileSection]). Opened from Connection's 편집 button.
+ */
+@Composable
+private fun ApiSettingsPage(
+    settings: SettingsStore,
+    http: OkHttpClient,
+    account: AccountInfo,
+    scope: CoroutineScope,
+    onAccountChanged: () -> Unit,
+    onOpenUsage: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = pu
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(c.bg)
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
+            Text(tr("API settings", "API 설정"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(top = 6.dp, bottom = 24.dp),
+        ) {
+            AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
+            Section(tr("Profiles", "프로필"))
+            ProfileSection(settings, http, account, scope, onAccountChanged)
+        }
     }
 }
 
