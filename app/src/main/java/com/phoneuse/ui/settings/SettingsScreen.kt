@@ -217,7 +217,10 @@ fun SettingsScreen(
 
     if (permissionsOpen) {
         BackHandler { permissionsOpen = false }
-        PermissionsPage(permissions, onBack = { permissionsOpen = false }, modifier = modifier)
+        PermissionsPage(
+            permissions, settings, scope, permissionMode, approvalScope, confirmSend, riskJudge,
+            onBack = { permissionsOpen = false }, modifier = modifier,
+        )
         return
     }
     if (licensesOpen) {
@@ -265,42 +268,20 @@ fun SettingsScreen(
                 ValueRow(REASONING_EFFORT_LABEL, EFFORT_OPTIONS.first { it.first == effort }.second, onClick = onOpenModelSheet)
                 SwitchRow(tr("Web search", "웹 검색"), tr("Looks things up on the web when needed and shows sources", "필요하면 웹에서 찾아보고 출처를 보여줘요"), webSearch) { v -> scope.launch { settings.setWebSearch(v) } }
                 SubRow(tr("Connectors", "커넥터"), connectorsSummary.ifEmpty { tr("Google, Notion, MCP servers", "Google, Notion, MCP 서버") }, onClick = onOpenConnectors)
+                ValueRow(tr("Usage", "사용량"), "›", onClick = onOpenUsage)
             }
 
             Section(tr("Permissions and checks", "권한과 확인"))
             Group {
                 val missing = permissions.count { !it.granted }
                 ValueRow(
-                    tr("Phone permissions", "폰 권한"),
+                    tr("Permissions", "권한"),
                     if (missing == 0) tr("All allowed", "모두 허용") else tr("$missing needed", "${missing}개 필요"),
                     onClick = { permissionsOpen = true },
-                    sub = tr("Accessibility, files, notifications, location", "접근성, 파일, 알림, 위치"),
+                    sub = tr("Phone permissions, permission mode, safety checks", "폰 권한, 권한 모드, 안전 검사"),
                     dot = if (missing == 0) c.success else c.accentText,
                     first = true,
                 )
-                ValueRow(
-                    tr("Permission mode", "권한 모드"), label(PERMISSION_LABELS, permissionMode),
-                    onClick = { choice = Choice.PERMISSION },
-                )
-                ValueRow(
-                    tr("Approval memory", "승인 기억 범위"), label(SCOPE_LABELS, approvalScope),
-                    onClick = { choice = Choice.APPROVAL_SCOPE },
-                    sub = tr("In auto mode, how long one approval is remembered", "자동 모드에서 승인 한 번을 어디까지 기억할까요"),
-                )
-                // Money, security and deletion are the user's always-confirm scope.
-                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"))
-                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
-                LockRow(tr("Confirm before deleting", "삭제 전 확인"))
-                SwitchRow(
-                    tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                    tr("Asks before sending, calling or posting. Off: texts still confirm", "보내기·전화·게시 전에 물어봐요. 꺼도 문자는 확인해요"),
-                    confirmSend,
-                ) { v -> scope.launch { settings.setConfirmSend(v) } }
-                SwitchRow(
-                    tr("AI safety check", "AI 안전 검사"),
-                    tr("The AI watches the screen and asks before paying, sending or deleting", "AI가 화면을 보고 결제·전송·삭제 전에 확인받아요"),
-                    riskJudge,
-                ) { v -> scope.launch { settings.setRiskJudge(v) } }
                 SwitchRow(
                     tr("Outside agent access", "외부 에이전트 연결"),
                     tr("Lets outside agents use five phone tools over a local connection", "바깥 에이전트가 폰 도구 다섯을 이 폰 안의 주소로 쓰게 해요"),
@@ -478,20 +459,6 @@ fun SettingsScreen(
                     "‘글자만’이면 읽기에 화면의 글자와 구조만 담겨요 — 캡처는 모델이 시각 확인이 필요할 때 요청해요. 그림으로만 된 화면은 다루기 어려워져요.",
                 ),
             ) { v -> scope.launch { settings.setScreenContent(v) } }
-            Choice.PERMISSION -> ChoiceDialog(
-                tr("Permission mode", "권한 모드"), PERMISSION_LABELS, permissionMode, close,
-                note = tr(
-                    "Ask every time: ask before phone actions. Auto: reading, typing and opening apps go ahead; sending, paying and deleting still ask. All allowed: everything goes ahead within the send and money limits.",
-                    "매번 묻기: 폰 조작 전에 매번 물어요. 자동: 읽기·입력·앱 열기는 묻지 않고, 보내기·결제·삭제는 물어요. 전부 허용: 전송·금액 한도 안에서는 전부 자동으로 해요.",
-                ),
-            ) { v -> scope.launch { settings.setPermissionMode(v) } }
-            Choice.APPROVAL_SCOPE -> ChoiceDialog(
-                tr("Approval memory", "승인 기억 범위"), SCOPE_LABELS, approvalScope, close,
-                note = tr(
-                    "In auto mode, how long an approval is remembered: this task, while the app is open, or forever.",
-                    "자동 모드에서 승인 한 번을 어디까지 기억할까요: 이번 작업, 앱 켜진 동안, 영구.",
-                ),
-            ) { v -> scope.launch { settings.setApprovalScope(v) } }
         }
     }
     shorten?.let { (days, count) ->
@@ -836,7 +803,6 @@ private fun AccountCard(
     // Which provider's editor is open: "chatgpt", a mode name, or "compat:<baseUrl>".
     val initialOpen = if (account.mode == AuthMode.COMPATIBLE) "compat:${account.compatibleBaseUrl}" else account.mode.name
     var expanded by rememberSaveable { mutableStateOf<String?>(initialOpen) }
-    var servicesOpen by rememberSaveable { mutableStateOf(false) }
     val planStore = remember(settings) { com.phoneuse.auth.SettingsPlanStore(settings) }
     val savedAccounts by androidx.compose.runtime.produceState(emptyList<com.phoneuse.auth.PlanRegistration>(), account, loginJob) {
         // Off the main thread: reading them decrypts with the Keystore.
@@ -1065,113 +1031,32 @@ private fun AccountCard(
                     )
                 }
             }
-            if (otherServices.isNotEmpty()) {
-                RowDivider(false)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .clickable(role = Role.Button) { servicesOpen = !servicesOpen }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(tr("Services", "서비스 목록"), fontSize = 15.sp, color = c.text)
-                        Text(tr("More API services you can register", "더 등록할 수 있는 API 서비스"), fontSize = 12.5.sp, color = c.textSub)
-                    }
-                    Text("${otherServices.size}${tr(" items", "개")} ${if (servicesOpen) "⌄" else "›"}", fontSize = 13.5.sp, color = c.textSub)
-                }
-                if (servicesOpen) {
-                    for (preset in otherServices) {
-                        val key = serviceKeys[com.phoneuse.app.CompatibleEndpoints.serviceKey(preset.baseUrl)].orEmpty()
-                        val target = "compat:${preset.baseUrl}"
-                        ProviderRow(
-                            title = preset.name,
-                            subtitle = if (key.isNotBlank()) tr("Registered", "등록됨") else tr("Not registered", "미등록"),
-                            registered = key.isNotBlank(),
-                            expanded = expanded == target,
-                        ) { expanded = if (expanded == target) null else target }
-                        if (expanded == target) {
-                            ProviderKeyEditor(
-                                keyText = keyText,
-                                onKeyChange = { keyText = it; keySaved = false },
-                                hint = ModelProviders.keyHint(AuthMode.COMPATIBLE),
-                                saved = keySaved,
-                                onSave = {
-                                    scope.launch {
-                                        settings.setCompatibleServiceKey(preset.baseUrl, keyText)
-                                        keySaved = true
-                                        onAccountChanged()
-                                    }
-                                },
-                            )
-                        }
-                    }
+            for (preset in otherServices) {
+                val key = serviceKeys[com.phoneuse.app.CompatibleEndpoints.serviceKey(preset.baseUrl)].orEmpty()
+                val target = "compat:${preset.baseUrl}"
+                ProviderRow(
+                    title = preset.name,
+                    subtitle = if (key.isNotBlank()) tr("Registered", "등록됨") else tr("Not registered", "미등록"),
+                    registered = key.isNotBlank(),
+                    expanded = expanded == target,
+                ) { expanded = if (expanded == target) null else target }
+                if (expanded == target) {
+                    ProviderKeyEditor(
+                        keyText = keyText,
+                        onKeyChange = { keyText = it; keySaved = false },
+                        hint = ModelProviders.keyHint(AuthMode.COMPATIBLE),
+                        saved = keySaved,
+                        onSave = {
+                            scope.launch {
+                                settings.setCompatibleServiceKey(preset.baseUrl, keyText)
+                                keySaved = true
+                                onAccountChanged()
+                            }
+                        },
+                    )
                 }
             }
         }
-        // Board Settings: the way to the Usage screen.
-        Box(Modifier.padding(horizontal = 16.dp)) { UsageSummary(onOpenUsage) }
-    }
-}
-
-/** The known compatible servers, collapsed behind a "서비스 목록" row until opened. */
-@Composable
-private fun PresetList(saveKey: String, selectedUrl: String, onPick: (String) -> Unit) {
-    val c = pu
-    var open by rememberSaveable(saveKey) { mutableStateOf(false) }
-    val presets = com.phoneuse.app.CompatibleEndpoints.PRESETS
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .clickable(role = Role.Button) { open = !open }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(tr("Services", "서비스 목록"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
-        Text("${presets.size}${tr(" items", "개")} ${if (open) "⌄" else "›"}", fontSize = 13.5.sp, color = c.textSub)
-    }
-    if (!open) return
-    val (hosted, onPhone) = presets.partition { it.needsKey }
-    for ((title, group) in listOf(tr("Online services", "온라인 서비스") to hosted, tr("On this phone or the LAN", "이 폰·LAN에서 실행") to onPhone)) {
-        Text(
-            title,
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub,
-        )
-        Group {
-            for ((index, p) in group.withIndex()) {
-                ChoiceRow(p.name, p.baseUrl == selectedUrl.trim(), first = index == 0) { onPick(p.baseUrl) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CompatibleField(value: String, onChange: (String) -> Unit, placeholder: String, secret: Boolean) {
-    val c = pu
-    val fieldShape = RoundedCornerShape(14.dp)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .clip(fieldShape)
-            .border(1.dp, c.inputBorder, fieldShape)
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (value.isEmpty()) Text(placeholder, fontSize = 15.sp, color = c.textSub, maxLines = 1)
-        BasicTextField(
-            value,
-            onChange,
-            singleLine = true,
-            visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Uri, autoCorrectEnabled = false),
-            textStyle = TextStyle(fontFamily = PlexSans, fontSize = 15.sp, color = c.text),
-            cursorBrush = SolidColor(c.accent),
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -1254,22 +1139,6 @@ private fun ChoiceRow(title: String, selected: Boolean, first: Boolean = false, 
 }
 
 @Composable
-private fun UsageSummary(onOpenUsage: () -> Unit) {
-    val c = pu
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClickLabel = tr("View usage", "사용량 보기"), onClick = onOpenUsage)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(tr("Usage", "사용량"), Modifier.weight(1f), fontSize = 14.sp, color = c.text)
-        Text("›", fontSize = 13.5.sp, color = c.textSub)
-    }
-}
-
-@Composable
 private fun Section(title: String) {
     Text(
         title,
@@ -1329,18 +1198,30 @@ private fun ValueRow(
 private fun backgroundUseNote(): String =
     tr("Routines can also run in the background and use your plan without you tapping anything.", "루틴은 백그라운드에서도 실행되어 직접 누르지 않아도 요금제를 사용할 수 있어요.")
 
-/** "폰 권한" (board Settings → 연결): each permission with what it is for and the way to grant it. */
+/** 권한 (board Settings): phone permissions, then the agent's permission mode and safety rules. */
 @Composable
-private fun PermissionsPage(permissions: List<PermissionStatus>, onBack: () -> Unit, modifier: Modifier) {
+private fun PermissionsPage(
+    permissions: List<PermissionStatus>,
+    settings: SettingsStore,
+    scope: CoroutineScope,
+    permissionMode: com.phoneuse.risk.PermissionMode,
+    approvalScope: com.phoneuse.agent.ApprovalScope,
+    confirmSend: Boolean,
+    riskJudge: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier,
+) {
     val c = pu
     val context = LocalContext.current
+    var permissionChoice by remember { mutableStateOf(false) }
+    var scopeChoice by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().background(c.bg)) {
         Row(
             Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Phone permissions", "폰 권한"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
+            Text(tr("Permissions", "권한"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text)
         }
         Column(
             Modifier
@@ -1348,12 +1229,60 @@ private fun PermissionsPage(permissions: List<PermissionStatus>, onBack: () -> U
                 .verticalScroll(rememberScrollState())
                 .padding(top = 6.dp, bottom = 24.dp),
         ) {
+            Section(tr("Phone permissions", "폰 권한"))
             Group {
                 permissions.forEachIndexed { i, p ->
                     PermissionRow(p, first = i == 0) { Permissions.open(context, p.key) }
                 }
             }
+            Section(tr("Agent permissions", "에이전트 권한"))
+            Group {
+                ValueRow(
+                    tr("Permission mode", "권한 모드"), label(PERMISSION_LABELS, permissionMode),
+                    onClick = { permissionChoice = true },
+                    first = true,
+                )
+                ValueRow(
+                    tr("Approval memory", "승인 기억 범위"), label(SCOPE_LABELS, approvalScope),
+                    onClick = { scopeChoice = true },
+                    sub = tr("In auto mode, how long one approval is remembered", "자동 모드에서 승인 한 번을 어디까지 기억할까요"),
+                )
+                // Money, security and deletion are the user's always-confirm scope.
+                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"))
+                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
+                LockRow(tr("Confirm before deleting", "삭제 전 확인"))
+                SwitchRow(
+                    tr("Confirm before sending messages", "메시지 보내기 전 확인"),
+                    tr("Asks before sending, calling or posting. Off: texts still confirm", "보내기·전화·게시 전에 물어봐요. 꺼도 문자는 확인해요"),
+                    confirmSend,
+                ) { v -> scope.launch { settings.setConfirmSend(v) } }
+                SwitchRow(
+                    tr("AI safety check", "AI 안전 검사"),
+                    tr("The AI watches the screen and asks before paying, sending or deleting", "AI가 화면을 보고 결제·전송·삭제 전에 확인받아요"),
+                    riskJudge,
+                ) { v -> scope.launch { settings.setRiskJudge(v) } }
+            }
         }
+    }
+    if (permissionChoice) {
+        ChoiceDialog(
+            tr("Permission mode", "권한 모드"), PERMISSION_LABELS, permissionMode,
+            onDismiss = { permissionChoice = false },
+            note = tr(
+                "Ask every time: ask before phone actions. Auto: reading, typing and opening apps go ahead; sending, paying and deleting still ask. All allowed: everything goes ahead within the send and money limits.",
+                "매번 묻기: 폰 조작 전에 매번 물어요. 자동: 읽기·입력·앱 열기는 묻지 않고, 보내기·결제·삭제는 물어요. 전부 허용: 전송·금액 한도 안에서는 전부 자동으로 해요.",
+            ),
+        ) { v -> scope.launch { settings.setPermissionMode(v) } }
+    }
+    if (scopeChoice) {
+        ChoiceDialog(
+            tr("Approval memory", "승인 기억 범위"), SCOPE_LABELS, approvalScope,
+            onDismiss = { scopeChoice = false },
+            note = tr(
+                "In auto mode, how long an approval is remembered: this task, while the app is open, or forever.",
+                "자동 모드에서 승인 한 번을 어디까지 기억할까요: 이번 작업, 앱 켜진 동안, 영구.",
+            ),
+        ) { v -> scope.launch { settings.setApprovalScope(v) } }
     }
 }
 
