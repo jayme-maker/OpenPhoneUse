@@ -641,8 +641,7 @@ private fun AppRoot(
         fun drawer(modifier: Modifier) = DrawerContent(
             conversations = conversations,
             current = current,
-            accountLine = account.summary,
-            onNewChat = {
+            onNewTask = {
                 vm.newChat()
                 scope.launch { drawerState.close() }
             },
@@ -651,16 +650,7 @@ private fun AppRoot(
                 scope.launch { drawerState.close() }
             },
             onDelete = { vm.delete(it) },
-            onSettings = {
-                screen = Screen.SETTINGS
-                scope.launch { drawerState.close() }
-            },
             modifier = modifier,
-            onRoutines = {
-                screen = Screen.ROUTINES
-                scope.launch { drawerState.close() }
-            },
-            routinesOn = routineList.count { it.enabled },
         )
 
         @Composable

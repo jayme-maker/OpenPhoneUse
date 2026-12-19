@@ -315,9 +315,9 @@ private fun TopBar(
         Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showMenuButton) IconBtn(PuIcons.Menu, tr("Conversations", "대화 목록"), onMenu)
+        // No hamburger menu in Pickle-style; only new task is in the sidebar
         Spacer(Modifier.weight(1f))
-        IconBtn(PuIcons.Plus, tr("New chat", "새 대화"), { /* new chat handled by caller */ })
+        IconBtn(PuIcons.Plus, tr("New task", "새 작업"), { /* new task handled by caller */ })
     }
 }
 
