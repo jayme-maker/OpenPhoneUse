@@ -1,31 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed-icon layer (Android 13+): the eye and its light trail as one flat colour, which the
-     system tints. Same geometry as docs/media/brand/icon.svg, whose 1024 tile is the 72dp visible window. -->
+<!-- Themed-icon layer (Android 13+): the capsule eye with its trail cutout as one flat colour,
+     which the system tints. Same geometry as docs/media/brand/icon.svg (2b2-rounder); the 1024
+     tile maps to the 108dp canvas, with the mark inside the 72dp visible window. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="6.12"
-        android:fillColor="#00000000"
-        android:pathData="M22.99,54C34.8,37.13 45.35,31.64 54,31.64C62.65,31.64 73.19,37.13 85.01,54C73.19,70.87 62.65,76.39 54,76.39C45.35,76.39 34.8,70.87 22.99,54Z" />
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4.9"
-        android:fillColor="#00000000"
-        android:pathData="M54,41.55m-12.45,0a12.45,12.45 0,1 1,24.9 0a12.45,12.45 0,1 1,-24.9 0" />
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.67"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000"
-        android:pathData="M57.48,57.48C61.69,61.69 64.88,64.33 68.06,66.23" />
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M22.99,49.99C22.99,38.92 31.96,29.95 43.03,29.95L64.97,29.95C76.04,29.95 85.01,38.92 85.01,49.99L85.01,58.01C85.01,69.08 76.04,78.05 64.97,78.05L43.03,78.05C31.96,78.05 22.99,69.08 22.99,58.01Z M73.05,59.3C74.5,59.83 75.52,61.22 75.52,62.86L75.52,65.39C75.52,67.5 73.83,69.19 71.72,69.19L66.81,69.19C64.29,71.04 61.31,72.14 58.43,72.14L49.57,72.14C42.5,72.14 34.8,65.5 34.8,57.38L34.8,50.62C34.8,42.5 42.5,35.86 49.57,35.86L58.43,35.86C65.5,35.86 73.2,42.5 73.2,50.62L73.2,57.38C73.2,58.03 73.15,58.67 73.05,59.3Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M70.87,67.81m-1.79,0a1.79,1.79 0,1 1,3.58 0a1.79,1.79 0,1 1,-3.58 0" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,54m-6.12,0a6.12,6.12 0,1 1,12.24 0a6.12,6.12 0,1 1,-12.24 0" />
+        android:pathData="M68.55,64.13m-2.11,0a2.11,2.11 0,1 1,4.22 0a2.11,2.11 0,1 1,-4.22 0" />
 </vector>

@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-<defs><clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath><radialGradient id="bg" cx="512" cy="0" r="1126" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3e6ee"/></radialGradient><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7bff"/><stop offset=".45" stop-color="#9b5cff"/><stop offset=".75" stop-color="#ff4d2a"/><stop offset="1" stop-color="#ffa64d"/></linearGradient><filter id="g1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter><filter id="ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#1a1d2e" flood-opacity=".35"/></filter><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".9"/><stop offset=".5" stop-color="#f1e9ff" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2d2" stop-opacity=".9"/></linearGradient><linearGradient id="hl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="trail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d2a"/><stop offset="1" stop-color="#ffa64d" stop-opacity="0"/></linearGradient></defs>
-<!-- Nungil (눈길), paper glass: an eye whose pupil trails light along the way. -->
+<defs>
+<clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
+</defs>
+<!-- Nungil (눈길), deeper blue, rounder capsule: an eye whose pupil trails light along the way. -->
 <g clip-path="url(#tile)">
-<rect x="-256" y="-256" width="1536" height="1536" fill="url(#bg)"/>
+<rect width="1024" height="1024" fill="#1638C9"/>
 <g transform="translate(512 512) scale(1.0) translate(-512 -512)">
-<path d="M218,512 C330,352 430,300 512,300 C594,300 694,352 806,512 C694,672 594,724 512,724 C430,724 330,672 218,512 Z" fill="none" stroke="url(#ring)" stroke-width="101.5" opacity=".5" filter="url(#g1)"/>
-<path d="M218,512 C330,352 430,300 512,300 C594,300 694,352 806,512 C694,672 594,724 512,724 C430,724 330,672 218,512 Z" fill="url(#glass)"/>
-<path d="M218,512 C330,352 430,300 512,300 C594,300 694,352 806,512 C694,672 594,724 512,724 C430,724 330,672 218,512 Z" fill="none" stroke="url(#ring)" stroke-width="60"/>
-<path d="M300,472 C378,382 448,344 512,338" fill="none" stroke="url(#hl)" stroke-width="5"/>
-<rect x="394" y="394" width="236" height="236" rx="118" fill="none" stroke="url(#ring)" stroke-width="46.4"/>
-<path d="M545,545 C585,585 615,610 645,628" fill="none" stroke="url(#trail)" stroke-width="34.8" stroke-linecap="round"/>
-<circle cx="672" cy="643" r="17" fill="#ff4d2a" opacity=".5"/>
-<circle cx="700" cy="657" r="10" fill="#ff4d2a" opacity=".28"/>
-<circle cx="512" cy="512" r="60" fill="#0d0f16" filter="url(#ds)"/>
+<!-- Bold rounded eye shape as capsule -->
+<path d="M218,474 C218,369 303,284 408,284 L616,284 C721,284 806,369 806,474 L806,550 C806,655 721,740 616,740 L408,740 C303,740 218,655 218,550 Z" fill="#FFFFFF"/>
+<!-- Inner negative space: smaller capsule (the 'iris') -->
+<path d="M330,480 C330,403 403,340 470,340 L554,340 C621,340 694,403 694,480 L694,544 C694,621 621,684 554,684 L470,684 C403,684 330,621 330,544 Z" fill="#1638C9"/>
+<!-- Path/trail from inner capsule lower-right as rounded rect cutout -->
+<path d="M620,560 L680,560 C700,560 716,576 716,596 L716,620 C716,640 700,656 680,656 L620,656 Z" fill="#1638C9"/>
+<!-- Small white dot at trail end -->
+<circle cx="650" cy="608" r="20" fill="#FFFFFF"/>
 </g>
 </g>
 </svg>

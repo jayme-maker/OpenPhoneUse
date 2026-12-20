@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="Nungil 아이콘: 파랑에서 주황으로 이어지는 폰 윤곽선과 오른쪽 아래의 점" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil 아이콘: 딥블루 타일 위의 흰 캡슐 눈" width="128" height="128">
   </picture>
 </p>
 

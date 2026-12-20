@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="Nungil icon: a phone outline in a blue to orange gradient, with a dot near its lower right corner" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil icon: a white capsule eye on a deep blue tile" width="128" height="128">
   </picture>
 </p>
 

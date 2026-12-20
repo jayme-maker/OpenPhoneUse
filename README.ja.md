@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="Nungil のアイコン：青からオレンジへ変化するスマートフォンの輪郭と、右下の点" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil のアイコン：ディープブルーのタイルに白いカプセルの目" width="128" height="128">
   </picture>
 </p>
 

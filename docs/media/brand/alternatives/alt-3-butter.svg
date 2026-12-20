@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
+</defs>
+<!-- Alt 3: Butter yellow playful — butter yellow tile, espresso mark -->
+<g clip-path="url(#tile)">
+<rect width="1024" height="1024" fill="#FFD84D"/>
+<g transform="translate(512 512) scale(1.0) translate(-512 -512)">
+<!-- Rounded playful eye: two circles overlapping (figure-8 style) -->
+<circle cx="380" cy="512" r="180" fill="#2B1B12"/>
+<circle cx="644" cy="512" r="180" fill="#2B1B12"/>
+<!-- Bridge between circles to form continuous eye shape -->
+<path d="M380,332 L644,332 L644,692 L380,692 Z" fill="#2B1B12"/>
+<!-- Inner white highlight on left circle (playful glint) -->
+<circle cx="330" cy="462" r="28" fill="#FFFFFF"/>
+<!-- Path/trail from right circle lower-right as curved line -->
+<path d="M644,580 C720,620 770,600 810,570" fill="none" stroke="#2B1B12" stroke-width="36" stroke-linecap="round"/>
+<!-- Espresso dot at trail end -->
+<circle cx="810" cy="570" r="26" fill="#2B1B12"/>
+</g>
+</g>
+</svg>

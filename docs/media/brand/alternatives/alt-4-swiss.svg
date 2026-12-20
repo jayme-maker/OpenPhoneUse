@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
+</defs>
+<!-- Alt 4: Swiss mono + one accent — off-white tile, black geometric mark, red accent dot -->
+<g clip-path="url(#tile)">
+<rect width="1024" height="1024" fill="#F4F4F0"/>
+<g transform="translate(512 512) scale(1.0) translate(-512 -512)">
+<!-- Geometric eye: two arcs (upper/lower lid) forming a lens -->
+<path d="M218,512 C330,352 430,300 512,300 C594,300 694,352 806,512" fill="none" stroke="#000000" stroke-width="48" stroke-linecap="round"/>
+<path d="M806,512 C694,672 594,724 512,724 C430,724 330,672 218,512" fill="none" stroke="#000000" stroke-width="48" stroke-linecap="round"/>
+<!-- Iris: centered circle -->
+<circle cx="512" cy="512" r="118" fill="none" stroke="#000000" stroke-width="28"/>
+<!-- Path: straight diagonal from center to lower-right (Swiss grid) -->
+<path d="M512,512 L680,680" fill="none" stroke="#000000" stroke-width="24" stroke-linecap="round"/>
+<!-- Red accent dot at path end (pupil = waypoint) -->
+<circle cx="680" cy="680" r="24" fill="#E8342A"/>
+</g>
+</g>
+</svg>

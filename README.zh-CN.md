@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/icon-512.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/brand/icon-light-512.png">
-    <img src="docs/media/brand/icon-light-512.png" alt="Nungil 图标：蓝橙渐变的手机轮廓，右下角带有一个圆点" width="128" height="128">
+    <img src="docs/media/brand/icon-light-512.png" alt="Nungil 图标：深蓝色圆角方块上的白色胶囊眼睛" width="128" height="128">
   </picture>
 </p>
 

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
+</defs>
+<!-- Alt 2b4: deeper blue — slimmer eye capsule, longer tail (alt-2e mark on #1638C9) -->
+<g clip-path="url(#tile)">
+<rect width="1024" height="1024" fill="#1638C9"/>
+<g transform="translate(512 512) scale(1.0) translate(-512 -512)">
+<!-- Slimmer eye capsule: wider horizontally, less tall -->
+<path d="M190,460 C190,388 240,332 310,332 L714,332 C784,332 834,388 834,460 L834,564 C834,636 784,680 714,680 L310,680 C240,680 190,636 190,564 Z" fill="#FFFFFF"/>
+<!-- Inner negative space: slimmer capsule -->
+<path d="M300,460 C300,410 340,368 398,368 L626,368 C684,368 724,410 724,460 L724,564 C724,614 684,652 626,652 L398,652 C340,652 300,614 300,564 Z" fill="#1638C9"/>
+<!-- Longer tail cutout from inner capsule lower-right -->
+<path d="M640,540 L730,540 C750,540 766,556 766,576 L766,606 C766,626 750,642 730,642 L640,642 Z" fill="#1638C9"/>
+<!-- Small white dot at tail end -->
+<circle cx="686" cy="591" r="20" fill="#FFFFFF"/>
+</g>
+</g>
+</svg>

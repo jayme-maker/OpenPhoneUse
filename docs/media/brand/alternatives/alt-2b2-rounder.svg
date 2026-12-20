@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
+</defs>
+<!-- Alt 2b2: deeper blue — rounder eye capsule corners (outer r190, inner r140) -->
+<g clip-path="url(#tile)">
+<rect width="1024" height="1024" fill="#1638C9"/>
+<g transform="translate(512 512) scale(1.0) translate(-512 -512)">
+<!-- Bold rounded eye shape as capsule, softer corners -->
+<path d="M218,474 C218,369 303,284 408,284 L616,284 C721,284 806,369 806,474 L806,550 C806,655 721,740 616,740 L408,740 C303,740 218,655 218,550 Z" fill="#FFFFFF"/>
+<!-- Inner negative space: smaller capsule (the 'iris'), softer corners -->
+<path d="M330,480 C330,403 403,340 470,340 L554,340 C621,340 694,403 694,480 L694,544 C694,621 621,684 554,684 L470,684 C403,684 330,621 330,544 Z" fill="#1638C9"/>
+<!-- Path/trail from inner capsule lower-right as rounded rect cutout -->
+<path d="M620,560 L680,560 C700,560 716,576 716,596 L716,620 C716,640 700,656 680,656 L620,656 Z" fill="#1638C9"/>
+<!-- Small white dot at trail end -->
+<circle cx="650" cy="608" r="20" fill="#FFFFFF"/>
+</g>
+</g>
+</svg>

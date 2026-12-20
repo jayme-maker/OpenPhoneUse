@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="tile"><rect width="1024" height="1024" rx="232"/></clipPath>
+</defs>
+<!-- Alt 1: Warm paper & ink — cream tile, dark ink mark, terracotta accent -->
+<g clip-path="url(#tile)">
+<rect width="1024" height="1024" fill="#F5EFE4"/>
+<g transform="translate(512 512) scale(1.0) translate(-512 -512)">
+<!-- Single brush stroke: eye outline flows into path -->
+<path d="M220,512 C330,360 430,310 512,308 C594,310 694,360 804,512 C694,664 594,714 512,716 C430,714 330,664 220,512 Z" fill="none" stroke="#1C1A17" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Inner iris arc -->
+<path d="M380,512 C440,440 512,400 594,400 C676,400 736,440 796,512" fill="none" stroke="#1C1A17" stroke-width="28" stroke-linecap="round"/>
+<!-- Path continuation from lower eye to lower-right (the 'way') -->
+<path d="M560,560 C610,590 650,600 690,590" fill="none" stroke="#1C1A17" stroke-width="28" stroke-linecap="round"/>
+<!-- Terracotta accent dot at path end (pupil/waypoint) -->
+<circle cx="690" cy="590" r="24" fill="#D96B43"/>
+</g>
+</g>
+</svg>
